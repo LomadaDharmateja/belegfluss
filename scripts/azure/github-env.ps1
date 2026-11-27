@@ -3,8 +3,9 @@
 # - Azure IDs and resource names are stored as environment *secrets*, only so that public run logs show ***.
 # - The sign-in IDs of Entra External ID stay plain *variables*; the web app sends them to every browser anyway.
 # Values come from the bootstrap stack's outputs and the sign-in settings in the environment's .env file.
-# Needs: gh auth login, terraform on PATH, az login, infra/bootstrap applied. Each command is printed first;
-# secret values are passed on stdin, never printed or put on the command line.
+# Needs: gh auth login, terraform on PATH, az login, infra/bootstrap applied. Each command is printed first,
+# secret values are not printed. They are passed with --body, not piped: Windows PowerShell adds a byte-order
+# mark and a line break to piped text, which became part of the value (M4b).
 
 param(
     [string]$Environment = "dev",
@@ -74,8 +75,8 @@ if ($policies -notcontains "main") {
 $existing = gh variable list --env $Environment --repo $Repo --json name --jq ".[].name"
 foreach ($name in $secrets.Keys) {
     Write-Host "==> Secret $name (an identifier, masked in logs)" -ForegroundColor Cyan
-    Write-Host "gh secret set $name --env $Environment --repo $Repo  (value on stdin)"
-    $secrets[$name] | gh secret set $name --env $Environment --repo $Repo
+    Write-Host "gh secret set $name --env $Environment --repo $Repo --body <hidden>"
+    gh secret set $name --env $Environment --repo $Repo --body $secrets[$name]
     if ($LASTEXITCODE -ne 0) { throw "Setting secret $name failed" }
     if ($existing -contains $name) {
         Invoke-Step "Remove the old plain variable $name" @("variable", "delete", $name, "--env", $Environment, "--repo", $Repo)
