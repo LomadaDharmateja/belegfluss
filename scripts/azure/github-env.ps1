@@ -12,7 +12,7 @@ param(
     [string]$Repo = "LomadaDharmateja/belegfluss",
     [Parameter(Mandatory = $true)][string]$NameSuffix,
     [string]$EnvFile = "",          # default: .env for dev, .env.<environment> otherwise (both git-ignored)
-    [string]$OpenAIEndpoint = "",   # default: BELEGFLUSS_OPENAI_ENDPOINT from the env file
+    [string]$OpenAIEndpoint = "",   # default: BELEGFLUSS_OPENAI_ENDPOINT from the env file; none for prod (own account)
     [string]$Reviewer = ""          # GitHub login whose approval each deployment needs (prod)
 )
 
@@ -41,8 +41,9 @@ $secrets = [ordered]@{
     AZURE_SUBSCRIPTION_ID = (az account show --query id -o tsv)
     NAME_SUFFIX           = $NameSuffix
     TFSTATE_ACCOUNT       = $outputs.tfstate_account.value
-    OPENAI_ENDPOINT       = $OpenAIEndpoint
 }
+# dev uses the M2b account; prod creates its own (infra/environment/ai.tf), so it has no endpoint here.
+if ($Environment -ne "prod") { $secrets["OPENAI_ENDPOINT"] = $OpenAIEndpoint }
 $variables = [ordered]@{
     AUTH_ISSUER            = $dotenv["BELEGFLUSS_AUTH_ISSUER"]
     AUTH_JWKS_URL          = $dotenv["BELEGFLUSS_AUTH_JWKS_URL"]
@@ -62,7 +63,10 @@ $body = @("api", "--method", "PUT", "repos/$Repo/environments/$Environment",
     "-F", "deployment_branch_policy[protected_branches]=false", "-F", "deployment_branch_policy[custom_branch_policies]=true")
 if ($Reviewer) {
     $reviewerId = gh api "users/$Reviewer" --jq .id
-    $body += @("-F", "reviewers[][type]=User", "-F", "reviewers[][id]=$reviewerId", "-F", "prevent_self_review=false")
+    # can_admins_bypass is not in the REST reference, but the API returns and accepts it (checked 2026-11-29):
+    # without it, a repository admin could deploy without the approval.
+    $body += @("-F", "reviewers[][type]=User", "-F", "reviewers[][id]=$reviewerId", "-F", "prevent_self_review=false",
+        "-F", "can_admins_bypass=false")
 }
 Invoke-Step "GitHub environment '$Environment', usable from main only" $body
 $policies = gh api "repos/$Repo/environments/$Environment/deployment-branch-policies" --jq "[.branch_policies[].name]" | ConvertFrom-Json
