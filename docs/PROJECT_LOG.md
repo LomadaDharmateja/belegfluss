@@ -649,8 +649,20 @@ The owner approved the part-2 plan and asked for the prod tenant to be created a
   - The usage API showed a limit of 1 in every EU region checked.
   - An automatic quota increase to 2 (Microsoft.Quota API, after registering the provider) was refused with
     `ContactSupport`.
-- **Decided with the owner:** prod's Container Apps environment, apps and jobs run in Germany West Central
-  (`apps_location`). Data stays in North Europe, about 27 ms away. ADR-0024 updated.
-- **Learned:** quotas for a new subscription can be far below the documented defaults, and pre-flight checks don't
-  show them. Reading the usage API (`Microsoft.App/locations/<region>/usages`) before planning a second environment
-  would have found it.
+- **Decided with the owner (first attempt):** prod's Container Apps environment, apps and jobs in Germany West
+  Central, with the data in North Europe, about 27 ms away. Merged as PR #17.
+- **The second prod release failed too:** `MaxNumberOfGlobalEnvironmentsInSubExceeded`, "cannot have more than 1
+  Container App Environments".
+  - The limit is for the whole subscription.
+  - The usage and quota APIs show only per-region items, so the per-region numbers I relied on were misleading.
+  - I should have tested a second environment before recommending another region.
+- **Decided with the owner (second attempt):**
+  - The owner files a free quota ticket for 2 environments in North Europe.
+  - The region change is reverted, so prod's apps will run next to the data.
+  - Until the quota is raised, dev is the live demo. The waiting prod deployments get rejected rather than
+    approved.
+  - If the ticket is refused, prod's apps join dev's environment (fallback in ADR-0024).
+- **Learned:**
+  - Quotas of a new subscription can be far below the documented defaults, and pre-flight checks don't show them.
+  - Read the usage API before planning a second environment.
+  - Treat an unexplained "1" as possibly global.

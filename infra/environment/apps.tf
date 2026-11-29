@@ -286,7 +286,7 @@ resource "azurerm_container_app" "worker" {
 # Database migrations, started by the pipeline before the apps get a new image.
 resource "azurerm_container_app_job" "migrate" {
   name                         = "migrate"
-  location                     = local.apps_location
+  location                     = var.location
   resource_group_name          = data.azurerm_resource_group.environment.name
   container_app_environment_id = azurerm_container_app_environment.main.id
   replica_timeout_in_seconds   = 600
@@ -336,7 +336,7 @@ resource "azurerm_container_app_job" "migrate" {
 # schedule (ADR-0004: re-enqueue documents that waited too long).
 resource "azurerm_container_app_job" "sweep" {
   name                         = "sweep"
-  location                     = local.apps_location
+  location                     = var.location
   resource_group_name          = data.azurerm_resource_group.environment.name
   container_app_environment_id = azurerm_container_app_environment.main.id
   replica_timeout_in_seconds   = 300
