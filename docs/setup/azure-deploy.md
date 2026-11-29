@@ -52,6 +52,10 @@ Every step prints what it does. Steps 2–5 change Azure or GitHub: run them onl
 
 The same order, for the second environment. `environments` in bootstrap and shared now defaults to `["dev", "prod"]`.
 
+> **Quota first:** a new subscription may allow only **one Container Apps environment in total**, and dev uses it
+> (ADR-0024). Ask for 2 environments in North Europe with a free support request of issue type **Service and
+> subscription limits (quotas)**. The automatic quota page refused it for this subscription.
+
 1. **Sign-in tenant** (prod has its own, separate from dev's):
    - `scripts/azure/entra-tenant.ps1 -Name <domain prefix> -DisplayName Belegfluss` creates the External ID tenant
      in `rg-belegfluss-identity` (geography Europe, country Germany), like the portal did for dev. It waits until

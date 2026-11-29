@@ -1,6 +1,6 @@
 # ADR-0023: Make the repository public: MIT, history kept, ID logs removed, identifiers masked
 
-- **Status:** Proposed (2026-11-27)
+- **Status:** Accepted (2026-11-27; done that day: repository public, 12 runs deleted, ruleset active)
 - **Date:** 2026-11-27
 - **Milestone:** M4b
 

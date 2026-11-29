@@ -58,26 +58,29 @@ Open: sign-in, AI reading, the registry rights, and how the pipeline runs two en
   identity may pull.
 - **Pipeline: one reusable workflow** (`deploy-environment.yml`), called for dev and then for prod with the same
   digests. Each environment has its own lock, so a prod release waiting for approval doesn't hold up dev.
-- **Prod's apps run in Germany West Central** (added 2026-11-29, after the first prod release failed):
-  - **Found:** this subscription may have **one Container Apps environment per region**. Azure refused prod's with
-    `MaxNumberOfRegionalEnvironmentsInSubExceeded`, and the usage API showed 1 of 1 in North Europe (dev's) and
-    0 of 1 in the other EU regions checked.
-  - **Tried:** an automatic quota increase to 2 (the documented self-service path,
-    [Container Apps quotas](https://learn.microsoft.com/en-us/azure/container-apps/quotas)). It was refused with
-    `ContactSupport`, and a support ticket has no stated time.
+- **Prod needs a second Container Apps environment, and the subscription allows one** (added 2026-11-29, after the
+  first prod release failed):
+  - **Found, step 1:** Azure refused prod's environment in North Europe with
+    `MaxNumberOfRegionalEnvironmentsInSubExceeded`. The usage API showed 1 of 1 there (dev's) and 0 of 1 in the
+    other EU regions checked.
+  - **Tried:** an automatic quota increase to 2, the documented self-service path
+    ([Container Apps quotas](https://learn.microsoft.com/en-us/azure/container-apps/quotas)). It was refused with
+    `ContactSupport`.
+  - **Then tried Germany West Central** for prod's apps, with data staying in North Europe, about 27 ms away
+    ([Azure network latency](https://learn.microsoft.com/en-us/azure/networking/azure-network-latency)).
+  - **Found, step 2:** `MaxNumberOfGlobalEnvironmentsInSubExceeded`, "cannot have more than 1 Container App
+    Environments". The limit is for the whole subscription. It isn't shown in the usage or quota APIs, which only
+    list per-region items. Checking per-region numbers only was a mistake.
   - **Options weighed with the owner:**
-    - wait for a ticket
-    - move dev out of North Europe instead
-    - share dev's environment (weaker isolation)
-    - run prod's apps in another region
-  - **Chosen:** the last option, with Germany West Central.
-    - The database, prod's storage and its logs stay in North Europe.
-    - Each database round trip gets about 27 ms longer (median North Europe ↔ Germany West Central,
-      [Azure network latency](https://learn.microsoft.com/en-us/azure/networking/azure-network-latency)).
-    - That's acceptable for a demo and early pilot users.
-  - **Reversible:** if the quota is raised later, `apps_location` goes back to empty and prod's apps are
-    recreated next to the data, with a new address.
-
+    - a support ticket for a second environment
+    - prod's apps inside dev's environment (shared internal network and log workspace)
+    - only one Azure environment
+  - **Decided:**
+    - The owner files the free quota ticket (2 environments, North Europe).
+    - The design stays as planned, with prod's apps next to its data in North Europe. The Germany West Central change
+      was reverted.
+    - Until the quota is raised, dev is the live demo.
+    - If the ticket is refused, the shared environment is the fallback, and this ADR gets a new decision.
 ## Consequences
 
 - Real users in M5 sign in to a directory that holds no test accounts, and through a separate AI rate limit.
@@ -85,8 +88,8 @@ Open: sign-in, AI reading, the registry rights, and how the pipeline runs two en
   while idle.
 - The tenants are outside Terraform. The scripts are the record, and running them again shows drift.
 - A prod release can't push anything: a compromised prod pipeline can't change the images dev tested.
-- Prod's requests are slower than dev's by the database round trips (about 27 ms each). Traffic between EU
-  regions is billed per GB, at cents for this app's volume.
+- Prod depends on a Microsoft decision about the subscription's quota. Until then, prod's storage, logs and AI
+  account exist idle at no fixed cost, and the release stops at prod.
 - Cost: no new fixed cost ([COSTS.md](../COSTS.md)).
 
 ## Sources
@@ -96,4 +99,5 @@ Open: sign-in, AI reading, the registry rights, and how the pipeline runs two en
 - User flows in Microsoft Graph: https://learn.microsoft.com/en-us/graph/api/identitycontainer-post-authenticationeventsflows
 - Container Apps quotas and quota requests: https://learn.microsoft.com/en-us/azure/container-apps/quotas
 - Azure network round-trip latency: https://learn.microsoft.com/en-us/azure/networking/azure-network-latency
+- Subscription limits and free quota requests: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
 - Reusable workflows and environment secrets: https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows
