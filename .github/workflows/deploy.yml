@@ -93,9 +93,13 @@ jobs:
 
   # --- 3. dev, then prod after the owner's approval: the same digests (deploy-environment.yml) ---
   # Environment secrets reach the called workflow because its job runs in that environment.
+  # A called workflow can't have more token rights than its caller: id-token is needed for OIDC.
   deploy-dev:
     needs: build
     uses: ./.github/workflows/deploy-environment.yml
+    permissions:
+      contents: read
+      id-token: write
     secrets: inherit
     with:
       environment: dev
@@ -106,6 +110,9 @@ jobs:
   deploy-prod:
     needs: [build, deploy-dev]
     uses: ./.github/workflows/deploy-environment.yml
+    permissions:
+      contents: read
+      id-token: write
     secrets: inherit
     with:
       environment: prod # waits for the required reviewer (the owner) in GitHub
