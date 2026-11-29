@@ -567,3 +567,69 @@ repositories, so the repository goes public before prod gets its approval gate.
   GitHub drops job outputs that contain a secret
 - `github-env.ps1` and `dev-eval.ps1` set secrets via stdin
 - the repository's commit email is now the GitHub noreply address
+
+## 2026-11-27 — M4b part 1 finished: the repository is public
+
+- PR #14 merged. The dev and eval identifiers moved from variables to environment secrets.
+- **Incident: a byte-order mark in the secrets.**
+  - The first runs after the switch failed at the Azure sign-in.
+  - Cause: Windows PowerShell 5.1 sends piped text to native programs in `[Console]::InputEncoding` (UTF-8 with a
+    byte-order mark) and adds a line break, so `gh secret set` stored both as part of each value.
+  - Setting `$OutputEncoding` first did not help (tested). The fix is to pass values with `--body`
+    (`fix(scripts)` commit).
+  - Two of the failed runs printed the name suffix once, because the broken value no longer matched the masked one.
+    Both runs were deleted.
+- Verification run: green; 148 masked values in the log, and no ID, suffix or byte-order mark visible.
+- **12 runs deleted permanently** (after the owner's yes): the 10 that printed Azure IDs, and the 2 from the incident.
+- Release notes of `eval-dataset-v1` now name KoSIT and the Apache-2.0 licence.
+- **The repository is public** (checked anonymously).
+  - Private vulnerability reporting is on.
+  - A ruleset on `main` blocks deletion and force pushes, allows changes only through pull requests, and requires the
+    `gitleaks` check.
+- **Learned:** in Windows PowerShell, never pipe a value into a native program when the exact bytes matter.
+
+## 2026-11-29 — M4b part 2: prod set up (sign-in tenant, infrastructure, GitHub environment)
+
+The owner approved the part-2 plan and asked for the prod tenant to be created as well.
+
+**Sign-in tenant, by script instead of by hand (ADR-0024, proposed):**
+- `scripts/azure/entra-tenant.ps1` makes one ARM call (`Microsoft.AzureActiveDirectory/ciamDirectories`). The
+  settings match dev's: geography Europe, country Germany, billing per monthly active user.
+- `belegfluss.onmicrosoft.com` was taken (checked with the name availability API), so prod's domain is
+  `belegflussapp`.
+- The tenant was ready after about a minute. The portal says "up to 30 minutes".
+- **Mistakes found while running:**
+  - PowerShell 5.1 turned the expected "not found" answer on stderr into a fatal error. Fixed by handling it inside
+    the lookup function.
+  - A tenant created by API is named after its domain prefix, while dev's (made in the portal) is named after its
+    full domain. The first version only looked for the full name and kept waiting. The script now tries both.
+- `scripts/azure/entra-signin.ps1` sets up the rest through Microsoft Graph:
+  - `belegfluss-api`: `access_as_user`, admins only, version-2 tokens
+  - `belegfluss-web`: single-page app, no secret, no implicit grant
+  - admin consent
+  - user flow `SignUpSignIn`: email one-time code, display name only
+- **How:** the Azure CLI got a Graph token for the new tenant from the owner's existing sign-in, with no new login.
+  Dev's tenant was read first and copied: same grants, same flow settings.
+- **Deliberately different from dev:**
+  - no `localhost` redirect; prod's own address is added once it exists
+  - no unused Graph permission on the API app
+- Run twice: the second run created nothing.
+- The public metadata shows the issuer format the API expects and data location `EU`.
+
+**Infrastructure:**
+- **bootstrap: 7 added.** Prod's resource group, state container, deploy identity with its OIDC trust for
+  environment `prod`, and 3 roles.
+- **shared: 4 added.** Prod's app identity, its pull right, and the pipeline's two limited rights. **No push right
+  for prod:** only dev's pipeline pushes images.
+- Both plans showed no change or destroy before applying, and "No changes" afterwards.
+- `db-roles.ps1 -Environments prod`: database `belegfluss_prod`, reachable only by prod's app identity.
+- `infra/environment/ai.tf`: prod creates its own Azure OpenAI account (keys off, same model and Data Zone as dev)
+  on its first deploy.
+
+**GitHub:**
+- Environment `prod`: `main` only, the owner as required reviewer, 5 secrets, 7 sign-in variables.
+- `can_admins_bypass=false` is not in the REST reference, but the API returned it as `true` and accepted `false`.
+  Without it, an admin could deploy without the approval. It is now in `github-env.ps1`.
+- **Pipeline:** the deploy job moved into the reusable `deploy-environment.yml`, which `deploy.yml` calls for dev and
+  then for prod with the same digests. The run-wide lock became one lock per environment, so a prod release waiting
+  for approval doesn't block dev.
