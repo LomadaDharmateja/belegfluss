@@ -3,9 +3,19 @@ variable "subscription_id" {
 }
 
 variable "location" {
-  description = "Apps, storage and logs, next to the database (ADR-0021: North Europe)."
+  description = "Storage, logs and, unless apps_location says otherwise, the apps: next to the database (ADR-0021: North Europe)."
   type        = string
   default     = "northeurope"
+}
+
+variable "apps_location" {
+  description = <<-EOT
+    Region of the Container Apps environment, its apps and jobs; empty means var.location. This subscription may
+    have one environment per region (quota, 2026-11-29; the automatic increase was refused), and dev's is in
+    North Europe, so prod's runs in Germany West Central, 27 ms from its data (ADR-0024).
+  EOT
+  type        = string
+  default     = ""
 }
 
 variable "environment" {

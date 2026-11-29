@@ -17,4 +17,5 @@ entra_client_id        = "<web client ID>"
 entra_tenant_subdomain = "<subdomain>"
 entra_tenant_id        = "<tenant-id>"
 entra_api_scope        = "api://<API client ID>/access_as_user"
-create_openai          = true # prod's own Azure OpenAI account (ai.tf)
+create_openai          = true                 # prod's own Azure OpenAI account (ai.tf)
+apps_location          = "germanywestcentral" # one Container Apps environment per region (variables.tf)

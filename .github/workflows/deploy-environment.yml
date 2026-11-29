@@ -63,6 +63,9 @@ jobs:
       # dev uses the M2b account (its endpoint is a secret); prod has its own (infra/environment/ai.tf).
       TF_VAR_openai_endpoint: ${{ secrets.OPENAI_ENDPOINT }}
       TF_VAR_create_openai: ${{ inputs.environment == 'prod' }}
+      # One Container Apps environment per region in this subscription: prod's apps can't join dev's in
+      # North Europe (infra/environment/variables.tf, ADR-0024).
+      TF_VAR_apps_location: ${{ inputs.environment == 'prod' && 'germanywestcentral' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1

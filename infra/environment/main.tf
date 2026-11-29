@@ -22,7 +22,8 @@ provider "azurerm" {
 }
 
 locals {
-  tags = { project = "belegfluss", managed_by = "terraform", environment = var.environment }
+  tags          = { project = "belegfluss", managed_by = "terraform", environment = var.environment }
+  apps_location = coalesce(var.apps_location, var.location)
   # Public addresses follow from the environment's default domain (known after it exists).
   web_url = "https://web.${azurerm_container_app_environment.main.default_domain}"
   api_url = "https://api.${azurerm_container_app_environment.main.default_domain}"
@@ -62,7 +63,7 @@ resource "azurerm_log_analytics_workspace" "main" {
 resource "azurerm_container_app_environment" "main" {
   name                       = "cae-belegfluss-${var.environment}"
   resource_group_name        = data.azurerm_resource_group.environment.name
-  location                   = var.location
+  location                   = local.apps_location
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   logs_destination           = "log-analytics"
   tags                       = local.tags
