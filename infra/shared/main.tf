@@ -35,6 +35,8 @@ data "azurerm_client_config" "owner" {}
 
 locals {
   tags = { project = "belegfluss", managed_by = "terraform", stack = "shared" }
+  # The environment whose pipeline builds and pushes the images (deploy.yml, job "build").
+  build_environment = "dev"
   # Roles an environment's pipeline may hand out, and only to its own app identity.
   data_roles = {
     storage_blob  = "ba92f5b4-2d11-453d-a403-e96b0029c9fe" # Storage Blob Data Contributor
@@ -143,8 +145,9 @@ resource "azurerm_role_assignment" "app_pulls_images" {
 
 # --- What each environment's pipeline identity may do beyond its own resource group ---
 
+# Only dev's pipeline pushes: images are built once, under dev, and prod deploys the same digests.
 resource "azurerm_role_assignment" "deploy_pushes_images" {
-  for_each             = toset(var.environments)
+  for_each             = toset([local.build_environment])
   scope                = azurerm_container_registry.main.id
   role_definition_name = "AcrPush"
   principal_id         = data.azurerm_user_assigned_identity.deploy[each.key].principal_id
