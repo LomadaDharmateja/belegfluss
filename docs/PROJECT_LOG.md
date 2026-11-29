@@ -633,3 +633,24 @@ The owner approved the part-2 plan and asked for the prod tenant to be created a
 - **Pipeline:** the deploy job moved into the reusable `deploy-environment.yml`, which `deploy.yml` calls for dev and
   then for prod with the same digests. The run-wide lock became one lock per environment, so a prod release waiting
   for approval doesn't block dev.
+
+**First prod release (same day):**
+- PR #15 merged. **The deploy run failed at startup:** a called workflow can't have more token rights than its
+  caller, and the new caller jobs had only `contents: read`.
+  - Fixed in PR #16: the caller jobs grant `id-token: write`.
+  - Checked before merging with a manual run on the branch, which started normally and was cancelled; both
+    environments accept `main` only, so it couldn't deploy.
+- **dev deployed through the reusable workflow:** environment secrets reached it, "No changes", smoke test passed,
+  104 masked values and no identifier visible.
+- **The owner approved prod. Terraform created 11 of 17 resources**, among them storage, logs and prod's Azure
+  OpenAI account with its deployment and role.
+- **Then:** "MaxNumberOfRegionalEnvironmentsInSubExceeded: the subscription cannot have more than 1 Container App
+  Environments in North Europe."
+  - The usage API showed a limit of 1 in every EU region checked.
+  - An automatic quota increase to 2 (Microsoft.Quota API, after registering the provider) was refused with
+    `ContactSupport`.
+- **Decided with the owner:** prod's Container Apps environment, apps and jobs run in Germany West Central
+  (`apps_location`). Data stays in North Europe, about 27 ms away. ADR-0024 updated.
+- **Learned:** quotas for a new subscription can be far below the documented defaults, and pre-flight checks don't
+  show them. Reading the usage API (`Microsoft.App/locations/<region>/usages`) before planning a second environment
+  would have found it.
