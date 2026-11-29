@@ -70,7 +70,19 @@ variable "entra_api_scope" {
 }
 
 variable "openai_endpoint" {
-  description = "Azure OpenAI endpoint for AI reading; empty switches AI reading off."
+  description = "Endpoint of an existing Azure OpenAI account (dev). Empty, without create_openai, switches AI reading off."
   type        = string
   default     = ""
+}
+
+variable "create_openai" {
+  description = "Create this environment's own Azure OpenAI account (prod, ai.tf) instead of using openai_endpoint."
+  type        = bool
+  default     = false
+}
+
+variable "ai_location" {
+  description = "Azure OpenAI region: Germany West Central, in the EU data zone (ADR-0016), like dev's account."
+  type        = string
+  default     = "germanywestcentral"
 }

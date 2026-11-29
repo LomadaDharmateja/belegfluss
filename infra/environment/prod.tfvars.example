@@ -1,0 +1,20 @@
+# Locally: copy to prod.tfvars (git-ignored). In the pipeline these come from the GitHub environment
+# "prod" (secrets for Azure IDs and names, variables for the sign-in IDs). None is a credential.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+environment     = "prod"
+name_suffix     = "xxxx"
+
+images = {
+  api       = "crbelegflussxxxx.azurecr.io/belegfluss-api@sha256:<digest>"
+  web       = "crbelegflussxxxx.azurecr.io/belegfluss-web@sha256:<digest>"
+  validator = "crbelegflussxxxx.azurecr.io/belegfluss-validator@sha256:<digest>"
+}
+
+auth_issuer            = "https://<tenant-id>.ciamlogin.com/<tenant-id>/v2.0"
+auth_jwks_url          = "https://<subdomain>.ciamlogin.com/<tenant-id>/discovery/v2.0/keys"
+auth_audience          = "<API client ID>"
+entra_client_id        = "<web client ID>"
+entra_tenant_subdomain = "<subdomain>"
+entra_tenant_id        = "<tenant-id>"
+entra_api_scope        = "api://<API client ID>/access_as_user"
+create_openai          = true # prod's own Azure OpenAI account (ai.tf)

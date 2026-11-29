@@ -258,7 +258,7 @@ resource "azurerm_container_app" "worker" {
       dynamic "env" {
         for_each = merge(local.backend_env, {
           BELEGFLUSS_VALIDATOR_URL   = "http://validator" # internal ingress, port 80 -> 8080
-          BELEGFLUSS_OPENAI_ENDPOINT = var.openai_endpoint
+          BELEGFLUSS_OPENAI_ENDPOINT = local.openai_endpoint
         })
         content {
           name  = env.key

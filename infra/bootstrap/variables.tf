@@ -18,9 +18,9 @@ variable "name_suffix" {
 }
 
 variable "environments" {
-  description = "M4a: dev. M4b adds prod."
+  description = "dev since M4a, prod since M4b."
   type        = list(string)
-  default     = ["dev"]
+  default     = ["dev", "prod"]
 }
 
 variable "github_owner" {

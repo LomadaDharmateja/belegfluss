@@ -7,6 +7,10 @@
 > **Security:** you enter your own login, phone and card details. Nobody else does. **You never create a client
 > secret**, because the web app and the API don't need one. Everything you send back at the end is a public ID.
 
+> **Prod (M4b)** has its own tenant, created by script rather than by hand: see
+> [azure-deploy.md](azure-deploy.md#prod-m4b). The steps below are how dev's was made, and they show what the
+> scripts set up.
+
 Microsoft renames menu items from time to time. If a label below differs, follow the linked official page for that
 step.
 

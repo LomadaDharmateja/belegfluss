@@ -3,15 +3,16 @@
 # - Azure IDs and resource names are stored as environment *secrets*, only so that public run logs show ***.
 # - The sign-in IDs of Entra External ID stay plain *variables*; the web app sends them to every browser anyway.
 # Values come from the bootstrap stack's outputs and the sign-in settings in the environment's .env file.
-# Needs: gh auth login, terraform on PATH, az login, infra/bootstrap applied. Each command is printed first;
-# secret values are passed on stdin, never printed or put on the command line.
+# Needs: gh auth login, terraform on PATH, az login, infra/bootstrap applied. Each command is printed first,
+# secret values are not printed. They are passed with --body, not piped: Windows PowerShell adds a byte-order
+# mark and a line break to piped text, which became part of the value (M4b).
 
 param(
     [string]$Environment = "dev",
     [string]$Repo = "LomadaDharmateja/belegfluss",
     [Parameter(Mandatory = $true)][string]$NameSuffix,
     [string]$EnvFile = "",          # default: .env for dev, .env.<environment> otherwise (both git-ignored)
-    [string]$OpenAIEndpoint = "",   # default: BELEGFLUSS_OPENAI_ENDPOINT from the env file
+    [string]$OpenAIEndpoint = "",   # default: BELEGFLUSS_OPENAI_ENDPOINT from the env file; none for prod (own account)
     [string]$Reviewer = ""          # GitHub login whose approval each deployment needs (prod)
 )
 
@@ -40,8 +41,9 @@ $secrets = [ordered]@{
     AZURE_SUBSCRIPTION_ID = (az account show --query id -o tsv)
     NAME_SUFFIX           = $NameSuffix
     TFSTATE_ACCOUNT       = $outputs.tfstate_account.value
-    OPENAI_ENDPOINT       = $OpenAIEndpoint
 }
+# dev uses the M2b account; prod creates its own (infra/environment/ai.tf), so it has no endpoint here.
+if ($Environment -ne "prod") { $secrets["OPENAI_ENDPOINT"] = $OpenAIEndpoint }
 $variables = [ordered]@{
     AUTH_ISSUER            = $dotenv["BELEGFLUSS_AUTH_ISSUER"]
     AUTH_JWKS_URL          = $dotenv["BELEGFLUSS_AUTH_JWKS_URL"]
@@ -61,7 +63,10 @@ $body = @("api", "--method", "PUT", "repos/$Repo/environments/$Environment",
     "-F", "deployment_branch_policy[protected_branches]=false", "-F", "deployment_branch_policy[custom_branch_policies]=true")
 if ($Reviewer) {
     $reviewerId = gh api "users/$Reviewer" --jq .id
-    $body += @("-F", "reviewers[][type]=User", "-F", "reviewers[][id]=$reviewerId", "-F", "prevent_self_review=false")
+    # can_admins_bypass is not in the REST reference, but the API returns and accepts it (checked 2026-11-29):
+    # without it, a repository admin could deploy without the approval.
+    $body += @("-F", "reviewers[][type]=User", "-F", "reviewers[][id]=$reviewerId", "-F", "prevent_self_review=false",
+        "-F", "can_admins_bypass=false")
 }
 Invoke-Step "GitHub environment '$Environment', usable from main only" $body
 $policies = gh api "repos/$Repo/environments/$Environment/deployment-branch-policies" --jq "[.branch_policies[].name]" | ConvertFrom-Json
@@ -74,8 +79,8 @@ if ($policies -notcontains "main") {
 $existing = gh variable list --env $Environment --repo $Repo --json name --jq ".[].name"
 foreach ($name in $secrets.Keys) {
     Write-Host "==> Secret $name (an identifier, masked in logs)" -ForegroundColor Cyan
-    Write-Host "gh secret set $name --env $Environment --repo $Repo  (value on stdin)"
-    $secrets[$name] | gh secret set $name --env $Environment --repo $Repo
+    Write-Host "gh secret set $name --env $Environment --repo $Repo --body <hidden>"
+    gh secret set $name --env $Environment --repo $Repo --body $secrets[$name]
     if ($LASTEXITCODE -ne 0) { throw "Setting secret $name failed" }
     if ($existing -contains $name) {
         Invoke-Step "Remove the old plain variable $name" @("variable", "delete", $name, "--env", $Environment, "--repo", $Repo)

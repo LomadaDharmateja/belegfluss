@@ -112,8 +112,8 @@ $variables = [ordered]@{
     BELEGFLUSS_OPENAI_ENDPOINT = $openaiEndpoint; BELEGFLUSS_DI_ENDPOINT = $diEndpoint
 }
 foreach ($name in $variables.Keys) {
-    Write-Host "==> 5c. Secret $name (an identifier, masked in logs; value on stdin)" -ForegroundColor Cyan
-    $variables[$name] | gh secret set $name --env eval --repo $Repo
+    Write-Host "==> 5c. Secret $name (an identifier, masked in logs; value not printed)" -ForegroundColor Cyan
+    gh secret set $name --env eval --repo $Repo --body $variables[$name] # not piped: PowerShell would add a BOM
     if ($LASTEXITCODE -ne 0) { throw "Step failed: 5c. $name" }
 }
 

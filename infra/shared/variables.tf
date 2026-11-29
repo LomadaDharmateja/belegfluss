@@ -20,8 +20,9 @@ variable "name_suffix" {
 }
 
 variable "environments" {
-  type    = list(string)
-  default = ["dev"]
+  description = "dev since M4a, prod since M4b."
+  type        = list(string)
+  default     = ["dev", "prod"]
 }
 
 variable "owner_principal_name" {
