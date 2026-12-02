@@ -14,6 +14,7 @@ from belegfluss.routes import documents, export, me
 from belegfluss.schemas import HealthOut
 from belegfluss.settings import Settings
 from belegfluss.storage import BlobStore
+from belegfluss.telemetry import setup_telemetry
 
 # Log format without request bodies. Rule for all code: never log file names or invoice content.
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -21,6 +22,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 def create_app(settings: Settings | None = None, verifier: TokenVerifier | None = None) -> FastAPI:
     settings = settings or Settings()
+    setup_telemetry()  # before FastAPI(): the instrumentation wraps apps created afterwards
     app = FastAPI(title="Belegfluss API", version=__version__)
 
     app.state.settings = settings
