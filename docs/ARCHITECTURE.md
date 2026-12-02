@@ -335,8 +335,8 @@ flowchart TB
 
 Every arrow into the data and AI zones uses Managed Identity (no keys).
 - As built in M4a there is no secret at all: storage keys, database passwords, the registry admin user and the
-  OpenAI keys are switched off. So there is no Key Vault yet; it comes with the first secret-like value (M5,
-  ADR-0021).
+  OpenAI keys are switched off. M5a adds telemetry without one: it signs in with Entra ID, and key ingestion is
+  off. So there is no Key Vault yet; it comes with the first real secret (ADR-0025, expected in M6).
 - The validator has internal ingress only. In Container Apps that means reachable inside the environment, not only
   by the worker; per-app network rules come with Kubernetes (M8).
 
@@ -345,10 +345,10 @@ Every arrow into the data and AI zones uses Managed Identity (no keys).
 | Data residency | All resources in EU regions. **As built (M4a):** apps, documents and database in North Europe (Ireland), because Germany West Central refused PostgreSQL for this subscription (ADR-0021). Identities, state and Azure OpenAI in Germany West Central, OpenAI processing in the EU Data Zone. Entra External ID: EU (§11) |
 | Authentication | Entra External ID (OIDC). API validates JWT signature, issuer, audience and expiry. No own password storage |
 | Authorisation / tenant isolation | Membership check on every request; `org_id` required in the data-access layer; tests for cross-tenant access |
-| Secrets | **As built (M4a): none exist.** Managed Identity for DB (Entra token as password), Blob, Queue, the queue scaler, image pulls and OpenAI; GitHub Actions via OIDC. Key Vault comes with the first secret (M5). Nothing in git (`.env` and `*.tfvars` ignored). Secret scanning in CI |
+| Secrets | **As built (M4a): none exist.** Managed Identity for DB (Entra token as password), Blob, Queue, the queue scaler, image pulls and OpenAI; GitHub Actions via OIDC. Telemetry needs no secret either: it signs in with Entra ID (M5a, ADR-0025). Key Vault comes with the first real secret (expected in M6). Nothing in git (`.env` and `*.tfvars` ignored). Secret scanning in CI |
 | Untrusted files | Size/type limits; parse XML with a hardened parser (no external entities, no network); PDFs processed in the worker only; rendered invoice HTML is sandboxed (CSP, sandboxed iframe) because a JS-injection bug was found via attachment file names in the official visualisation (einvoicing §4.6) |
 | Validator | Never reachable from outside, because it has no authentication (F36). M4a: internal ingress, checked by the smoke test on every deploy; per-app rules (NetworkPolicy) in M8 |
-| Logging | Structured logs with an allowlist of fields. **No invoice content, names, IBANs or file names** in logs or traces |
+| Logging and telemetry | Structured logs with an allowlist of fields. **No invoice content, names, IBANs or file names** in logs or traces. **M5a:** Belegfluss adds only IDs, categories and AI token counts to spans, and never exception messages (types only). Library spans record URL paths, query strings (only the export's date range), SQL with placeholders, and HTTP status codes; no bodies and no headers. Checked by `tests/test_telemetry.py` with a marked document. Remaining risk: a library error message quoting a value (ADR-0025) |
 | Deletion & export (GDPR Art. 15/17/20) | "Export my data" (ZIP of originals + JSON) and "delete my organisation" (DB rows + blobs, then audit entry without content). Users are told that **they** must keep invoices 8 years (F18). Belegfluss is not their archive |
 | Encryption | TLS in transit (storage minimum TLS 1.2; PostgreSQL `require_secure_transport = on`). At rest with Microsoft-managed keys: storage `keySource = Microsoft.Storage`, PostgreSQL `dataEncryption = SystemManaged` (read back 2026-11-26) |
 | Processor role | For pilot businesses, Belegfluss processes their supplier data as a **processor**. A data-processing agreement (AVV) template is needed before real users (M5) |
@@ -400,18 +400,25 @@ flowchart TB
         end
         st[("Storage account<br/>blob + queue, keys off")]
         logs["Log Analytics<br/>daily cap"]
+        appi["Application Insights<br/>key ingestion off (M5a)"]
+        alerts["4 metric alerts + workbook"]
     end
     subgraph shared["rg-belegfluss-shared (both environments)"]
         pg[("PostgreSQL 18 B1ms<br/>Entra only, one DB per env")]
         acr["Container registry"]
         ids["App identities"]
+        ag["Action group<br/>email to the owner"]
     end
     aoai["Azure OpenAI<br/>Data Zone Standard EU"]
     gh["GitHub Actions<br/>(OIDC federation, no secrets)"]
     gh -- "terraform apply, image push, deploy" --> rg
     gh -- "push images" --> acr
+    gh -. "uptime probe every 6 h" .-> cae
     cae --> pg
     worker --> aoai
+    cae -- "OpenTelemetry, Entra token" --> appi
+    appi --> logs
+    alerts --> ag
 ```
 
 **As built (M4a, dev):**
@@ -431,6 +438,21 @@ flowchart TB
 - **Region:** North Europe, see ADR-0021.
 - **Releases:** `.github/workflows/deploy.yml` (ADR-0022).
 - **Cold starts:** measured in [M4a.md](milestones/M4a.md).
+
+**Monitoring (M5a, [ADR-0025](decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md)):**
+- **Application Insights per environment:** workspace-based, in the environment's Log Analytics workspace, so it
+  shares the daily cap. Key (local) ingestion is off.
+- **Who sends:** the API, the worker and the sweep job, through the Microsoft OpenTelemetry Distro. They sign in
+  with the app identity, which has "Monitoring Metrics Publisher" on that resource only.
+- **Traces:**
+  - One trace follows a document from the upload request through the queue (W3C `traceparent` in the message) to
+    the worker's "process document" span.
+  - The worker span contains the validator, Azure OpenAI, storage and database calls.
+- **4 metric alerts:** failed requests and jobs, failed dependencies, exceptions, and error logs. They email the
+  owner through `ag-belegfluss-owner` in the shared resource group. Runbook: [alerts.md](runbooks/alerts.md).
+- **Dashboard:** the workbook "Belegfluss \<env\>" (`infra/environment/workbook.json`).
+- **Uptime:** `.github/workflows/uptime.yml` calls web and API every 6 hours from GitHub. Incidents go in
+  [docs/incidents/](incidents/).
 
 ### 8.3 M8: AKS (Helm)
 

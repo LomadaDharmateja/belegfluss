@@ -45,6 +45,8 @@ licence link in the release notes) and our own synthetic documents (fictional da
 | [openai](https://pypi.org/project/openai/) | Calling Azure OpenAI (v1 API, structured outputs) | Apache-2.0 |
 | [azure-identity](https://pypi.org/project/azure-identity/) | Keyless sign-in to Azure (Azure CLI locally, Managed Identity in Azure) | MIT |
 | [Pillow](https://pypi.org/project/pillow/) | Turning photos upright, shrinking them and dropping their metadata | MIT-CMU |
+| [microsoft-opentelemetry](https://pypi.org/project/microsoft-opentelemetry/) (with azure-monitor-opentelemetry-exporter) | Telemetry to Application Insights (M5a, ADR-0025) | MIT |
+| [OpenTelemetry Python](https://github.com/open-telemetry/opentelemetry-python) SDK and instrumentations (FastAPI, httpx, psycopg, logging) | Traces and logs | Apache-2.0 |
 
 Development only: [factur-x](https://pypi.org/project/factur-x/) (BSD) generates our own ZUGFeRD/Factur-X test PDFs.
 
