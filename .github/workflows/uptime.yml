@@ -1,0 +1,37 @@
+# Uptime probe from outside Azure (ADR-0025): every 6 hours, the web app and the API must answer.
+# A failed run emails whoever last changed the schedule below: GitHub's rule for scheduled
+# workflows, here the owner's account.
+# Uptime = successful runs / all runs: gh run list --workflow uptime.yml
+#
+# Why not an Azure availability test: about €0.0005 per run and, by default, every 5 minutes from
+# 5 locations (≈ €21 a month), and pings that often would keep the scale-to-zero apps awake beyond
+# the free compute grant. Every 6 hours costs nothing and wakes each app 4 times a day.
+#
+# Targets are repository variables (UPTIME_WEB_URL, UPTIME_API_URL): dev until prod is live.
+name: uptime
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # off the full hour, when GitHub's scheduler is busiest
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Web and API answer (the first request may wait for a cold start)
+        env:
+          WEB_URL: ${{ vars.UPTIME_WEB_URL }}
+          API_URL: ${{ vars.UPTIME_API_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$WEB_URL" && test -n "$API_URL"
+          for target in web api; do
+            if [ "$target" = web ]; then url="$WEB_URL/"; else url="$API_URL/health"; fi
+            curl --fail --silent --show-error --output /dev/null --max-time 90 \
+              --retry 2 --retry-delay 15 --retry-all-errors \
+              --write-out "$target: %{http_code} in %{time_total} s\n" "$url"
+          done

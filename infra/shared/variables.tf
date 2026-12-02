@@ -31,7 +31,7 @@ variable "owner_principal_name" {
 }
 
 variable "budget_contact_emails" {
-  description = "Who gets the budget emails (kept out of the repository)."
+  description = "Who gets the budget and alert emails (kept out of the repository)."
   type        = list(string)
 }
 

@@ -1,0 +1,125 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "name": "title",
+      "content": {
+        "json": "## Belegfluss: health, volume and AI use\nLast 7 days. Only IDs and categories are recorded, never document content (ADR-0025). What to do when an alert fires: `docs/runbooks/alerts.md`."
+      }
+    },
+    {
+      "type": 3,
+      "name": "requests-over-time",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Requests and document jobs per hour",
+        "query": "requests\n| extend series = strcat(cloud_RoleName, iff(success, \" ok\", \" failed\"))\n| summarize count() by series, bin(timestamp, 1h)",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "timechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "api-latency",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "API: calls and response time (ms) per route",
+        "query": "requests\n| where cloud_RoleName == \"belegfluss-api\"\n| summarize calls = count(), failed = countif(not(success)), p50 = round(percentile(duration, 50)), p95 = round(percentile(duration, 95)), max = round(max(duration)) by name\n| order by calls desc",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "documents-per-day",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Document jobs per day, by outcome",
+        "query": "requests\n| where name == \"process document\"\n| extend outcome = tostring(customDimensions[\"belegfluss.outcome\"])\n| summarize count() by outcome, bin(timestamp, 1d)",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "documents-by-kind",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Processed documents by kind and result",
+        "query": "requests\n| where name == \"process document\" and customDimensions[\"belegfluss.outcome\"] == \"done\"\n| summarize documents = count(), p95_seconds = round(percentile(duration, 95) / 1000, 1) by source = tostring(customDimensions[\"belegfluss.document.source\"]), status = tostring(customDimensions[\"belegfluss.document.status\"])\n| order by documents desc",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "ai-use",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "AI reading per day: documents, tokens, seconds",
+        "query": "requests\n| where name == \"process document\" and isnotempty(customDimensions[\"belegfluss.ai.model\"])\n| summarize documents = count(), input_tokens = sum(toint(customDimensions[\"belegfluss.ai.input_tokens\"])), output_tokens = sum(toint(customDimensions[\"belegfluss.ai.output_tokens\"])), p95_seconds = round(percentile(todouble(customDimensions[\"belegfluss.ai.seconds\"]), 95), 1) by day = bin(timestamp, 1d), model = tostring(customDimensions[\"belegfluss.ai.model\"])\n| order by day desc",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "dependencies",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Calls to other services (validator, Azure OpenAI, storage, database)",
+        "query": "dependencies\n| summarize calls = count(), failed = countif(not(success)), p95_ms = round(percentile(duration, 95)) by type, target\n| order by calls desc",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "failures",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Failures (what the alerts count)",
+        "query": "union\n  (requests | where not(success) | project timestamp, kind = \"request\", service = cloud_RoleName, what = name, code = resultCode),\n  (dependencies | where not(success) | project timestamp, kind = \"dependency\", service = cloud_RoleName, what = strcat(type, \" \", target), code = resultCode),\n  (exceptions | project timestamp, kind = \"exception\", service = cloud_RoleName, what = type, code = \"\"),\n  (traces | where severityLevel >= 3 | project timestamp, kind = \"error log\", service = cloud_RoleName, what = message, code = \"\")\n| summarize count = count(), last = max(timestamp) by kind, service, what, code\n| order by last desc",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "replica-starts",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Replicas that sent telemetry per day (each one started from zero at least once)",
+        "query": "union requests, dependencies, traces\n| summarize replicas = dcount(cloud_RoleInstance) by cloud_RoleName, day = bin(timestamp, 1d)\n| order by day desc, cloud_RoleName asc",
+        "size": 0,
+        "timeContext": { "durationMs": 604800000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      }
+    }
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
