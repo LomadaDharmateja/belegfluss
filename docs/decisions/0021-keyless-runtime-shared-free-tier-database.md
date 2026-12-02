@@ -5,6 +5,8 @@
 - **Milestone:** M4a
 - **Supersedes:** [ADR-0007](0007-container-apps-first-aks-later.md) in one point: prod does not keep the API at one
   replica.
+- **Superseded in one point by:** [ADR-0025](0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md). Telemetry
+  signs in with Entra ID, so its connection string is no secret and Key Vault waits for the first real one.
 
 ## Context
 

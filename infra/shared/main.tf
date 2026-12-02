@@ -42,6 +42,7 @@ locals {
     storage_blob  = "ba92f5b4-2d11-453d-a403-e96b0029c9fe" # Storage Blob Data Contributor
     storage_queue = "974c5e8b-45b9-4653-ba55-5f855dd0fb88" # Storage Queue Data Contributor
     openai_user   = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd" # Cognitive Services OpenAI User
+    telemetry     = "3913510d-42f4-4e42-8a64-420c390055eb" # Monitoring Metrics Publisher (ADR-0025)
   }
 }
 
@@ -205,6 +206,25 @@ resource "azurerm_consumption_budget_subscription" "monthly" {
       threshold      = notification.value.threshold
       threshold_type = notification.value.type
       contact_emails = var.budget_contact_emails
+    }
+  }
+}
+
+# --- Alerts (ADR-0025): every environment's alert rules email the owner through this group ---
+
+resource "azurerm_monitor_action_group" "owner" {
+  name                = "ag-belegfluss-owner"
+  resource_group_name = data.azurerm_resource_group.shared.name
+  location            = "global"
+  short_name          = "belegfluss" # at most 12 characters, shown in SMS and emails
+  tags                = local.tags
+
+  dynamic "email_receiver" {
+    for_each = toset(var.budget_contact_emails)
+    content {
+      name                    = "owner-${index(var.budget_contact_emails, email_receiver.value)}"
+      email_address           = email_receiver.value
+      use_common_alert_schema = true
     }
   }
 }

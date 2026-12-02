@@ -13,7 +13,7 @@ from typing import Protocol
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from belegfluss import audit
+from belegfluss import audit, telemetry
 from belegfluss.checks import Context, check_invoice
 from belegfluss.extraction import Extraction, ExtractionFailedError, Extractor
 from belegfluss.extraction.prepare import prepare
@@ -272,6 +272,9 @@ def process_document(document_id: uuid.UUID, services: Services) -> bool:
         document = session.get_one(Document, document_id, with_for_update=True)
         _check(session, document, analysis)
         _save(session, document, analysis, services)
+        telemetry.describe_document(
+            org_id=document.org_id, source=analysis.source, status=document.status, ai=analysis.ai
+        )
     return True
 
 

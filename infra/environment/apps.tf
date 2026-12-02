@@ -19,6 +19,8 @@ locals {
     BELEGFLUSS_STORAGE_ACCOUNT     = azurerm_storage_account.main.name
     AZURE_CLIENT_ID                = data.azurerm_user_assigned_identity.app.client_id
     AZURE_TOKEN_CREDENTIALS        = "ManagedIdentityCredential"
+    # Not a secret (ADR-0025): ingestion also needs an Entra token, because key sign-in is off.
+    APPLICATIONINSIGHTS_CONNECTION_STRING = nonsensitive(azurerm_application_insights.main.connection_string)
   }
 }
 
@@ -63,11 +65,13 @@ resource "azurerm_container_app" "api" {
 
       dynamic "env" {
         for_each = merge(local.backend_env, {
-          BELEGFLUSS_AUTH_ISSUER   = var.auth_issuer
-          BELEGFLUSS_AUTH_JWKS_URL = var.auth_jwks_url
-          BELEGFLUSS_AUTH_AUDIENCE = var.auth_audience
-          BELEGFLUSS_CORS_ORIGINS  = jsonencode([local.web_url])
-          FORWARDED_ALLOW_IPS      = "*" # only the Container Apps proxy can reach the container
+          BELEGFLUSS_AUTH_ISSUER            = var.auth_issuer
+          BELEGFLUSS_AUTH_JWKS_URL          = var.auth_jwks_url
+          BELEGFLUSS_AUTH_AUDIENCE          = var.auth_audience
+          BELEGFLUSS_CORS_ORIGINS           = jsonencode([local.web_url])
+          FORWARDED_ALLOW_IPS               = "*" # only the Container Apps proxy can reach the container
+          OTEL_SERVICE_NAME                 = "belegfluss-api"
+          OTEL_PYTHON_FASTAPI_EXCLUDED_URLS = "health" # probes every few seconds: noise
         })
         content {
           name  = env.key
@@ -259,6 +263,7 @@ resource "azurerm_container_app" "worker" {
         for_each = merge(local.backend_env, {
           BELEGFLUSS_VALIDATOR_URL   = "http://validator" # internal ingress, port 80 -> 8080
           BELEGFLUSS_OPENAI_ENDPOINT = local.openai_endpoint
+          OTEL_SERVICE_NAME          = "belegfluss-worker"
         })
         content {
           name  = env.key
@@ -369,7 +374,7 @@ resource "azurerm_container_app_job" "sweep" {
       memory  = "0.5Gi"
 
       dynamic "env" {
-        for_each = local.backend_env
+        for_each = merge(local.backend_env, { OTEL_SERVICE_NAME = "belegfluss-sweep" })
         content {
           name  = env.key
           value = env.value

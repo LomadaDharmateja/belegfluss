@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-11-26 (M4a done, next M4b)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-02 (M4b waits for a quota; M5a in progress)**.
 
 ## Status
 
@@ -12,8 +12,8 @@
 | M2a | Reading & validating (deterministic) | XML/ZUGFeRD reading, official validator, worker, business checks, document page | ✅ done (PR #7, approved 2026-11-24, [M2a.md](docs/milestones/M2a.md)) |
 | M2b | LLM extraction, review, export | Azure OpenAI (EU Data Zone) for plain PDFs/photos, review step, ZIP + CSV export | ✅ done ([PR #9](https://github.com/LomadaDharmateja/belegfluss/pull/9), approved 2026-11-25, [M2b.md](docs/milestones/M2b.md)). Model changed to gpt-5.4-mini (no EU quota for gpt-5-mini) |
 | M3 | Evaluation & quality gates | Labelled set, field-level accuracy report, CI gate | ✅ done ([PR #11](https://github.com/LomadaDharmateja/belegfluss/pull/11), approved 2026-11-25, [M3.md](docs/milestones/M3.md)): test 71.7 % document accuracy, gate blocks regressions (PR #10) |
-| M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | 🟡 M4a ✅ done ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), approved 2026-11-26, [M4a.md](docs/milestones/M4a.md)): dev live on Azure, keyless, released by the pipeline. M4b (prod, approval, going public) next |
-| M5 | First real users | Pilot onboarding, legal pages, App Insights, alerts, incident log, usage metrics | ⏳ |
+| M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | 🟡 M4a ✅ done ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)): dev live, keyless, released by the pipeline. M4b: repository public ✅, prod set up and behind the owner's approval ✅, budget alerts tested ✅; **prod's apps wait for a Container Apps quota increase** (one environment per subscription; request open since 2026-11-29, [incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
+| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot (needs prod) | 🟡 M5a in progress ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md)) |
 | M6 | Automation | Email ingestion, scheduled accountant export, notifications (n8n, see licence note) | ⏳ |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
@@ -176,6 +176,22 @@ of gpt-5-mini ([ADR-0016](docs/decisions/0016-ai-extraction-azure-openai-verifie
   - Measured monthly cost is recorded.
 
 ### M5 — First real users
+
+**Split into three PRs (decided with the owner, 2026-12-02):**
+- **M5a, operations** (first; needs nothing personal from the owner):
+  - telemetry to Application Insights, keyless (ADR-0025)
+  - 4 metric alerts to the owner's email, a workbook dashboard, an uptime probe every 6 hours
+  - runbooks and `docs/incidents/`
+  - Key Vault waits for the first real secret (ADR-0025 supersedes that point of ADR-0021)
+- **M5b, ready for real users:**
+  - "export my data" and "delete my organisation"
+  - Impressum, privacy policy, consent; browser telemetry is decided here, together with consent
+  - AVV template, processing records, a feedback channel, the BMF re-check
+  - The Impressum needs the owner's name and a postal address that becomes public, so the owner decides that first.
+- **M5c, pilot** (needs prod live):
+  - interviews and onboarding of at least 3 users
+  - usage metrics, and reports from the dashboards
+
 - **Tasks:**
   - Before the first real user:
     - Impressum (§ 5 DDG)
@@ -185,9 +201,9 @@ of gpt-5-mini ([ADR-0016](docs/decisions/0016-ai-extraction-azure-openai-verifie
     - processing records
     - "export my data" and "delete my organisation" working
   - Pilot onboarding of 3–10 users from the interviews.
-  - Application Insights with OpenTelemetry (privacy allowlist), and Key Vault for its connection string, the first
-    secret-like value (moved from M4, ADR-0021). Dashboards; alerts (error rate, queue age, validator health,
-    budget).
+  - Application Insights with OpenTelemetry (privacy allowlist), keyless (M5a, ADR-0025; Key Vault waits for the first
+    real secret, expected in M6). Dashboards; alerts (error rate, failed dependencies such as the validator, error
+    logs, budget).
   - Custom domain with a managed certificate (moved from M4), if needed for the pilot. Decide whether `web` keeps one
     replica for certificate renewal (≈ €4 a month).
   - `docs/incidents/` with a post-mortem template.

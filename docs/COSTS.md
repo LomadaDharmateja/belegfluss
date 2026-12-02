@@ -24,11 +24,44 @@ regions, and Cost Management lists it as unsupported (reasons in
 - The €10 budget is a **monthly alert**, not a limit: the pay-as-you-go subscription has no spending limit.
 - **Choices that keep it there:**
   - M4: free-tier database and registry; everything scales to zero.
-  - M5: no custom domain unless it is needed.
+  - M5: no custom domain unless it is needed; monitoring within free amounts, uptime probe from GitHub (M5a).
   - M6: n8n runs on a schedule, not always on.
   - M7: fine-tuning on free GPUs (Kaggle/Colab).
   - M8: AKS for about one day, then deleted.
   - M9: load test from GitHub.
+
+## Estimate for M5a: monitoring (shared 2026-12-02, before anything is created)
+
+Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices), EUR, North Europe, read
+2026-12-02. Details in [ADR-0025](decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md).
+
+| Resource | Price | Planned use | €/month |
+|---|---|---|---|
+| Application Insights (workspace-based) | Data billed as Log Analytics ingestion: first 5 GB a month free | Shares each workspace's daily cap of 0.08 GB | 0 |
+| Metric alert rules | €0.0912 per monitored time series a month, **first 10 free** | 4 rules × 2 environments = 8 time series | 0 |
+| Action group, email notifications | €0 | 1 group, email only | 0 |
+| Workbook | free | 1 per environment | 0 |
+| Uptime probe (GitHub Actions) | free in a public repository | every 6 hours | 0 |
+| **Not chosen:** standard availability test | €0.0005 per run | Default every 5 min from 5 recommended locations ≈ 43,200 runs | ≈ 21.60 |
+| **Not chosen:** log search alert | €0.4558 per rule at 15 minutes | — | 0.46 each |
+
+**Total: about €0 a month.**
+- **Compute:** the probe wakes web and API 4 times a day for about 5 minutes each (the cooldown). That is about
+  27,000 vCPU-s and 54,000 GiB-s a month, roughly 15 % of the monthly free grant (180,000 vCPU-s, 360,000 GiB-s).
+- **If the daily log cap is reached,** telemetry pauses for the rest of the day. That loses data, not money.
+
+## Budget alerts tested (M4b, checked 2026-12-02)
+
+- **Actual-cost alert:**
+  - Setup: a temporary €1 budget on the AI resource group, alert at 100 % of actual cost.
+  - Result: Azure generated the alert on 2026-11-29 at 07:23 UTC (evaluated: €3.07), and the email arrived in the
+    owner's mailbox.
+  - The temporary budget was deleted on 2026-12-02.
+- **Forecast alert, from the real €10 budget:**
+  - Sent on 2026-12-01: "forecasted to reach 11,92 €".
+  - The actual daily costs (Cost Management query, 2026-11-20 to 12-02) were €3.05 on 2026-11-25 (Azure OpenAI)
+    and under €0.01 on every other day.
+  - The forecast extrapolates one expensive day of a short history. It shows that forecast alerts work too.
 
 ## M4a measured (2026-11-26)
 

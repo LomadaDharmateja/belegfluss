@@ -1,7 +1,9 @@
 """Processing jobs on Azure Storage Queue (Azurite locally), ADR-0004.
 
-A message carries only the document ID. The database status is the source of truth; the queue only
-says "please look at this document". Messages that keep failing go to `<queue>-poison`.
+A message carries only the document ID, plus the W3C trace context of the request that sent it
+(random IDs, ADR-0025), so processing appears in the same trace as the upload. The database status
+is the source of truth; the queue only says "please look at this document". Messages that keep
+failing go to `<queue>-poison`.
 """
 
 import contextlib
@@ -12,9 +14,12 @@ from dataclasses import dataclass
 
 from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
 from azure.storage.queue import QueueClient
+from opentelemetry import propagate
 
 from belegfluss import storage_clients
 from belegfluss.settings import Settings
+
+TRACE_FIELDS = ("traceparent", "tracestate")
 
 
 @dataclass(frozen=True)
@@ -23,6 +28,7 @@ class Job:
     pop_receipt: str
     document_id: uuid.UUID | None  # None if the message is unreadable
     deliveries: int  # how often the message has been received, including this time
+    trace_context: dict[str, str]  # TRACE_FIELDS of the sender; empty if telemetry is off
 
 
 class DocumentQueue:
@@ -44,7 +50,9 @@ class DocumentQueue:
                 client.create_queue()
 
     def send(self, document_id: uuid.UUID) -> None:
-        content = json.dumps({"document_id": str(document_id)})
+        message = {"document_id": str(document_id)}
+        propagate.inject(message)  # adds nothing when telemetry is off
+        content = json.dumps(message)
         try:
             self._queue.send_message(content)
         except ResourceNotFoundError:
@@ -56,11 +64,13 @@ class DocumentQueue:
         for message in self._queue.receive_messages(
             max_messages=max_jobs, visibility_timeout=visibility_timeout
         ):
+            document_id, trace_context = _parse(message.content)
             yield Job(
                 message_id=message.id,
                 pop_receipt=message.pop_receipt or "",
-                document_id=_document_id(message.content),
+                document_id=document_id,
                 deliveries=message.dequeue_count or 1,
+                trace_context=trace_context,
             )
 
     def retry_later(self, job: Job, delay_seconds: int) -> None:
@@ -81,8 +91,10 @@ class DocumentQueue:
         return [m.content for m in self._poison.peek_messages(max_messages=32)]
 
 
-def _document_id(content: object) -> uuid.UUID | None:
+def _parse(content: object) -> tuple[uuid.UUID | None, dict[str, str]]:
     try:
-        return uuid.UUID(json.loads(str(content))["document_id"])
+        message = json.loads(str(content))
+        document_id = uuid.UUID(message["document_id"])
     except ValueError, KeyError, TypeError:
-        return None
+        return None, {}
+    return document_id, {k: str(message[k]) for k in TRACE_FIELDS if k in message}

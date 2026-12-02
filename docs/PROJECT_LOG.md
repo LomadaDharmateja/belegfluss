@@ -666,3 +666,35 @@ The owner approved the part-2 plan and asked for the prod tenant to be created a
   - Quotas of a new subscription can be far below the documented defaults, and pre-flight checks don't show them.
   - Read the usage API before planning a second environment.
   - Treat an unexplained "1" as possibly global.
+
+## 2026-12-02 — M4b part 2: quota request filed, budget alerts tested
+
+**Quota request (filed 2026-11-29, at the owner's request):**
+- Portal, Help + support. Issue type "Service and subscription limits (quotas)", Container Apps, Managed Environment
+  Count, North Europe, from 1 to 2.
+- Basic plan, so it's free. Severity C. Diagnostic access to the resources was declined.
+- 2026-11-30: a support engineer passed it to Microsoft's internal team for approval.
+- Still open on 2026-12-02. The usage API still shows a limit of 1.
+
+**Budget alert test: passed.**
+- **Setup:** a temporary €1 budget on `rg-belegfluss-ai-dev`, alert at 100 % of actual cost.
+- **Result:** Azure generated the alert on 2026-11-29 07:23 UTC (evaluated: €3.07). The email from
+  `azure-noreply@microsoft.com` was in the owner's mailbox (checked 2026-12-02).
+- The temporary budget was deleted on 2026-12-02. Only the €10 monthly subscription budget remains.
+
+**A forecast alert from the €10 budget (2026-12-01): "forecasted to reach 11,92 €".**
+- **Actual daily costs** (Cost Management query, 2026-11-20 to 2026-12-02, by resource group and service):
+  - €3.05 on 2026-11-25, Azure OpenAI in `rg-belegfluss-ai-dev`
+  - every other day under €0.01
+  - Container Apps, PostgreSQL and the registry: €0 (free offers)
+- **Reading:** the forecast extrapolates a short history that has one expensive day, so this is a false alarm. It
+  does show that the forecast notification works too.
+
+**Entra recommendations for the prod tenant (emails, 2026-12-02):**
+- "Designate more than one global admin"
+- "Do not allow users to grant consent to unreliable applications"
+
+Noted for M9 (hardening); not changed now.
+
+**Learned:** on a young subscription, a budget forecast overshoots after one expensive day. Read the actual daily
+costs before reacting.

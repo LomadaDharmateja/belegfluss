@@ -6,7 +6,9 @@
 - after MAX_DELIVERIES attempts the document becomes `failed`; the message goes to the poison queue
 - a sweeper re-enqueues documents stuck in `received` (enqueue failed) or `processing` (crashed)
 
-Logs contain document IDs and error types only, never file names or invoice content.
+Logs contain document IDs and error types only, never file names or invoice content. ERROR means
+"a person should look" (the alert on error logs fires on it); expected outcomes are INFO or WARNING.
+Each job is one "process document" span (ADR-0025), in the trace of the request that sent it.
 """
 
 import logging
@@ -16,6 +18,8 @@ from datetime import UTC, datetime, timedelta
 from types import FrameType
 
 from azure.core.exceptions import AzureError
+from opentelemetry import propagate
+from opentelemetry.trace import Span, SpanKind, StatusCode
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import OperationalError
 
@@ -26,6 +30,7 @@ from belegfluss.pipeline import Services, mark_failed, process_document
 from belegfluss.queue import DocumentQueue, Job
 from belegfluss.settings import Settings
 from belegfluss.storage import BlobStore
+from belegfluss.telemetry import setup_telemetry, tracer
 from belegfluss.validation import ValidatorClient, ValidatorUnavailableError
 
 logger = logging.getLogger("belegfluss.worker")
@@ -71,28 +76,48 @@ class Worker:
         return len(jobs)
 
     def _handle(self, job: Job) -> None:
+        # Exceptions are not recorded on the span: their text could contain document content.
+        with tracer.start_as_current_span(
+            "process document",
+            context=propagate.extract(job.trace_context),
+            kind=SpanKind.CONSUMER,
+            attributes={
+                "belegfluss.document.id": str(job.document_id),
+                "belegfluss.delivery": job.deliveries,
+            },
+            record_exception=False,
+            set_status_on_exception=False,
+        ) as span:
+            outcome = self._process(job, span)
+            span.set_attribute("belegfluss.outcome", outcome)
+
+    def _process(self, job: Job, span: Span) -> str:
         if job.document_id is None:
-            logger.warning("unreadable queue message moved to poison queue")
+            logger.error("unreadable queue message moved to poison queue")
             self.queue.poison(job)
-            return
+            span.set_status(StatusCode.ERROR, "unreadable message")
+            return "unreadable"
         if job.deliveries > self.max_deliveries:
-            logger.warning(
+            logger.error(
                 "document %s: giving up after %d attempts", job.document_id, job.deliveries - 1
             )
             mark_failed(job.document_id, self.services, "processing.gave_up")
             self.queue.poison(job)
-            return
+            span.set_status(StatusCode.ERROR, "gave up")
+            return "gave_up"
         try:
-            process_document(job.document_id, self.services)
+            processed = process_document(job.document_id, self.services)
         except TRANSIENT as exc:
             logger.warning("document %s: will retry (%s)", job.document_id, type(exc).__name__)
             self.queue.retry_later(job, self.retry_delay)
-            return
+            return "retry"
         except Exception as exc:
             # Unexpected (a bug). Type only: exception text could contain document content.
             logger.error("document %s: unexpected %s", job.document_id, type(exc).__name__)
-            return
+            span.set_status(StatusCode.ERROR, type(exc).__name__)
+            return "error"
         self.queue.delete(job)
+        return "done" if processed else "skipped"
 
     def sweep(self, now: datetime) -> int:
         """Re-enqueue documents that have waited too long. Returns how many."""
@@ -156,6 +181,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     # The Azure SDK logs every HTTP request with headers at INFO: noise, and storage paths.
     logging.getLogger("azure").setLevel(logging.WARNING)
+    setup_telemetry()
     worker = build(Settings())
     running = True
 
