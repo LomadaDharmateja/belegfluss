@@ -43,6 +43,15 @@ def make_worker(client: TestClient, settings: Settings, validator_url: str) -> W
     return Worker(services, queue, visibility_timeout=1, retry_delay=1)
 
 
+def run_when_visible(worker: Worker, timeout_seconds: float = 5) -> int:
+    """Run once as soon as a hidden message is visible again. A message hidden for 1 s was
+    sometimes still hidden after 1.2 s in Azurite, so the tests wait for it instead of sleeping."""
+    deadline = time.monotonic() + timeout_seconds
+    while (handled := worker.run_once()) == 0 and time.monotonic() < deadline:
+        time.sleep(0.2)
+    return handled
+
+
 @pytest.fixture
 def worker(client: TestClient, settings: Settings, validator_url: str) -> Worker:
     return make_worker(client, settings, validator_url)
@@ -287,8 +296,7 @@ def test_after_a_transient_failure_the_job_is_retried_soon_not_after_the_long_ti
     upload(client, user, "rechnung.xml", CII, "application/xml")
 
     assert worker.run_once() == 1
-    time.sleep(1.5)
-    assert worker.run_once() == 1  # visible again after the retry delay, not after 60 s
+    assert run_when_visible(worker) == 1  # visible again after the retry delay, not after 60 s
     assert worker.queue.peek_poison() == []  # the message kept its content
 
 
@@ -299,8 +307,7 @@ def test_document_that_keeps_failing_ends_failed_and_in_the_poison_queue(
     document_id = upload(client, user, "rechnung.xml", CII, "application/xml")
 
     for _ in range(worker.max_deliveries + 1):
-        assert worker.run_once() == 1
-        time.sleep(1.2)  # minimum visibility timeout is 1 s
+        assert run_when_visible(worker) == 1  # hidden for the retry delay, 1 s
 
     document, _invoice, _findings = state_of(worker, document_id)
     assert (document.status, document.failure_reason) == ("failed", "processing.gave_up")
