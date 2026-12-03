@@ -727,3 +727,47 @@ costs before reacting.
 
 **Learned:** a clean `terraform plan` proves nothing about an ignored attribute. When a workaround ignores
 something, also test an update of that resource.
+
+**Later on 2026-12-03: PR #21 merged. Dev deployed (smoke test with the new rule check passed); the owner rejected
+prod.**
+- **Read-backs:**
+  - Application Insights is workspace-based with `DisableLocalAuth = true`.
+  - The app identity has Monitoring Metrics Publisher on it.
+  - 4 alerts are enabled, each with the action group.
+  - The workbook "Belegfluss dev" exists.
+  - The worker's rule has its identity and no secret.
+- **Drift check:** `terraform plan` shows exactly the one expected change, the worker's rule (ADR-0026).
+- **Error-logs alert dimension, verified:** `trace/severityLevel` carries numbers ("1" for the first info records),
+  so `["3", "4"]` means Error and Critical.
+
+**First data from dev showed four bugs in the M5a build:**
+- **About 1,000 rows in the first 8 minutes,** mostly noise:
+  - health checks: `GET /health` plus 3 internal FastAPI spans each
+  - the worker's empty queue polls: 3 rows each
+- **Cause of the health-check noise:**
+  - `main.py` imported `FastAPI` before the distro replaced the class, so the standard instrumentation never
+    wrapped the app.
+  - FastAPI 0.165's own built-in telemetry switched itself on instead. It ignores the exclusion, adds internal
+    spans, and its log records include exception messages.
+  - None of its log records or exceptions had reached Application Insights (checked AppTraces, AppExceptions).
+  - The privacy test had passed on FastAPI's own spans, not on the setup it was meant to test.
+- **False alerts in waiting:**
+  - Each worker start counted two "failed" calls: `create_queue` on queues that exist raises inside the SDK.
+    Two starting workers would have set off failed-dependencies.
+  - Every 4xx counts as a failed request: `requests/failed` already showed 2 × 401, from the smoke test.
+- **Fixed, regression tests first** (4 new tests, all failing before the fix):
+  - FastAPI is instrumented per app, without health checks or send/receive spans. FastAPI's own telemetry is off.
+  - Empty polls aren't traced (azure-core `tracing_options`).
+  - The worker checks before it creates a queue.
+  - The failed-requests alert excludes the API's 4xx codes.
+- **A flaky test, found on the way:** the poison-queue test failed 1 in 4 runs even without these changes. A
+  message hidden for 1 s was sometimes still hidden after 1.2 s in Azurite. The test now waits up to 5 s for it.
+- **Tests:** API 265 passed, 1 skipped (the live AI test); ruff and mypy clean. The pipeline tests passed 4 times
+  in a row.
+- **Local `terraform plan` for dev:** 3 changes:
+  - the API loses the now-unused exclusion setting
+  - the worker rule (expected)
+  - failed-requests gains the 4xx exclusion
+
+**Learned:** a test that sets up its own instrumentation can pass while production runs different code. The test
+fixture now goes through `create_app`'s real telemetry path.

@@ -27,11 +27,12 @@ az monitor metrics alert update --resource-group rg-belegfluss-<env> --name bele
 ## failed-requests
 
 **Meaning:** more than 3 API requests answered with a server error, or document jobs ended in an error, in 15
-minutes. Worker jobs are recorded as requests named `process document`.
+minutes. Worker jobs are recorded as requests named `process document`. Client errors (the 4xx codes the API
+answers with) don't count: Application Insights marks them failed, but they aren't ours to fix.
 
 ```kusto
 requests
-| where timestamp > ago(1h) and not(success)
+| where timestamp > ago(1h) and not(success) and not(resultCode startswith "4")
 | project timestamp, cloud_RoleName, name, resultCode, operation_Id,
           outcome = tostring(customDimensions["belegfluss.outcome"])
 | order by timestamp desc
