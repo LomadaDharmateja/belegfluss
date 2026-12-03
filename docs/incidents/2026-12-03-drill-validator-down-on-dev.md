@@ -3,7 +3,7 @@
 This was a planned drill, not a real incident. It tests the whole alert path: a dependency fails, the worker gives up,
 the alert fires, the owner gets an email. The last step failed, and that failure is the drill's real finding.
 
-- **Status:** open until the owner verifies the email address and a test email arrives
+- **Status:** resolved (2026-12-03): the address is verified, and the test email arrived at 22:52 UTC
 - **Environment:** dev (the finding affects prod too: both use the same action group)
 - **Severity:**
   - **Users:** none. It was planned, on dev, with an official test invoice.
@@ -40,7 +40,9 @@ Without the drill, the first real problem would have gone unnoticed.
 | 11:46:16 | `failed-dependencies` resolved by itself; the action group ran again |
 | about 20:30 | The owner reported no email. Checks: the metrics were over the thresholds, both alerts fired, the action group ran 4 times, the receiver showed "Enabled", and the address was the same one the budget alerts reach |
 | about 20:45 | Mailbox search, with the owner's OK: no alert email, only the verification email from 2026-12-02 |
-| open | The owner verifies the address (Resend), then a test notification is sent |
+| 22:49 | Claude selected **Resend** in the portal. The action group's overview showed "Email verification: Pending" |
+| 22:50 | The owner entered the new code; Azure sent "You're now in the belegfluss action group" |
+| 22:52 | Test notification (metric alert): "Complete", and the email arrived in the owner's inbox at once |
 
 ## Impact
 
@@ -55,8 +57,9 @@ Without the drill, the first real problem would have gone unnoticed.
 - **Why it wasn't caught earlier:**
   - **The requirement is new,** and my plan didn't know it. Microsoft's page carries the date 2026-07-21.
   - **The read-backs couldn't show it:**
-    - The API shows the receiver as "Enabled" even when it isn't verified.
-    - The docs name no property for the verification status.
+    - The CLI and the API show the receiver as "Enabled" even when it isn't verified, and Microsoft's page names no
+      property for the verification status.
+    - Only the portal shows it: the action group's overview has a column "Email verification" ("Pending").
     - "Alerts enabled and linked to the action group" was true and still not enough.
   - **The verification email arrived late in the evening,** in the middle of the deployment work. Its code expired
     after 30 minutes.
@@ -97,8 +100,8 @@ Without the drill, the first real problem would have gone unnoticed.
 
 | Action | Type | Owner | Done |
 |---|---|---|---|
-| Verify the address: Azure portal → Monitor → Alerts → Action groups → `ag-belegfluss-owner` → **Resend**, then enter the new code within 30 minutes | fix | owner | open |
-| Send the action group's test notification, and confirm it arrives | detect | Claude, after the owner verifies | open |
+| Verify the address: Azure portal → Monitor → Alerts → Action groups → `ag-belegfluss-owner` → **Resend**, then enter the new code within 30 minutes | fix | Claude (Resend), owner (code) | 2026-12-03 |
+| Send the action group's test notification, and confirm it arrives | detect | Claude | 2026-12-03 |
 | Setup guide: verify the action group's email right after the shared apply, then send a test notification | prevent | Claude | 2026-12-03 |
 | Runbook: a check list for "the alert fired, but no email came" | detect | Claude | 2026-12-03 |
 | After any change to the action group's receivers, send a test notification | prevent | owner | noted |

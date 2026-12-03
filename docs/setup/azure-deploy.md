@@ -39,7 +39,8 @@ Every step prints what it does. Steps 2–5 change Azure or GitHub: run them onl
        for Azure Monitor action group".
      - Open the email's link and enter the code. If the code has expired: Azure portal → Monitor → Alerts →
        Action groups → `ag-belegfluss-owner` → **Resend**.
-     - **Without it, no alert email is delivered.** The receiver still shows "Enabled"
+     - **Without it, no alert email is delivered.** The CLI still shows "Enabled"; only the portal's overview shows
+       "Email verification: Pending"
        ([Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups); found in the [drill](../incidents/2026-12-03-drill-validator-down-on-dev.md)).
      - Check with a test notification (portal: the action group → **Test action group**, email). The email must arrive.
 4. **Database roles:** `scripts/azure/db-roles.ps1 -NameSuffix <suffix>`.

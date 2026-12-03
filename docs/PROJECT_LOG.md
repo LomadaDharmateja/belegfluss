@@ -856,6 +856,12 @@ trace and let the daily cap bound the cost.
 **Learned:** an alert path is proven only by an email that arrives. "Enabled" and "linked" were both true and still
 not enough.
 
+**Alert email verified (M5a closed):**
+- The portal showed "Email verification: Pending": that status is only in the portal, not in the CLI read-back.
+- Claude selected Resend (22:49 UTC), and the owner entered the code (22:50).
+- The action group's test alert was "Complete", and the email arrived at 22:52.
+- Drill record resolved; M5a claim 5 confirmed.
+
 **M5b built (PR #25, ADR-0027):**
 - **Decided with the owner:**
   - an Impressum with the owner's own address, read at runtime from GitHub secrets and never in git

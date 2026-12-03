@@ -30,7 +30,7 @@ az monitor metrics alert update --resource-group rg-belegfluss-<env> --name bele
    ag-belegfluss-owner executed". If it shows nothing, the rule didn't fire: check its metric against its threshold.
 2. **Is the address verified?**
    - Azure Monitor delivers email only to addresses verified with a one-time code ([Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups)).
-   - The receiver shows "Enabled" either way.
+   - The CLI shows "Enabled" either way. The portal's action group overview shows the column "Email verification".
    - Fix: the action group → **Resend**, then enter the new code within 30 minutes.
 3. **Spam and filters:** the sender is `azure-noreply@microsoft.com`.
 4. **Prove it:** the action group → **Test action group** (email). The email must arrive.
