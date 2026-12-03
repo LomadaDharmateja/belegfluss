@@ -449,7 +449,8 @@ flowchart TB
     the worker's "process document" span.
   - The worker span contains the validator, Azure OpenAI, storage and database calls.
 - **4 metric alerts:** failed requests and jobs, failed dependencies, exceptions, and error logs. They email the
-  owner through `ag-belegfluss-owner` in the shared resource group. Runbook: [alerts.md](runbooks/alerts.md).
+  owner through `ag-belegfluss-owner` in the shared resource group. Its email address must be verified with a
+  one-time code, or nothing is delivered (setup guide, step 3). Runbook: [alerts.md](runbooks/alerts.md).
 - **Dashboard:** the workbook "Belegfluss \<env\>" (`infra/environment/workbook.json`).
 - **Uptime:** `.github/workflows/uptime.yml` calls web and API every 6 hours from GitHub. Incidents go in
   [docs/incidents/](incidents/).

@@ -34,6 +34,14 @@ Every step prints what it does. Steps 2–5 change Azure or GitHub: run them onl
    - **Creates** the registry, the PostgreSQL server (Entra only) and the app identities.
    - **Grants** the pipeline's limited rights.
    - **Imports** the M1 budget and the M2b/M3 AI resources.
+   - **Then, within 30 minutes: verify the alert email address.**
+     - The action group `ag-belegfluss-owner` (M5a) sends the budget address a one-time code: "Verify your email
+       for Azure Monitor action group".
+     - Open the email's link and enter the code. If the code has expired: Azure portal → Monitor → Alerts →
+       Action groups → `ag-belegfluss-owner` → **Resend**.
+     - **Without it, no alert email is delivered.** The receiver still shows "Enabled"
+       ([Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups); found in the [drill](../incidents/2026-12-03-drill-validator-down-on-dev.md)).
+     - Check with a test notification (portal: the action group → **Test action group**, email). The email must arrive.
 4. **Database roles:** `scripts/azure/db-roles.ps1 -NameSuffix <suffix>`.
    - Creates `belegfluss_dev` and the app identity's role, and revokes `CONNECT` from `PUBLIC`.
    - Opens the firewall for your IP only while it runs.
@@ -53,7 +61,7 @@ Every step prints what it does. Steps 2–5 change Azure or GitHub: run them onl
 The same order, for the second environment. `environments` in bootstrap and shared now defaults to `["dev", "prod"]`.
 
 > **Quota first:** a new subscription may allow only **one Container Apps environment in total**, and dev uses it
-> (ADR-0024). Ask for 2 environments in North Europe with a free support request of issue type **Service and
+> (ADR-0024). Belegfluss's request was granted within four days (limit now 20). Ask for 2 environments in North Europe with a free support request of issue type **Service and
 > subscription limits (quotas)**. The automatic quota page refused it for this subscription.
 
 1. **Sign-in tenant** (prod has its own, separate from dev's):
