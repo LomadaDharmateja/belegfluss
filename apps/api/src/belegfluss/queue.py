@@ -45,9 +45,17 @@ class DocumentQueue:
         )
 
     def ensure_exists(self) -> None:
+        """Create missing queues (locally; in Azure, Terraform creates them).
+
+        Checks first: creating an existing queue raises inside the SDK, which telemetry records as
+        a failed call."""
         for client in (self._queue, self._poison):
-            with contextlib.suppress(ResourceExistsError):
-                client.create_queue()
+            try:
+                client.get_queue_properties()
+            except ResourceNotFoundError:
+                # Another process may have created it meanwhile.
+                with contextlib.suppress(ResourceExistsError):
+                    client.create_queue()
 
     def send(self, document_id: uuid.UUID) -> None:
         message = {"document_id": str(document_id)}
@@ -60,9 +68,13 @@ class DocumentQueue:
             self._queue.send_message(content)
 
     def receive(self, max_jobs: int, visibility_timeout: int) -> Iterator[Job]:
-        """Received messages stay invisible for `visibility_timeout` seconds; delete when done."""
+        """Received messages stay invisible for `visibility_timeout` seconds; delete when done.
+
+        Not traced: the worker polls every few seconds while it runs, and a job has its own span."""
         for message in self._queue.receive_messages(
-            max_messages=max_jobs, visibility_timeout=visibility_timeout
+            max_messages=max_jobs,
+            visibility_timeout=visibility_timeout,
+            tracing_options={"enabled": False},
         ):
             document_id, trace_context = _parse(message.content)
             yield Job(

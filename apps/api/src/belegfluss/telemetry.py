@@ -4,9 +4,11 @@ Off unless APPLICATIONINSIGHTS_CONNECTION_STRING is set, which happens only in A
 not in CI). The app's managed identity signs in to the ingestion endpoint: no key exists.
 
 What is recorded (ARCHITECTURE §7), checked by tests/test_telemetry.py with a marked document:
-- spans of the instrumented libraries (INSTRUMENTED): API requests (route, status, duration; no
-  bodies, no headers), outgoing HTTP calls (validator, Azure OpenAI), Azure SDK calls (blob,
-  queue) and database queries (SQL text with placeholders, never the values);
+- API requests, one span each (route, status, duration; no bodies, no headers; no health checks),
+  from `instrument_api`;
+- spans of the instrumented libraries (INSTRUMENTED): outgoing HTTP calls (validator, Azure
+  OpenAI), Azure SDK calls (blob, queue; not the worker's idle polls) and database queries (SQL
+  text with placeholders, never the values);
 - records of the "belegfluss" loggers, which by rule never contain file names or invoice content;
 - the attributes set by `describe_document` and the worker: IDs and categories only.
 Belegfluss never records exception messages itself (they could contain document content), only
@@ -17,6 +19,8 @@ import os
 import uuid
 from functools import cache
 
+from fastapi import FastAPI
+from fastapi.telemetry import TelemetryConfig
 from opentelemetry import trace
 
 from belegfluss.extraction import Extraction
@@ -27,8 +31,11 @@ LOGGER_NAME = "belegfluss"
 
 # The distro's libraries, on or off. OpenAI is off: its instrumentation covers chat completions
 # and embeddings, but Belegfluss uses the Responses API; model and tokens are recorded below.
+# FastAPI is off here and instrumented per app in `instrument_api` instead: the distro replaces the
+# FastAPI class, which misses apps whose module imported the class before (main.py did, dev
+# 2026-12-03).
 INSTRUMENTED = {
-    "fastapi": True,
+    "fastapi": False,
     "httpx2": True,
     "azure_sdk": True,
     "django": False,
@@ -43,6 +50,16 @@ INSTRUMENTED = {
     "openai_agents": False,
     "semantic_kernel": False,
     "agent_framework": False,
+}
+
+
+# FastAPI's own telemetry (FastAPI 0.165+) switches itself on when OpenTelemetry is set up. Off: one
+# instrumentation only. It adds 3 spans per request, and its log records include exception messages.
+FASTAPI_OWN_TELEMETRY_OFF: TelemetryConfig = {
+    "tracing": False,
+    "metrics": False,
+    "logs": False,
+    "operation_spans": False,
 }
 
 
@@ -65,6 +82,16 @@ def setup_telemetry() -> bool:
     )
     PsycopgInstrumentor().instrument()  # psycopg 3; the distro only bundles psycopg2
     return True
+
+
+def instrument_api(app: FastAPI) -> None:
+    """Trace the API's requests: one span each. No health checks (probes call them every few
+    seconds), and none of the middleware's extra spans per send and receive."""
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+
+    FastAPIInstrumentor.instrument_app(
+        app, excluded_urls="/health$", exclude_spans=["receive", "send"]
+    )
 
 
 def describe_document(

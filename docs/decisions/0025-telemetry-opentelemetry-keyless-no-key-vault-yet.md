@@ -80,7 +80,7 @@ Before real users arrive (M5c), the owner must learn about problems before users
   unexpected exception. Expected outcomes stay at INFO or WARNING.
 - **Four metric alerts per environment**, each over 15 minutes, checked every 5 minutes. They email the owner
   through one action group (shared stack):
-  - failed requests (including failed jobs) > 3
+  - failed requests (including failed jobs, excluding 4xx client errors) > 3
   - failed dependencies > 3
   - exceptions > 3
   - error-level log records > 0
@@ -89,6 +89,21 @@ Before real users arrive (M5c), the owner must learn about problems before users
 - **The GitHub Actions uptime probe** (`.github/workflows/uptime.yml`).
 - **No browser telemetry for now.** The JavaScript SDK sets cookies, which needs consent, so M5b decides it
   together with the consent work.
+
+**Corrected 2026-12-03, after the first data from dev** (same decision; the build was wrong in four places):
+- **FastAPI is instrumented per app** (`instrument_api`), not by the distro. The distro replaces the `FastAPI`
+  class, but `main.py` had imported the class before, so the API was never wrapped. FastAPI's own built-in
+  telemetry (FastAPI 0.165+) switched itself on instead. It ignored the health-check exclusion and added 3 internal
+  spans per request, and its log records include exception messages. It is now switched off. No log record or
+  exception from it had reached Application Insights (checked).
+- **Health checks aren't traced.** The exclusion is in code; the app setting is gone.
+- **The worker's idle queue polls aren't traced,** and at start the worker checks before it creates a queue. In
+  8 minutes, health checks and empty polls had made about 1,000 rows, and each worker start counted two "failed"
+  calls (the queue already existed).
+- **The failed-requests alert excludes 4xx answers.** Application Insights counts every 4xx as a failed request,
+  so internet scanners alone would have set it off.
+- **Regression tests** in `tests/test_telemetry.py` now go through `create_app`'s real telemetry path. The earlier
+  privacy test had passed on FastAPI's own spans.
 
 ## Consequences
 

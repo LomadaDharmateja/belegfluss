@@ -1,8 +1,10 @@
 """Telemetry (ADR-0025): off by default, keyless when on, and nothing from a document leaks into it.
 
-The privacy test runs the same instrumentations as Azure (telemetry.INSTRUMENTED plus psycopg)
-with an in-memory exporter, sends a document through upload and processing, and searches all
-recorded spans and log records for a marker that appears in the file name and the invoice.
+The privacy test runs the same instrumentations as Azure (telemetry.INSTRUMENTED, psycopg, and
+create_app's own FastAPI instrumentation) with an in-memory exporter, sends a document through
+upload and processing, and searches all recorded spans and log records for a marker that appears in
+the file name and the invoice. The noise tests keep out what would fill the daily cap or set off
+alerts without a problem.
 """
 
 import dataclasses
@@ -17,7 +19,6 @@ from azure.core.tracing.ext.opentelemetry_span import OpenTelemetrySpan
 from fastapi.testclient import TestClient
 from microsoft.opentelemetry import _constants as distro_constants
 from opentelemetry import trace
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.httpx import HTTPX2ClientInstrumentor
 from opentelemetry.instrumentation.psycopg import PsycopgInstrumentor
 from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
@@ -25,7 +26,7 @@ from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from opentelemetry.trace import SpanKind, StatusCode
 
-from belegfluss import telemetry, worker
+from belegfluss import main, telemetry, worker
 from belegfluss.extraction.fake import FakeExtractor
 from belegfluss.identity import azure_credential
 from belegfluss.pipeline import Services
@@ -64,10 +65,13 @@ def spans() -> InMemorySpanExporter:
 
 
 @pytest.fixture
-def recorded(spans: InMemorySpanExporter) -> Iterator[InMemorySpanExporter]:
-    """Instrument like Azure does; must come before `client`, so the app is built instrumented."""
+def recorded(
+    spans: InMemorySpanExporter, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[InMemorySpanExporter]:
+    """Instrument like Azure does. Must come before `client`: create_app then takes its telemetry
+    path, as in Azure."""
     spans.clear()
-    FastAPIInstrumentor().instrument()
+    monkeypatch.setattr(main, "setup_telemetry", lambda: True)
     HTTPX2ClientInstrumentor().instrument()
     PsycopgInstrumentor().instrument()
     azure_settings.tracing_implementation = OpenTelemetrySpan
@@ -75,7 +79,6 @@ def recorded(spans: InMemorySpanExporter) -> Iterator[InMemorySpanExporter]:
     azure_settings.tracing_implementation = None
     PsycopgInstrumentor().uninstrument()
     HTTPX2ClientInstrumentor().uninstrument()
-    FastAPIInstrumentor().uninstrument()
 
 
 # --- Configuration ---
@@ -220,6 +223,52 @@ def marked_answer(_prepared: object) -> Any:
             "seller": answer.seller.model_copy(update={"name": f"Haustechnik {MARKER} GmbH"}),
         }
     )
+
+
+# --- Noise: what would fill the daily cap or set off alerts without a problem (dev, 2026-12-03) ---
+
+
+def test_health_checks_are_not_traced(recorded: InMemorySpanExporter, client: TestClient) -> None:
+    """Probes call /health every few seconds while the API runs."""
+    assert client.get("/health").status_code == 200
+    assert recorded.get_finished_spans() == ()
+
+
+def test_a_request_is_one_span_from_opentelemetry_and_none_from_fastapi_itself(
+    recorded: InMemorySpanExporter, client: TestClient
+) -> None:
+    """FastAPI's built-in telemetry would add 3 internal spans per request (and its log records
+    include exception messages); the ASGI middleware would add one per send and receive."""
+    assert client.get("/me").status_code == 401
+    (span,) = recorded.get_finished_spans()
+    assert span.kind is SpanKind.SERVER
+    assert span.instrumentation_scope is not None
+    assert span.instrumentation_scope.name == "opentelemetry.instrumentation.fastapi"
+
+
+def test_an_idle_queue_poll_is_not_traced(
+    recorded: InMemorySpanExporter, settings: Settings
+) -> None:
+    """The worker polls every few seconds while it runs; an empty poll says nothing."""
+    queue = DocumentQueue.from_settings(settings)
+    queue.ensure_exists()
+    recorded.clear()
+    assert list(queue.receive(max_jobs=1, visibility_timeout=30)) == []
+    assert recorded.get_finished_spans() == ()
+
+
+def test_starting_with_existing_queues_records_no_failed_call(
+    recorded: InMemorySpanExporter, settings: Settings
+) -> None:
+    """In Azure the queues exist (Terraform). Creating them again raises inside the SDK, which
+    counted as two failed calls per worker start: two starting workers set off the alert."""
+    queue = DocumentQueue.from_settings(settings)
+    queue.ensure_exists()
+    recorded.clear()
+    queue.ensure_exists()
+    spans = recorded.get_finished_spans()
+    assert spans  # the check itself is traced
+    assert [s.name for s in spans if s.status.status_code is StatusCode.ERROR] == []
 
 
 def test_no_file_name_or_invoice_content_reaches_telemetry(
