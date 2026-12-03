@@ -32,13 +32,17 @@ data "azurerm_monitor_action_group" "owner" {
 
 locals {
   # Worker jobs are "requests" too (one span per document), so failed requests include failed jobs.
+  # Application Insights counts every 4xx answer as a failed request. Client errors aren't ours to
+  # fix, and internet scanners cause 401s and 404s, so the codes the API answers with are excluded.
+  client_errors = ["400", "401", "403", "404", "405", "409", "413", "415", "422"]
+
   alerts = {
     failed-requests = {
       description = "API requests answered with a server error, or document jobs that failed."
       metric      = "requests/failed"
       threshold   = 3
       severity    = 2
-      dimension   = null
+      dimension   = { name = "request/resultCode", operator = "Exclude", values = local.client_errors }
     }
     failed-dependencies = {
       description = "Calls to the validator, Azure OpenAI, storage or the database that failed."
@@ -59,7 +63,7 @@ locals {
       metric      = "traces/count"
       threshold   = 0
       severity    = 1
-      dimension   = { name = "trace/severityLevel", values = ["3", "4"] } # Error, Critical
+      dimension   = { name = "trace/severityLevel", operator = "Include", values = ["3", "4"] } # Error, Critical
     }
   }
 }
@@ -87,7 +91,7 @@ resource "azurerm_monitor_metric_alert" "main" {
       for_each = each.value.dimension == null ? [] : [each.value.dimension]
       content {
         name     = dimension.value.name
-        operator = "Include"
+        operator = dimension.value.operator
         values   = dimension.value.values
       }
     }

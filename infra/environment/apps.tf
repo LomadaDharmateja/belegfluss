@@ -65,13 +65,12 @@ resource "azurerm_container_app" "api" {
 
       dynamic "env" {
         for_each = merge(local.backend_env, {
-          BELEGFLUSS_AUTH_ISSUER            = var.auth_issuer
-          BELEGFLUSS_AUTH_JWKS_URL          = var.auth_jwks_url
-          BELEGFLUSS_AUTH_AUDIENCE          = var.auth_audience
-          BELEGFLUSS_CORS_ORIGINS           = jsonencode([local.web_url])
-          FORWARDED_ALLOW_IPS               = "*" # only the Container Apps proxy can reach the container
-          OTEL_SERVICE_NAME                 = "belegfluss-api"
-          OTEL_PYTHON_FASTAPI_EXCLUDED_URLS = "health" # probes every few seconds: noise
+          BELEGFLUSS_AUTH_ISSUER   = var.auth_issuer
+          BELEGFLUSS_AUTH_JWKS_URL = var.auth_jwks_url
+          BELEGFLUSS_AUTH_AUDIENCE = var.auth_audience
+          BELEGFLUSS_CORS_ORIGINS  = jsonencode([local.web_url])
+          FORWARDED_ALLOW_IPS      = "*"              # only the Container Apps proxy can reach the container
+          OTEL_SERVICE_NAME        = "belegfluss-api" # health checks aren't traced (telemetry.py)
         })
         content {
           name  = env.key
