@@ -19,6 +19,15 @@ export default defineConfig({
     command: `next start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
-    env: { ENTRA_CLIENT_ID: "", ENTRA_TENANT_SUBDOMAIN: "", ENTRA_TENANT_ID: "", ENTRA_API_SCOPE: "" },
+    env: {
+      ENTRA_CLIENT_ID: "",
+      ENTRA_TENANT_SUBDOMAIN: "",
+      ENTRA_TENANT_ID: "",
+      ENTRA_API_SCOPE: "",
+      // Placeholder provider details (the real ones come from GitHub secrets at runtime).
+      IMPRESSUM_NAME: "Erika Mustermann",
+      IMPRESSUM_ADDRESS: "Musterstraße 1 | 12345 Musterstadt",
+      IMPRESSUM_EMAIL: "kontakt@example.org",
+    },
   },
 });

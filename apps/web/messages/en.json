@@ -278,6 +278,63 @@
     },
     "export": {
       "too_large": "Too many documents. Please choose a shorter period."
+    },
+    "terms": {
+      "required": "Please accept the current terms first.",
+      "outdated": "The terms have changed. Please reload the page."
+    },
+    "consent": {
+      "outdated": "The text has changed. Please reload the page."
+    },
+    "account_export": {
+      "too_large": "Too much data for one download. Please write to us, and we'll send it in parts."
     }
+  },
+  "footer": {
+    "label": "Legal",
+    "impressum": "Impressum",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "feedback": "Feedback",
+    "pilot": "Free pilot"
+  },
+  "legal": {
+    "impressumTitle": "Impressum (legal notice)",
+    "impressumBasis": "Information according to § 5 DDG (German Digital Services Act):",
+    "email": "Email",
+    "notConfigured": "The provider's details are not entered in this environment yet.",
+    "aboutTitle": "About Belegfluss",
+    "about": "Belegfluss is a free pilot run by a private person. It does not give tax or legal advice.",
+    "privacyTitle": "Privacy policy",
+    "termsTitle": "Terms of use",
+    "dated": "As of {date}",
+    "translationNote": "This English text is a translation for your convenience. The German version is binding."
+  },
+  "termsGate": {
+    "title": "Welcome to the Belegfluss pilot",
+    "intro": "Before you start: please read the terms of use and the privacy policy. For your business partners' data in your documents, the data processing agreement in the terms applies.",
+    "termsLink": "Terms of use with the data processing agreement",
+    "privacyLink": "Privacy policy",
+    "accept": "I accept the terms of use including the data processing agreement and have read the privacy policy.",
+    "research": "Optional: Belegfluss may use my documents and corrections to measure and improve reading accuracy (privacy policy, section 7). I can withdraw this at any time in Settings.",
+    "yourData": "You can download or delete your data at any time in Settings.",
+    "continue": "Accept and continue",
+    "decline": "Don't accept and sign out"
+  },
+  "yourData": {
+    "title": "Your data",
+    "downloadTitle": "Download all data",
+    "downloadHint": "A ZIP file with all originals and everything Belegfluss stores about you (data.json), with an explanation.",
+    "download": "Download",
+    "downloading": "Preparing …",
+    "researchTitle": "Use for improvement",
+    "research": "Belegfluss may use my documents and corrections to measure and improve reading accuracy (privacy policy, section 7). Voluntary; withdraw at any time.",
+    "deleteTitle": "Delete account",
+    "deleteHint": "Deletes your account with all documents, read data and corrections, at once and for good. Download your data first.",
+    "retentionHint": "Remember your retention duty: invoices usually have to be kept for 8 years (§ 14b UStG, § 147 AO). Belegfluss is not an archive.",
+    "deleteWord": "DELETE",
+    "deleteConfirm": "Type \"{word}\" to confirm:",
+    "delete": "Delete account for good",
+    "deleting": "Deleting …"
   }
 }

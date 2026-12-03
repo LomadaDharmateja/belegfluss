@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { YourDataSection } from "@/components/YourDataSection";
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
@@ -11,6 +12,7 @@ export default async function SettingsPage() {
         <p className="text-sm text-slate-600">{t("languageHint")}</p>
         <LanguageSwitch />
       </div>
+      <YourDataSection />
     </section>
   );
 }

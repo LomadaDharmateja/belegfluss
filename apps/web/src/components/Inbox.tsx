@@ -1,11 +1,20 @@
 "use client";
 
+import { useMsal } from "@azure/msal-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { downloadExport, uploadDocument, type ApiClient, type DocumentOut } from "@/api/client";
+import {
+  acceptTerms,
+  downloadExport,
+  setResearchConsent,
+  uploadDocument,
+  type ApiClient,
+  type DocumentOut,
+} from "@/api/client";
 import { useApiClient } from "@/auth/useApiClient";
 import { DocumentList } from "./DocumentList";
 import { ExportBox } from "./ExportBox";
+import { TermsGate } from "./TermsGate";
 import { UploadDropzone } from "./UploadDropzone";
 
 // Same limit as the API default (BELEGFLUSS_MAX_UPLOAD_BYTES); the API enforces it in any case.
@@ -20,11 +29,13 @@ export function isPending(documents: DocumentOut[]): boolean {
 type State =
   | { status: "loading" }
   | { status: "error" }
+  | { status: "terms"; version: string } // the current terms aren't accepted yet (ADR-0027)
   | { status: "ready"; orgId: string; documents: DocumentOut[] };
 
 async function fetchInbox(api: ApiClient): Promise<State> {
   try {
     const me = await api.GET("/me");
+    if (me.data && !me.data.terms_accepted) return { status: "terms", version: me.data.terms_version };
     const orgId = me.data?.organizations[0]?.id;
     if (!orgId) return { status: "error" };
     const docs = await api.GET("/orgs/{org_id}/documents", {
@@ -38,6 +49,7 @@ async function fetchInbox(api: ApiClient): Promise<State> {
 
 export function Inbox() {
   const api = useApiClient();
+  const { instance } = useMsal();
   const t = useTranslations();
   const locale = useLocale() === "en" ? "en" : "de";
   const [state, setState] = useState<State>({ status: "loading" });
@@ -59,6 +71,25 @@ export function Inbox() {
     const timer = setTimeout(() => setVersion((v) => v + 1), POLL_MS);
     return () => clearTimeout(timer);
   }, [pending, version]);
+
+  if (state.status === "terms") {
+    const termsVersion = state.version;
+    return (
+      <TermsGate
+        onAccept={async (research) => {
+          const accepted = await acceptTerms(api, termsVersion);
+          if (!accepted.ok) return accepted;
+          if (research) {
+            const consent = await setResearchConsent(api, true, termsVersion);
+            if (!consent.ok) return consent;
+          }
+          setVersion((v) => v + 1);
+          return accepted;
+        }}
+        onDecline={() => void instance.logoutRedirect()}
+      />
+    );
+  }
 
   return (
     <section className="space-y-8">
