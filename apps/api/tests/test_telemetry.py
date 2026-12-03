@@ -8,11 +8,13 @@ alerts without a problem.
 """
 
 import dataclasses
+import io
 import logging
 import os
 import subprocess
 import sys
 import uuid
+import zipfile
 from collections.abc import Callable, Iterator
 from typing import Any, cast
 
@@ -383,3 +385,26 @@ def test_no_file_name_or_invoice_content_reaches_telemetry(
     # The upload request and the processing are one trace: the queue message carried the context.
     uploads = [s for s in recorded_spans if s.kind is SpanKind.SERVER and "POST" in s.name]
     assert {s.context.trace_id for s in jobs} <= {s.context.trace_id for s in uploads}
+
+
+def test_export_and_deletion_send_no_file_name_or_invoice_content(
+    recorded: InMemorySpanExporter,
+    client: TestClient,
+    sign_in: Callable[[], SignedInUser],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    user = sign_in()
+    upload(client, user, f"{MARKER}-rechnung.xml", marked_xml(), "application/xml")
+
+    exported = client.get("/me/export", headers=user.headers)
+    assert exported.status_code == 200
+    data = zipfile.ZipFile(io.BytesIO(exported.content)).read("data.json").decode()
+    assert MARKER in data  # the marker really is in the user's data
+    deleted = client.request("DELETE", "/me", headers=user.headers, json={"confirm": "DELETE"})
+    assert deleted.status_code == 204
+
+    recorded_spans = recorded.get_finished_spans()
+    assert {"GET /me/export", "DELETE /me"} <= {s.name for s in recorded_spans}
+    assert MARKER not in everything_in(recorded_spans)
+    assert all(MARKER not in r.getMessage().lower() for r in caplog.records)

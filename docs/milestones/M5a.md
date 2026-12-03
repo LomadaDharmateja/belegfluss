@@ -1,7 +1,7 @@
 # M5a — Operations: keyless telemetry, alerts, dashboard, runbooks, incidents
 
-> **Status:** done (2026-12-03), with one open item: the alert email address must be verified before alert
-> emails are delivered (found by the [drill](../incidents/2026-12-03-drill-validator-down-on-dev.md)).
+> **Status:** done (2026-12-03). The [alert drill](../incidents/2026-12-03-drill-validator-down-on-dev.md) found that
+> the alert email address had never been verified; it is verified now, and a test alert arrived.
 > PRs [#20](https://github.com/LomadaDharmateja/belegfluss/pull/20) (build),
 > [#21](https://github.com/LomadaDharmateja/belegfluss/pull/21) (worker update),
 > [#22](https://github.com/LomadaDharmateja/belegfluss/pull/22) and
@@ -67,7 +67,7 @@ The official XML's trace holds both attempts:
 | No dropped jobs | prod walkthrough: 3 of 3 job spans present (before the sampling fix, dev lost 2 of 3) | KQL, 2026-12-03 |
 | Tests | API 267 passed, 1 skipped (the live AI test); ruff, mypy clean; CI green on every PR | PR #23 |
 | Uptime probe | green on dev (09:45) and on prod (11:08) | workflow `uptime` |
-| Alert drill | validator off on dev: `error-logs` and `failed-dependencies` fired 3–5 minutes after their thresholds, the other two stayed quiet, and both resolved by themselves; the action group ran 4 times. **No email arrived:** the address had never been verified (one-time code, new Azure rule). Fix: the owner verifies, then a test email | [drill record](../incidents/2026-12-03-drill-validator-down-on-dev.md) |
+| Alert drill | validator off on dev: `error-logs` and `failed-dependencies` fired 3–5 minutes after their thresholds, the other two stayed quiet, and both resolved by themselves; the action group ran 4 times. **No email arrived:** the address had never been verified (one-time code, new Azure rule). After verification, the test alert arrived within seconds (22:52 UTC) | [drill record](../incidents/2026-12-03-drill-validator-down-on-dev.md) |
 | Cost | about €0: data inside the free 5 GB a month, 8 alert time series inside the 10 free | [COSTS.md](../COSTS.md) |
 
 ### Changes from the plan
@@ -126,8 +126,7 @@ The official XML's trace holds both attempts:
 
 - **Can:**
   - follow one document across API, queue, worker, validator, AI and database
-  - email the owner on failed calls, failed jobs, exceptions and error logs, once the address is verified (open,
-    see the drill)
+  - email the owner on failed calls, failed jobs, exceptions and error logs (verified address; test alert arrived)
   - show volume, latency and AI tokens per environment
   - keep invoice content out of all telemetry (tested, and searched in real data)
 - **Cannot (yet):**
@@ -184,7 +183,7 @@ Scope: README, ARCHITECTURE §7 and §8.2, ADR-0025, ADR-0026, runbook, COSTS (M
 | 2 | No invoice content, file names or names in telemetry | ARCHITECTURE §7, ADR-0025, M5a | ✅ confirmed | test with a marker; KQL search: 0 of 2,160 (dev) and 0 of 1,064 (prod) rows |
 | 3 | One trace per document across API, queue and worker | ADR-0025, M5a | ✅ confirmed | shared operation ID for upload and job, dev and prod |
 | 4 | Every trace kept | ADR-0025, ARCHITECTURE §7 | ✅ confirmed | test (51 of 51); 3 of 3 job spans on prod |
-| 5 | Alerts email the owner | ADR-0025, runbook | ❌ not yet | alerts fire and the action group runs (drill), but the address isn't verified, so nothing is delivered. Fix in progress ([drill record](../incidents/2026-12-03-drill-validator-down-on-dev.md)) |
+| 5 | Alerts email the owner | ADR-0025, runbook | ✅ confirmed | the drill: alerts fire and the action group runs; after the address was verified, the action group's test alert arrived (2026-12-03 22:52 UTC). The next real alert or drill will show a real one ([drill record](../incidents/2026-12-03-drill-validator-down-on-dev.md)) |
 | 6 | Severity values "3", "4" mean Error and Critical | `monitoring.tf` | ✅ confirmed | metric dimension values on dev ("1" for info records) |
 | 7 | About €0 a month for monitoring | COSTS | ⚠️ caveat | estimate from list prices and free amounts; the bill will confirm |
 | 8 | Thresholds fit | runbook | ⚠️ caveat | first guesses; tuned with real traffic |

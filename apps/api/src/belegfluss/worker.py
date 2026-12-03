@@ -4,7 +4,9 @@
 - transient errors (validator or storage unavailable, for example still starting): the message
   becomes visible again after a short delay and is retried
 - after MAX_DELIVERIES attempts the document becomes `failed`; the message goes to the poison queue
-- a sweeper re-enqueues documents stuck in `received` (enqueue failed) or `processing` (crashed)
+- a sweeper re-enqueues documents stuck in `received` (enqueue failed) or `processing` (crashed),
+  and removes blob folders of deleted organisations (an account deletion whose file cleanup failed,
+  or an upload that raced it; ADR-0027)
 
 Logs contain document IDs and error types only, never file names or invoice content. ERROR means
 "a person should look" (the alert on error logs fires on it); expected outcomes are INFO or WARNING.
@@ -25,7 +27,7 @@ from sqlalchemy.exc import OperationalError
 
 from belegfluss.db import make_session_factory
 from belegfluss.extraction import Extractor, ExtractorUnavailableError
-from belegfluss.models import Document, DocumentStatus
+from belegfluss.models import Document, DocumentStatus, Organization
 from belegfluss.pipeline import Services, mark_failed, process_document
 from belegfluss.queue import DocumentQueue, Job
 from belegfluss.settings import Settings
@@ -44,6 +46,9 @@ RETRY_DELAY_SECONDS = 30  # after a transient error; a validator scaled to zero 
 STUCK_IN_RECEIVED = timedelta(minutes=2)
 STUCK_IN_PROCESSING = timedelta(minutes=15)
 SWEEP_EVERY_SECONDS = 60
+# A guard against a bug that sees every organisation as deleted: at most this many folders per run
+# (Azure keeps deleted blobs 7 days in soft delete, so a mistake can still be undone).
+MAX_ORPHAN_ORGS_PER_SWEEP = 10
 IDLE_SLEEP_SECONDS = 2.0
 TRANSIENT = (ValidatorUnavailableError, ExtractorUnavailableError, AzureError, OperationalError)
 
@@ -148,6 +153,30 @@ class Worker:
             logger.info("sweeper re-enqueued %d document(s)", len(ids))
         return len(ids)
 
+    def remove_orphan_blobs(self) -> int:
+        """Delete the blob folders of organisations that no longer exist. Returns how many."""
+        store = self.services.blob_store
+        with_blobs = store.org_ids_with_blobs()
+        if not with_blobs:
+            return 0
+        with self.services.session_factory() as session:
+            existing = set(
+                session.scalars(select(Organization.id).where(Organization.id.in_(with_blobs)))
+            )
+        orphans = sorted(with_blobs - existing)
+        if len(orphans) > MAX_ORPHAN_ORGS_PER_SWEEP:
+            logger.warning(
+                "%d blob folders without an organisation; removing %d this time",
+                len(orphans),
+                MAX_ORPHAN_ORGS_PER_SWEEP,
+            )
+        removed = orphans[:MAX_ORPHAN_ORGS_PER_SWEEP]
+        for org_id in removed:
+            store.delete_prefix(BlobStore.org_prefix(org_id))
+        if removed:
+            logger.info("sweeper removed the files of %d deleted organisation(s)", len(removed))
+        return len(removed)
+
 
 def build_extractor(settings: Settings) -> Extractor | None:
     if not settings.openai_endpoint:
@@ -197,6 +226,7 @@ def main() -> None:
         try:
             if time.monotonic() - last_sweep >= SWEEP_EVERY_SECONDS:
                 worker.sweep(datetime.now(UTC))
+                worker.remove_orphan_blobs()
                 last_sweep = time.monotonic()
             if worker.run_once() == 0:
                 time.sleep(IDLE_SLEEP_SECONDS)

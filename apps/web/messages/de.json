@@ -278,6 +278,63 @@
     },
     "export": {
       "too_large": "Zu viele Dokumente. Bitte wähle einen kürzeren Zeitraum."
+    },
+    "terms": {
+      "required": "Bitte stimme zuerst den aktuellen Nutzungsbedingungen zu.",
+      "outdated": "Die Nutzungsbedingungen wurden geändert. Bitte lade die Seite neu."
+    },
+    "consent": {
+      "outdated": "Der Text wurde geändert. Bitte lade die Seite neu."
+    },
+    "account_export": {
+      "too_large": "Zu viele Daten für einen Download. Bitte schreib uns, wir schicken sie in Teilen."
     }
+  },
+  "footer": {
+    "label": "Rechtliches",
+    "impressum": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "feedback": "Feedback",
+    "pilot": "Kostenloser Pilot"
+  },
+  "legal": {
+    "impressumTitle": "Impressum",
+    "impressumBasis": "Angaben gemäß § 5 DDG:",
+    "email": "E-Mail",
+    "notConfigured": "Die Angaben zum Anbieter sind in dieser Umgebung noch nicht eingetragen.",
+    "aboutTitle": "Über Belegfluss",
+    "about": "Belegfluss ist ein kostenloser Pilot einer Privatperson. Es bietet keine Steuer- oder Rechtsberatung.",
+    "privacyTitle": "Datenschutzerklärung",
+    "termsTitle": "Nutzungsbedingungen",
+    "dated": "Stand: {date}",
+    "translationNote": ""
+  },
+  "termsGate": {
+    "title": "Willkommen beim Belegfluss-Pilot",
+    "intro": "Bevor du loslegst: Bitte lies die Nutzungsbedingungen und die Datenschutzerklärung. Für die Daten deiner Geschäftspartner in deinen Belegen gilt der Auftragsverarbeitungsvertrag in den Nutzungsbedingungen.",
+    "termsLink": "Nutzungsbedingungen mit Auftragsverarbeitungsvertrag",
+    "privacyLink": "Datenschutzerklärung",
+    "accept": "Ich akzeptiere die Nutzungsbedingungen einschließlich des Auftragsverarbeitungsvertrags und habe die Datenschutzerklärung gelesen.",
+    "research": "Freiwillig: Belegfluss darf meine Belege und Korrekturen nutzen, um die Lesegenauigkeit zu messen und zu verbessern (Datenschutzerklärung, Abschnitt 7). Widerruf jederzeit in den Einstellungen.",
+    "yourData": "Deine Daten kannst du jederzeit unter Einstellungen herunterladen oder löschen.",
+    "continue": "Zustimmen und weiter",
+    "decline": "Nicht zustimmen und abmelden"
+  },
+  "yourData": {
+    "title": "Deine Daten",
+    "downloadTitle": "Alle Daten herunterladen",
+    "downloadHint": "Eine ZIP-Datei mit allen Originalen und allem, was Belegfluss über dich speichert (data.json), mit Erklärung.",
+    "download": "Herunterladen",
+    "downloading": "Wird erstellt …",
+    "researchTitle": "Nutzung zur Verbesserung",
+    "research": "Belegfluss darf meine Belege und Korrekturen nutzen, um die Lesegenauigkeit zu messen und zu verbessern (Datenschutzerklärung, Abschnitt 7). Freiwillig, jederzeit widerrufbar.",
+    "deleteTitle": "Konto löschen",
+    "deleteHint": "Löscht dein Konto mit allen Belegen, gelesenen Daten und Korrekturen, sofort und endgültig. Lade deine Daten vorher herunter.",
+    "retentionHint": "Denk an deine Aufbewahrungspflicht: Rechnungen sind in der Regel 8 Jahre aufzubewahren (§ 14b UStG, § 147 AO). Belegfluss ist kein Archiv.",
+    "deleteWord": "LÖSCHEN",
+    "deleteConfirm": "Zur Bestätigung „{word}“ eingeben:",
+    "delete": "Konto endgültig löschen",
+    "deleting": "Wird gelöscht …"
   }
 }

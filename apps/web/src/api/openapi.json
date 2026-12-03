@@ -88,6 +88,20 @@
         "title": "Body_upload_document_orgs__org_id__documents_post",
         "type": "object"
       },
+      "DeleteAccountIn": {
+        "properties": {
+          "confirm": {
+            "const": "DELETE",
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteAccountIn",
+        "type": "object"
+      },
       "DocumentDetailOut": {
         "properties": {
           "document": {
@@ -1100,6 +1114,18 @@
             "title": "Organizations",
             "type": "array"
           },
+          "research_consent": {
+            "title": "Research Consent",
+            "type": "boolean"
+          },
+          "terms_accepted": {
+            "title": "Terms Accepted",
+            "type": "boolean"
+          },
+          "terms_version": {
+            "title": "Terms Version",
+            "type": "string"
+          },
           "user_id": {
             "format": "uuid",
             "title": "User Id",
@@ -1108,7 +1134,10 @@
         },
         "required": [
           "user_id",
-          "organizations"
+          "organizations",
+          "terms_version",
+          "terms_accepted",
+          "research_consent"
         ],
         "title": "MeOut",
         "type": "object"
@@ -1178,6 +1207,24 @@
         "title": "Party",
         "type": "object"
       },
+      "ResearchConsentIn": {
+        "properties": {
+          "granted": {
+            "title": "Granted",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "granted",
+          "version"
+        ],
+        "title": "ResearchConsentIn",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "owner",
@@ -1186,6 +1233,19 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "TermsIn": {
+        "properties": {
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "TermsIn",
+        "type": "object"
       },
       "Totals": {
         "description": "BG-22.",
@@ -1470,6 +1530,64 @@
       }
     },
     "/me": {
+      "delete": {
+        "description": "Delete the account and everything in it, at once and for good (GDPR Art. 17). Files go right\nafter the database rows; whatever is left (an error, a parallel upload) the sweep removes.",
+        "operationId": "delete_my_account_me_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete My Account",
+        "tags": [
+          "me"
+        ]
+      },
       "get": {
         "description": "The signed-in user and their organisations. The first call creates both.",
         "operationId": "get_me_me_get",
@@ -1511,6 +1629,199 @@
           }
         ],
         "summary": "Get Me",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/export": {
+      "get": {
+        "description": "Everything Belegfluss stores about the user, as a download (GDPR Art. 15 and 20).",
+        "operationId": "export_my_data_me_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "ZIP with all originals, data.json and an explanation (DE/EN)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export My Data",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/research-consent": {
+      "put": {
+        "description": "Give or withdraw the optional consent to use documents and corrections for measuring and\nimproving reading accuracy. Withdrawing is always possible and takes effect at once.",
+        "operationId": "set_research_consent_me_research_consent_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchConsentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Research Consent",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/terms": {
+      "post": {
+        "description": "Accept the terms (with the data processing agreement) of the current version.",
+        "operationId": "accept_terms_me_terms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Terms",
         "tags": [
           "me"
         ]

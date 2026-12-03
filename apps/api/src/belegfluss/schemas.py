@@ -20,6 +20,22 @@ class OrganizationOut(BaseModel):
 class MeOut(BaseModel):
     user_id: uuid.UUID
     organizations: list[OrganizationOut]
+    terms_version: str  # the current version (legal.py); the web app shows the texts of this date
+    terms_accepted: bool  # accepted the current version; organisation routes need it
+    research_consent: bool  # optional: documents and corrections may be used to measure accuracy
+
+
+class TermsIn(BaseModel):
+    version: str  # must be the current version: the user saw exactly that text
+
+
+class ResearchConsentIn(BaseModel):
+    granted: bool
+    version: str  # the text version the user saw; must be the current one
+
+
+class DeleteAccountIn(BaseModel):
+    confirm: Literal["DELETE"]  # guards against an accidental call; the web app asks the person
 
 
 class InvoiceSummary(BaseModel):

@@ -2,7 +2,8 @@
 
 In Azure the worker scales to zero when the queue is empty, so the sweep built into its loop doesn't
 run. A scheduled Container Apps job runs this instead. It re-enqueues documents that have waited too
-long; the worker (woken up by the queue) then processes them.
+long; the worker (woken up by the queue) then processes them. It also removes the files of deleted
+organisations that an account deletion left behind (ADR-0027).
 """
 
 import logging
@@ -16,7 +17,10 @@ logger = logging.getLogger("belegfluss.sweep")
 
 
 def run(settings: Settings) -> int:
-    return build(settings).sweep(datetime.now(UTC))
+    worker = build(settings)
+    requeued = worker.sweep(datetime.now(UTC))
+    worker.remove_orphan_blobs()
+    return requeued
 
 
 def main() -> None:

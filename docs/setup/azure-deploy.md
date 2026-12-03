@@ -39,7 +39,8 @@ Every step prints what it does. Steps 2–5 change Azure or GitHub: run them onl
        for Azure Monitor action group".
      - Open the email's link and enter the code. If the code has expired: Azure portal → Monitor → Alerts →
        Action groups → `ag-belegfluss-owner` → **Resend**.
-     - **Without it, no alert email is delivered.** The receiver still shows "Enabled"
+     - **Without it, no alert email is delivered.** The CLI still shows "Enabled"; only the portal's overview shows
+       "Email verification: Pending"
        ([Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups); found in the [drill](../incidents/2026-12-03-drill-validator-down-on-dev.md)).
      - Check with a test notification (portal: the action group → **Test action group**, email). The email must arrive.
 4. **Database roles:** `scripts/azure/db-roles.ps1 -NameSuffix <suffix>`.
@@ -84,6 +85,15 @@ The same order, for the second environment. `environments` in bootstrap and shar
    **Actions** → the run → **Review deployments** → tick `prod` → **Approve and deploy**.
 6. **Sign-in redirect:** `scripts/azure/entra-signin.ps1 -TenantId <tenant-id> -RedirectUris https://web.<prod domain>`.
    Prod accepts sign-ins only for its own address (no `localhost`).
+
+## Before real users (M5b)
+
+1. **Impressum details:** run `scripts/azure/impressum.ps1` **in your own terminal**.
+   - It asks for your name, postal address (lines separated by `|`) and email.
+   - It sets them as secrets of the GitHub environments `dev` and `prod`.
+   - The next deploy shows them on `/impressum`. They are public on the website but never in git (ADR-0027).
+2. **Sign-in accounts of deleted users:** run `scripts/azure/signin-deletions.ps1` every two weeks
+   ([runbook](../runbooks/data-requests.md)).
 
 ## Every day
 

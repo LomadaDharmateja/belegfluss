@@ -10,6 +10,7 @@ export type FindingOut = components["schemas"]["FindingOut"];
 export type InvoiceCorrection = components["schemas"]["InvoiceCorrection"];
 export type UploadResult = components["schemas"]["UploadResult"];
 export type ErrorBody = components["schemas"]["ErrorBody"];
+export type MeOut = components["schemas"]["MeOut"];
 export type ApiClient = ReturnType<typeof createClient<paths>>;
 
 export function createApiClient(baseUrl: string, getAccessToken: () => Promise<string>): ApiClient {
@@ -131,4 +132,44 @@ export async function downloadExport(
   } catch {
     return { ok: false, code: "network" };
   }
+}
+
+/** Result of an account action: done, or a stable error code to translate (M5b). */
+export type ActionOutcome = { ok: true } | { ok: false; code: string };
+
+async function outcome(call: Promise<{ error?: unknown; response: Response }>): Promise<ActionOutcome> {
+  try {
+    const { error, response } = await call;
+    return response.ok ? { ok: true } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+export function acceptTerms(client: ApiClient, version: string): Promise<ActionOutcome> {
+  return outcome(client.POST("/me/terms", { body: { version } }));
+}
+
+export function setResearchConsent(
+  client: ApiClient,
+  granted: boolean,
+  version: string,
+): Promise<ActionOutcome> {
+  return outcome(client.PUT("/me/research-consent", { body: { granted, version } }));
+}
+
+export async function downloadMyData(
+  client: ApiClient,
+): Promise<{ ok: true; zip: Blob } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.GET("/me/export", { parseAs: "blob" });
+    return data ? { ok: true, zip: data as Blob } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+/** Deletes the account and all its data, at once and for good. */
+export function deleteMyAccount(client: ApiClient): Promise<ActionOutcome> {
+  return outcome(client.DELETE("/me", { body: { confirm: "DELETE" } }));
 }

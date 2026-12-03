@@ -30,3 +30,4 @@ Format and rules: [ADR-0001](0001-record-architecture-decisions.md).
 | [0024](0024-prod-own-sign-in-and-ai-shared-server.md) | Prod gets its own sign-in tenant and AI account; it shares the database server and registry | Accepted |
 | [0025](0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md) | Telemetry: OpenTelemetry to Application Insights, keyless; Key Vault waits for a real secret (supersedes one point of 0021) | Accepted |
 | [0026](0026-terraform-rewrites-worker-queue-rule.md) | Terraform rewrites the worker's identity-based queue rule on every apply (replaces the M4a ignore workaround) | Accepted |
+| [0027](0027-data-rights-and-legal-pages-for-the-pilot.md) | Data rights and legal pages for the pilot: export, account deletion (database first, blobs after, sweep as safety net), terms gate with the AVV, optional research consent, Impressum at runtime, no browser telemetry | Accepted |

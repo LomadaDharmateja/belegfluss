@@ -2,7 +2,8 @@
 
 Rule: every route that touches customer data has an `org_id` in its path and depends on
 `require_membership`. A non-member gets 404 (not 403), so the existence of other organisations
-is not revealed.
+is not revealed. Organisation routes also need the current terms (M5b, ADR-0027); the user's own
+routes (/me: export, delete, accept) don't, so nobody is locked in by changed terms.
 """
 
 import uuid
@@ -17,6 +18,7 @@ from belegfluss import audit
 from belegfluss.auth import Principal, current_principal
 from belegfluss.db import get_session
 from belegfluss.errors import AppError
+from belegfluss.legal import TERMS_VERSION
 from belegfluss.models import Membership, Organization, Role, User
 
 PERSONAL_ORG_NAME = "My business"
@@ -63,9 +65,15 @@ def current_user(
     return get_or_create_user(session, principal)
 
 
+def user_who_accepted_terms(user: Annotated[User, Depends(current_user)]) -> User:
+    if user.terms_version != TERMS_VERSION:
+        raise AppError(403, "terms.required", "Please accept the current terms first.")
+    return user
+
+
 def require_membership(
     org_id: uuid.UUID,
-    user: Annotated[User, Depends(current_user)],
+    user: Annotated[User, Depends(user_who_accepted_terms)],
     session: Annotated[Session, Depends(get_session)],
 ) -> Membership:
     membership = session.get(Membership, (org_id, user.id))

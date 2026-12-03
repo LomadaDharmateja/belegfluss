@@ -69,6 +69,28 @@ variable "entra_api_scope" {
   type = string
 }
 
+# The provider's details for the Impressum (§ 5 DDG), shown publicly by the web app (ADR-0027). They
+# come from GitHub environment secrets (scripts/azure/impressum.ps1), so they are never in git, and
+# "sensitive" keeps them out of the public run logs. Empty: the page says "not configured".
+variable "impressum_name" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+
+variable "impressum_address" {
+  description = "One line, with | between the lines of the postal address."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "impressum_email" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+
 variable "openai_endpoint" {
   description = "Endpoint of an existing Azure OpenAI account (dev). Empty, without create_openai, switches AI reading off."
   type        = string

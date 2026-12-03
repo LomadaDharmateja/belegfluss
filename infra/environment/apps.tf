@@ -151,6 +151,19 @@ resource "azurerm_container_app" "web" {
           value = env.value
         }
       }
+      # Impressum (§ 5 DDG): sensitive variables can't be in the for_each map above.
+      env {
+        name  = "IMPRESSUM_NAME"
+        value = var.impressum_name
+      }
+      env {
+        name  = "IMPRESSUM_ADDRESS"
+        value = var.impressum_address
+      }
+      env {
+        name  = "IMPRESSUM_EMAIL"
+        value = var.impressum_email
+      }
     }
   }
 
