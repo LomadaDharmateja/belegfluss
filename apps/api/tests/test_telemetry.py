@@ -9,6 +9,9 @@ alerts without a problem.
 
 import dataclasses
 import logging
+import os
+import subprocess
+import sys
 import uuid
 from collections.abc import Callable, Iterator
 from typing import Any, cast
@@ -99,11 +102,14 @@ def test_telemetry_signs_in_with_the_managed_identity_and_sends_only_belegfluss_
         "microsoft.opentelemetry.use_microsoft_opentelemetry", lambda **kw: calls.append(kw)
     )
     monkeypatch.setattr(PsycopgInstrumentor, "instrument", lambda self: None)
+    for name in telemetry.SAMPLING:  # restored afterwards
+        monkeypatch.delenv(name, raising=False)
     telemetry.setup_telemetry.cache_clear()
     try:
         assert telemetry.setup_telemetry() is True
     finally:
         telemetry.setup_telemetry.cache_clear()
+    assert {name: os.environ[name] for name in telemetry.SAMPLING} == telemetry.SAMPLING
 
     [options] = calls
     assert options["enable_azure_monitor"] is True
@@ -111,6 +117,56 @@ def test_telemetry_signs_in_with_the_managed_identity_and_sends_only_belegfluss_
     assert options["azure_monitor_enable_live_metrics"] is False
     assert options["logger_name"] == "belegfluss"
     assert options["instrumentation_options"]["openai"] == {"enabled": False}
+
+
+# The real setup in a child process (it sets global providers), with a burst of spans like a
+# worker start, then a job span whose parent arrived in a queue message. It exits before any export,
+# and the ingestion endpoint is a closed local port, so nothing leaves the machine.
+SAMPLING_CHECK = """
+import os
+from opentelemetry import trace
+from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags, set_span_in_context
+from belegfluss import telemetry
+
+assert telemetry.setup_telemetry()
+tracer = trace.get_tracer("check")
+recorded = []
+for _ in range(50):
+    with tracer.start_as_current_span("burst") as span:
+        recorded.append(span.is_recording())
+queued = SpanContext(0x1F2E3D4C5B6A79881F2E3D4C5B6A7988, 0x1F2E3D4C5B6A7988, is_remote=True,
+                     trace_flags=TraceFlags(TraceFlags.SAMPLED))
+parent = set_span_in_context(NonRecordingSpan(queued))
+with tracer.start_as_current_span("job", context=parent) as span:
+    recorded.append(span.is_recording())
+print(sum(recorded), len(recorded), flush=True)
+os._exit(0)
+"""
+
+
+def test_every_trace_is_kept_even_in_a_burst() -> None:
+    """The distro's default sampler (5 traces per second, measured over 0.1 s) dropped whole
+    document jobs right after a worker started (dev, 2026-12-03)."""
+    env = {
+        **os.environ,
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": (
+            "InstrumentationKey=00000000-0000-0000-0000-000000000000;"
+            "IngestionEndpoint=http://127.0.0.1:9/"
+        ),
+        "APPLICATIONINSIGHTS_STATSBEAT_DISABLED_ALL": "true",
+    }
+    for name in ("OTEL_TRACES_SAMPLER", "OTEL_TRACES_SAMPLER_ARG"):
+        env.pop(name, None)
+    result = subprocess.run(  # noqa: S603 (a fixed script, run by this interpreter)
+        [sys.executable, "-c", SAMPLING_CHECK],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout.split() == ["51", "51"]
 
 
 def test_every_library_the_distro_can_instrument_is_switched_on_or_off_on_purpose() -> None:
@@ -269,6 +325,12 @@ def test_starting_with_existing_queues_records_no_failed_call(
     spans = recorded.get_finished_spans()
     assert spans  # the check itself is traced
     assert [s.name for s in spans if s.status.status_code is StatusCode.ERROR] == []
+
+
+def test_the_api_keeps_the_azure_sdks_request_logs_out_of_its_console() -> None:
+    """The SDK logs every HTTP request with its headers at INFO. In the API that was more than half
+    of the console log (dev, 2026-12-03), mostly the telemetry exporter's own uploads."""
+    assert logging.getLogger("azure").getEffectiveLevel() == logging.WARNING
 
 
 def test_no_file_name_or_invoice_content_reaches_telemetry(
