@@ -34,6 +34,18 @@ echo "web awake after $(($(date +%s) - start)) s"
 curl --silent --header "Accept-Language: de-DE" "$web_url/" | grep --quiet 'lang="de"'
 curl --silent --header "Accept-Language: en-GB" "$web_url/" | grep --quiet 'lang="en"'
 
+# The legal pages are public, and the Impressum has its details (ADR-0027: from GitHub secrets, never
+# in git). The browser deletes accounts with DELETE and sets consent with PUT: CORS must allow both.
+for page in impressum datenschutz nutzungsbedingungen; do
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$web_url/$page")" = "200"
+done
+if curl --silent --header "Accept-Language: de-DE" "$web_url/impressum" | grep --quiet "noch nicht eingetragen"; then
+  echo "the Impressum has no provider details: run scripts/azure/impressum.ps1" >&2
+  exit 1
+fi
+curl --silent --dump-header - --output /dev/null --request OPTIONS   --header "Origin: $web_url" --header "Access-Control-Request-Method: DELETE" "$api_url/me" |
+  grep --ignore-case --quiet "access-control-allow-methods:.*DELETE"
+
 # The validator has no authentication: it must not be reachable from the internet (ADR-0005).
 test "$(az containerapp show --name validator --resource-group "$rg" \
   --query properties.configuration.ingress.external --output tsv)" = "false"

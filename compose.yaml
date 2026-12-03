@@ -80,6 +80,9 @@ services:
       ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
       ENTRA_API_SCOPE: ${ENTRA_API_SCOPE:-}
       API_BASE_URL: http://localhost:8000 # called from the browser
+      IMPRESSUM_NAME: ${IMPRESSUM_NAME:-}
+      IMPRESSUM_ADDRESS: ${IMPRESSUM_ADDRESS:-}
+      IMPRESSUM_EMAIL: ${IMPRESSUM_EMAIL:-}
     ports: ["127.0.0.1:3000:3000"]
     depends_on:
       api: { condition: service_healthy }
