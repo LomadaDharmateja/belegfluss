@@ -39,7 +39,9 @@ curl --silent --header "Accept-Language: en-GB" "$web_url/" | grep --quiet 'lang
 for page in impressum datenschutz nutzungsbedingungen; do
   test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$web_url/$page")" = "200"
 done
-if curl --silent --header "Accept-Language: de-DE" "$web_url/impressum" | grep --quiet "noch nicht eingetragen"; then
+# The provider block (<address>) is rendered only when the details are set. (Not a search for the
+# "not configured" text: Next.js embeds all UI messages in every page, so that text is always there.)
+if ! curl --silent --header "Accept-Language: de-DE" "$web_url/impressum" | grep --quiet "<address"; then
   echo "the Impressum has no provider details: run scripts/azure/impressum.ps1" >&2
   exit 1
 fi
