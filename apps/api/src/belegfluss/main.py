@@ -18,6 +18,9 @@ from belegfluss.telemetry import FASTAPI_OWN_TELEMETRY_OFF, instrument_api, setu
 
 # Log format without request bodies. Rule for all code: never log file names or invoice content.
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+# The Azure SDK logs every HTTP request with headers at INFO: noise (also from the telemetry
+# exporter's own uploads), and storage paths. Same as the worker and the sweep.
+logging.getLogger("azure").setLevel(logging.WARNING)
 
 
 def create_app(settings: Settings | None = None, verifier: TokenVerifier | None = None) -> FastAPI:

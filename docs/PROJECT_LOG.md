@@ -771,3 +771,33 @@ prod.**
 
 **Learned:** a test that sets up its own instrumentation can pass while production runs different code. The test
 fixture now goes through `create_app`'s real telemetry path.
+
+**PR #22 merged; dev deployed; prod rejected by the owner. Walkthrough on dev** (owner signed in; Claude uploaded
+`01.02a-INVOICE_ubl.xml` from the official KoSIT suite and the synthetic `rechnung-haustechnik-schaefer.pdf`):
+- **XML:** €12.60, "Checked". The first attempt was retried while the validator started from zero (about 55 s).
+- **PDF:** read by Azure OpenAI, €447.40, "Please check".
+- **Noise gone:**
+  - no `/health` spans
+  - no internal FastAPI spans
+  - no idle polls
+  - no failed `create_queue`
+- **One trace per document:** the XML's upload `POST`, its queue message, the worker's retry warning and
+  "process document" share one operation ID, with blob, validator, database and queue calls inside it.
+- **Privacy search, telemetry since 10:00 UTC** (all App Insights tables plus console and system logs, 2,160 rows):
+  0 rows with the file names, the company name, the invoice number, the amount or a bearer token.
+- **Two more bugs:**
+  - **Missing job spans:** the PDF's job (with its AI call) and the XML's first attempt were not recorded.
+    - **Cause:** the distro's default sampler is rate-limited (5 traces per second, measured over 0.1 s), and it
+      also decides for spans with a remote parent. A burst after a worker start dropped the first jobs with all
+      their calls.
+    - **Test, written first:** the real setup in a child process kept 1 of 51 spans before the fix.
+    - **Fix:** fixed-percentage sampling at 100 %, as documented in the distro's README.
+  - **API console log:** the Azure SDK logged every HTTP request with headers.
+    - 730 lines (278 KB) in 15 minutes, mostly the telemetry exporter's own uploads; credentials were `REDACTED`.
+    - **Fix:** the `azure` logger at WARNING, as the worker and the sweep already had. A test was written first.
+- **Tests:** API 267 passed, 1 skipped (the live AI test); ruff and mypy clean.
+- **Still to check on dev after this fix:** one PDF, to see the AI path in a trace and repeat the privacy search
+  over it.
+
+**Learned:** a sampler's default can silently drop exactly the rare, important spans. For a small app, keep every
+trace and let the daily cap bound the cost.

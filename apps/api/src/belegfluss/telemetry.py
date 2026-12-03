@@ -53,6 +53,12 @@ INSTRUMENTED = {
 }
 
 
+# Keep every trace. The distro's default sampler allows 5 traces per second, measured over 0.1 s, so
+# a burst of spans (a worker starting) made it drop whole document jobs (dev, 2026-12-03).
+# Belegfluss's volume is far below any limit; the workspace's daily cap bounds the cost. Set as
+# defaults, the documented way (the distro's README, "Sampling"), so app settings could override.
+SAMPLING = {"OTEL_TRACES_SAMPLER": "microsoft.fixed_percentage", "OTEL_TRACES_SAMPLER_ARG": "1.0"}
+
 # FastAPI's own telemetry (FastAPI 0.165+) switches itself on when OpenTelemetry is set up. Off: one
 # instrumentation only. It adds 3 spans per request, and its log records include exception messages.
 FASTAPI_OWN_TELEMETRY_OFF: TelemetryConfig = {
@@ -73,6 +79,8 @@ def setup_telemetry() -> bool:
 
     from belegfluss.identity import azure_credential
 
+    for name, value in SAMPLING.items():
+        os.environ.setdefault(name, value)
     use_microsoft_opentelemetry(
         enable_azure_monitor=True,
         azure_monitor_exporter_credential=azure_credential(),
