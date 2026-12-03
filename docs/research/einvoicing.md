@@ -3,6 +3,10 @@
 > **Read on:** 2026-11-23 · **Method:** official sources only (law texts, BMF, KoSIT, FeRD/FNFE-MPE, European
 > Commission/CEN, DATEV, Microsoft), plus one hands-on run of the official validator.
 > **This is engineering research, not legal or tax advice.**
+> **Re-checked 2026-12-04 (M5b):**
+> - The BMF FAQ is now dated 30.11.2026 and still has questions 1–16.
+> - Q7 is unchanged: the formats, the MINIMUM and BASIC-WL exception, and validation as sensible but not required.
+> - **New in Q11:** a transition relief for supplies made before 2027, invoiced by 30 June 2027 (§2.4, F50).
 > Every fact has an ID (F1, F2, …) that is used in the [verified facts table](#8-verified-facts) and in the ADRs.
 
 ## 1. Summary
@@ -79,6 +83,7 @@
 | 1 Jan 2027 – 31 Dec 2027 | Only issuers with **prior-year total turnover ≤ €800,000** | § 27 Abs. 38 Nr. 2 UStG (F9) |
 | until 31 Dec 2027 | EDI procedures that are not EN 16931-interoperable, with consent | § 27 Abs. 38 Nr. 3 UStG |
 | from 1 Jan 2028 | Nobody (unless exempt, §2.5) | BMF FAQ Q11 (F10) |
+| **Relief:** supply before 1 Jan 2027, invoice issued and sent by 30 Jun 2027 | Everyone, also above €800,000 | BMF FAQ Q11 as of 30.11.2026 (F50) |
 
 - Not issuing an e-invoice when required is **not an administrative offence** under the current § 26a UStG. The
   recipient has a civil-law claim to receive one (BMF FAQ Q12c).
@@ -87,7 +92,8 @@
   "Objektivnachweis". It is also not objected to if the recipient could reasonably assume the issuer used a
   transition rule (BMF FAQ Q12b).
   → **Product implication:** from 2027/2028 Belegfluss can flag "this supplier probably should have sent an
-  e-invoice". This is an advisory hint only, never a tax verdict.
+  e-invoice". This is an advisory hint only, never a tax verdict. It must respect the relief in F50: no hint for an
+  invoice issued by 30 June 2027 about a supply before 2027. Nothing is built yet (re-checked 2026-12-04).
 
 ### 2.5 Exceptions from *issuing* (receiving still required)
 
@@ -429,6 +435,7 @@ Status: ✅ confirmed in an official source (or by running the tool) · ⚠️ c
 | F47 | DATEV interfaces possible without partnership; DATEV reviews them | [DATEV Marktplatz](https://www.datev.de/web/de/berufsgruppenuebergreifend/ueber-datev/portfolio/oekosystem/partnering/datev-marktplatz) | ✅ |
 | F48 | DATEV data services (Buchungsdaten-, Belegbilder-, Rechnungsdatenservice) | [Schnittstellen-Anbieter](https://www.datev.de/web/de/marktplatz/datev-schnittstellen-anbieter) | ✅ (terms/costs ❌) |
 | F49 | DATEV Unternehmen online receives/processes/archives e-invoices | [DATEV page](https://www.datev.de/web/de/unternehmen/loesungen/rechnungswesen/buchfuehrung/buchfuehrung-effizienter-gestalten/durchgaengig-digitale-kaufmaennische-prozesse) | ✅ (formats per channel ❌) |
+| F50 | Relief: an invoice issued and sent by 30 Jun 2027 for a supply before 1 Jan 2027 may still be a sonstige Rechnung | [BMF FAQ](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html) Q11, as of 30.11.2026 (read 2026-12-04; not in the 29 Oct 2026 version) | ✅ (the letter PDF behind it is not read, see §9) |
 
 ## 9. Open questions
 
@@ -437,6 +444,9 @@ Status: ✅ confirmed in an official source (or by running the tool) · ⚠️ c
 1. **BMF letter PDFs** (15 Oct 2025 and 15 Oct 2026). Automated fetching returned HTTP 503, and Chrome's PDF viewer
    exposed no text. We rely on the official FAQ (as of 29 Oct 2026), which summarises them. → Read the PDFs
    manually before M5 (pilot), especially the 2026 "Ergänzende Regelungen".
+   - **2026-12-04:** the FAQ (now 30.11.2026) and the letter pages load with curl. The PDFs are not read yet:
+     downloading them needs the owner's OK.
+   - Still open before the pilot (M5c).
 2. **ZUGFeRD profile identifiers** and the normative name of the embedded XML file. → M2, from the FeRD 2.5.2
    specification.
 3. **XRechnung 4.0 syntax versions** (UBL/CII) and the transition period. → Watch xeinkauf.de; final expected
