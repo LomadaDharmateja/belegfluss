@@ -2,14 +2,16 @@
 
 **A bilingual (German / English) e-invoice inbox for freelancers and small businesses in Germany.**
 
-> **Status: M5a (monitoring) in progress.** A dev environment runs on Azure (Container Apps, North Europe), created
-> with Terraform and released by GitHub Actions without any secret. Prod is set up behind a manual approval and waits
-> for a Container Apps quota increase (M4b). Earlier milestones: XRechnung and ZUGFeRD invoices are read exactly and
+> **Status: M5a (monitoring) finishing; prod is live since 2026-12-03 (M4b).** Dev and prod run on Azure
+> (Container Apps, North Europe), created with Terraform and released by GitHub Actions without any secret; prod
+> gets the images dev tested, after the owner's approval. Traces, alerts and a dashboard in Application Insights
+> (M5a). The public link follows with M5b (privacy policy, Impressum, consent), before anyone else signs up.
+> Earlier milestones: XRechnung and ZUGFeRD invoices are read exactly and
 > checked by the official KoSIT validator. Plain PDFs and photos are read by AI (Azure OpenAI, EU Data Zone,
 > keyless), every value is checked by code, and a person confirms it. Approved documents are exported for the
 > accountant. AI reading is measured on 206 labelled documents, and a CI gate blocks changes that make it worse.
 > See [PLAN.md](PLAN.md) and the milestones [M1](docs/milestones/M1.md), [M2a](docs/milestones/M2a.md),
-> [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md).
+> [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md), [M4b](docs/milestones/M4b.md).
 
 ## The problem
 
