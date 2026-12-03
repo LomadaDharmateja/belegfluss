@@ -1,6 +1,6 @@
 # 2026-11-29: First prod release blocked by a Container Apps quota
 
-- **Status:** open (waiting for Microsoft's quota decision)
+- **Status:** resolved (2026-12-03: quota raised, prod deployed)
 - **Environment:** prod (new)
 - **Severity:** none for users. There were no prod users yet, and dev, the live demo, kept running.
 - **Detected by:** the deploy run (Terraform error)
@@ -23,10 +23,12 @@ the same way and cost a second release and two PRs. The design was restored, and
 | Then | PR #18 reverted the region change. The owner chose a support ticket and kept the design; waiting prod deployments are rejected. |
 | 22:17 | Quota request filed (free Basic support, severity C): Managed Environment Count, North Europe, 1 → 2. |
 | 2026-11-30 | A Microsoft support engineer passed the request to the internal approval team. |
+| by 2026-12-03 | Granted: the usage API shows a limit of 20 environments in North Europe. Noticed when a prod run, approved by mistake, created the environment ([incident](2026-12-03-prod-approved-by-mistake.md)). |
+| 2026-12-03 10:50 | Prod deployed deliberately; read-backs and walkthrough passed ([M4b](../milestones/M4b.md)). |
 
 ## Impact
 
-- **Prod is not live.** M4b's acceptance ("live at a public URL", prod) waits.
+- **Prod was not live for four days** (2026-11-29 to 2026-12-03). M4b's acceptance waited.
 - **Dev stays the demo.**
 - 11 prod resources exist idle, at about €0.
 - Two failed releases and two extra PRs (#17, #18).
@@ -51,10 +53,10 @@ the same way and cost a second release and two PRs. The design was restored, and
 
 | Action | Type | Owner | Done |
 |---|---|---|---|
-| Quota request for 2 environments in North Europe | fix | owner (filed by Claude at the owner's request) | filed 2026-11-29 |
+| Quota request for 2 environments in North Europe | fix | owner (filed by Claude at the owner's request) | granted by 2026-12-03 |
 | Treat an unexplained limit of 1 as possibly subscription-wide; test creation once before recommending a workaround | prevent | Claude | noted 2026-11-29 |
-| Fallback if refused: prod's apps in dev's environment (ADR-0024) | fix | owner decides | open |
-| Prod release after the quota: re-run the deploy, then the M4b read-backs | fix | Claude + owner | open |
+| Fallback if refused: prod's apps in dev's environment (ADR-0024) | fix | owner decides | not needed |
+| Prod release after the quota: re-run the deploy, then the M4b read-backs | fix | Claude + owner | 2026-12-03 |
 
 ## Evidence
 

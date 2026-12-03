@@ -115,6 +115,13 @@ Before real users arrive (M5c), the owner must learn about problems before users
 - **Regression tests** in `tests/test_telemetry.py` now go through `create_app`'s real telemetry path. The earlier
   privacy test had passed on FastAPI's own spans.
 
+**Added 2026-12-03, after the alert drill** (same decision; one setup step was missing):
+- **The action group's email address must be verified** with a one-time code within 30 minutes of saving the
+  group. "An unverified receiver can't receive alert or test notifications" ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups)).
+- **The drill found it:** the alerts fired and the action group ran, but no email arrived.
+- **Fixed by:** a step in the setup guide and a runbook check
+  ([drill record](../incidents/2026-12-03-drill-validator-down-on-dev.md)).
+
 ## Consequences
 
 **Good:**

@@ -24,6 +24,17 @@ on with the next deploy:
 az monitor metrics alert update --resource-group rg-belegfluss-<env> --name belegfluss-<env>-<rule> --enabled false
 ```
 
+## The alert fired, but no email came
+
+1. **Did it fire?** Azure portal → Monitor → Alerts. The alert's history should show "Action group
+   ag-belegfluss-owner executed". If it shows nothing, the rule didn't fire: check its metric against its threshold.
+2. **Is the address verified?**
+   - Azure Monitor delivers email only to addresses verified with a one-time code ([Microsoft](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups)).
+   - The receiver shows "Enabled" either way.
+   - Fix: the action group → **Resend**, then enter the new code within 30 minutes.
+3. **Spam and filters:** the sender is `azure-noreply@microsoft.com`.
+4. **Prove it:** the action group → **Test action group** (email). The email must arrive.
+
 ## failed-requests
 
 **Meaning:** more than 3 API requests answered with a server error, or document jobs ended in an error, in 15

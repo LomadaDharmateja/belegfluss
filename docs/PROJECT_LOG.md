@@ -801,3 +801,56 @@ fixture now goes through `create_app`'s real telemetry path.
 
 **Learned:** a sampler's default can silently drop exactly the rare, important spans. For a small app, keep every
 trace and let the daily cap bound the cost.
+
+**Prod live (M4b done).**
+- PR #23 merged, and dev deployed.
+- **The owner approved prod by mistake and cancelled mid-apply**
+  ([incident](incidents/2026-12-03-prod-approved-by-mistake.md)).
+  - The run had created prod's Container Apps environment. **So the quota was raised:** the usage API shows a
+    limit of 20.
+  - It left prod's state locked, and 5 resources (the environment and 4 alerts) outside the state.
+  - **Repair, with the owner's OK:** force-unlock with the lock's ID, `terraform import` of the 5, then a read-only
+    plan: 6 to add, 0 to change, 0 to destroy.
+- **Deliberate release, 10:46–10:50 UTC:**
+  - 6 added, migration and smoke test passed; the same image digests as dev
+  - read-backs: prod uses only its own database, AI, storage, tenant and App Insights, and its identity has rights
+    only on them
+  - drift: only the worker's rule (ADR-0026)
+- **Sign-in:** `entra-signin.ps1` set prod's redirect, with the owner's choice that Claude runs it. The printed IDs
+  match prod's settings. The owner signed in on prod for the first time.
+- **Walkthrough on prod:**
+  - XML `01.01a`: €336.90 "Checked", after one retry while the validator started (about 87 s)
+  - synthetic PDF: €447.40 "Please check", read by prod's own AI account (2,090/404 tokens, about $0.004)
+  - 3 of 3 job spans present, the AI call inside the trace
+  - privacy search: 0 of 1,064 rows
+- **Uptime probe** now targets prod (repository variables); a manual run passed.
+- **Not yet in the README:** the prod link. Anyone could sign up, and the privacy policy, Impressum and consent come
+  in M5b.
+
+**Alert drill on dev** ([record](incidents/2026-12-03-drill-validator-down-on-dev.md)):
+- **11:09 UTC:** the validator revision was deactivated.
+- **11:13:32:** one official XML was uploaded. The worker made 5 attempts, 30 s apart; each validator call failed
+  (HTTP 404) and logged a warning.
+- **11:16:45:** the worker gave up: 1 failed job and an ERROR log.
+- **11:17:47:** the validator was reactivated. The next XML, uploaded at 11:18:01, was processed at 11:18:03.
+- **Alerts:**
+  - `error-logs` fired at 11:19:45, and `failed-dependencies` at 11:21:11.
+  - Both resolved by themselves, at 11:43:48 and 11:46:16.
+  - The action group ran 4 times ("ActionsTriggered" in each alert's history).
+  - `failed-requests` (1 failure) and `exceptions` (0) stayed quiet, as designed.
+- **No email arrived, and the drill found why:**
+  - **Checks:** the action group's address is the same one the budget alerts reach, and its receiver shows
+    "Enabled".
+  - **Mailbox search, with the owner's OK:** no alert email, only "Verify your email for Azure Monitor action
+    group" from 2026-12-02 22:14 UTC, one minute after the shared apply saved the group.
+  - **Cause:** Azure Monitor now delivers email only to addresses verified with a one-time code within 30 minutes
+    ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups)). The code
+    expired unused, so no alert email from dev or prod could arrive.
+  - **Budget emails still worked,** because budgets email the address directly.
+  - **Fixed in the docs:** the setup guide step, a runbook check, and a dated note in ADR-0025.
+  - **Open:** the owner verifies (Resend), then a test notification is sent.
+
+**Learned:** an alert path is proven only by an email that arrives. "Enabled" and "linked" were both true and still
+not enough.
+- **Cost check (Cost Management):** €3.08 since 2026-11-01, €3.07 of it AI tokens from 2026-11-25; every other day
+  about €0.001.

@@ -1,6 +1,6 @@
 # ADR-0024: Prod gets its own sign-in tenant and AI account; it shares the database server and registry
 
-- **Status:** Proposed (2026-11-29)
+- **Status:** Accepted (2026-12-03: built and deployed; the fallback was not needed)
 - **Date:** 2026-11-29
 - **Milestone:** M4b
 
@@ -81,6 +81,7 @@ Open: sign-in, AI reading, the registry rights, and how the pipeline runs two en
       was reverted.
     - Until the quota is raised, dev is the live demo.
     - If the ticket is refused, the shared environment is the fallback, and this ADR gets a new decision.
+  - **Outcome (2026-12-03):** the quota was raised to 20 environments, and prod deployed as designed.
 ## Consequences
 
 - Real users in M5 sign in to a directory that holds no test accounts, and through a separate AI rate limit.
