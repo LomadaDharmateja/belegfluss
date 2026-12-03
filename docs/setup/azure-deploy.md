@@ -77,6 +77,15 @@ The same order, for the second environment. `environments` in bootstrap and shar
 6. **Sign-in redirect:** `scripts/azure/entra-signin.ps1 -TenantId <tenant-id> -RedirectUris https://web.<prod domain>`.
    Prod accepts sign-ins only for its own address (no `localhost`).
 
+## Before real users (M5b)
+
+1. **Impressum details:** run `scripts/azure/impressum.ps1` **in your own terminal**.
+   - It asks for your name, postal address (lines separated by `|`) and email.
+   - It sets them as secrets of the GitHub environments `dev` and `prod`.
+   - The next deploy shows them on `/impressum`. They are public on the website but never in git (ADR-0027).
+2. **Sign-in accounts of deleted users:** run `scripts/azure/signin-deletions.ps1` every two weeks
+   ([runbook](../runbooks/data-requests.md)).
+
 ## Every day
 
 - A merge to `main` deploys to dev, then to prod once you approve the waiting `deploy-prod` job.

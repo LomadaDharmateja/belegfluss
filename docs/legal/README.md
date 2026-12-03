@@ -1,0 +1,51 @@
+# Legal texts (M5b)
+
+The texts users see live in the web app, so they ship with the code and carry one version date:
+- **Impressum:** `apps/web/src/app/impressum/page.tsx`. Name, address and email are filled in at runtime (ADR-0027),
+  never in git.
+- **Privacy policy:** `apps/web/src/legal/PrivacyDe.tsx` (binding) and `PrivacyEn.tsx` (translation).
+- **Terms of use with the data processing agreement (AVV) and the technical and organisational measures (TOMs):**
+  `apps/web/src/legal/TermsDe.tsx` (binding) and `TermsEn.tsx`.
+- **Version:** `apps/web/src/legal/version.ts` must equal `TERMS_VERSION` in `apps/api/src/belegfluss/legal.py`. A
+  test checks it. A new date asks every user to accept again.
+
+The [records of processing](processing-records.md) (Art. 30 GDPR) are an internal document; they are here because the
+repository is the project's documentation.
+
+## Status: careful drafts, not legal advice
+
+They were written by the engineer (with Claude) from the legal checklists:
+- [§ 5 DDG](https://www.gesetze-im-internet.de/ddg/__5.html) for the Impressum
+- [Art. 13 GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) for the privacy policy
+- Art. 28 (3) GDPR for the AVV, and Art. 32 for the TOMs
+- [§ 25 TDDDG](https://www.gesetze-im-internet.de/ttdsg/__25.html) for storage in the browser
+
+They name exactly what the system does (ARCHITECTURE §7, ADR-0021, ADR-0025, ADR-0027).
+
+The owner is responsible for them and reviews every version before it goes live. A professional check is recommended
+before the pilot grows beyond a few users.
+
+**Style:** the app's German speaks to users with "du"; the legal texts use the formal "Sie", as binding texts
+usually do.
+
+## Points to check (open)
+
+| # | Point | Why it matters | Status |
+|---|---|---|---|
+| 1 | The research consent covers the user's own data. For **third parties' data** in their invoices, the privacy policy relies on a legitimate interest (Art. 6 (1) (f)), limited to consenting accounts | Using pilot invoices to train a model (M7) makes Belegfluss a controller for that use | open, before any training on pilot data |
+| 2 | Microsoft's contracting entity for EEA customers and its transfer safeguards. The texts say "Microsoft" and "appropriate safeguards (Art. 46 GDPR) under the Data Protection Addendum", without naming the entity or the EU-U.S. Data Privacy Framework | Neither could be confirmed from Microsoft's own pages on 2026-12-03 | open |
+| 3 | The Azure OpenAI abuse-monitoring storage period | Microsoft's page names the place (the resource's geography, human review in the EEA) but no period. The texts name none either | stated as on Microsoft's page |
+| 4 | § 5 DDG applies to "geschäftsmäßige, in der Regel gegen Entgelt angebotene" services; a free pilot may be outside it | The owner chose to publish an Impressum anyway: it is expected by users and costs nothing | decided (owner, 2026-12-03) |
+| 5 | Liability limited to intent and gross negligence for a free service | Standard for free services (by analogy to §§ 521, 599 BGB); for businesses only | professional check |
+| 6 | The IP masking claim ("IP addresses are masked when stored") | Application Insights masks client IPs by default | verified on dev during the M5b walkthrough |
+
+## Facts the texts rely on (checked 2026-12-03)
+
+| Fact | Source |
+|---|---|
+| Impressum items: name, address, email | [§ 5 DDG](https://www.gesetze-im-internet.de/ddg/__5.html) |
+| No consent for storage strictly necessary for a service the user explicitly wants | [§ 25 (2) no. 2 TDDDG](https://www.gesetze-im-internet.de/ttdsg/__25.html) |
+| Azure OpenAI: prompts and completions aren't used to train models; Data Zone EU processes in EU member states; abuse-monitoring data is stored in the resource's geography, and human review for EEA resources happens in the EEA | [Microsoft Learn: data privacy](https://learn.microsoft.com/en-us/azure/ai-foundry/responsible-ai/openai/data-privacy) |
+| Entra External ID keeps logs 7 days (Basic plan) | [Microsoft Learn: data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention) |
+| PostgreSQL backups 7 days, blob soft delete 7 days, Log Analytics and Application Insights 30 days | `infra/shared/main.tf`, `infra/environment/main.tf`, `infra/environment/monitoring.tf` |
+| Invoices are kept 8 years | § 14b UStG, § 147 AO ([research F18](../research/einvoicing.md)) |
