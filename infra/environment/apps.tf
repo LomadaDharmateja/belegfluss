@@ -274,15 +274,12 @@ resource "azurerm_container_app" "worker" {
   }
 
   lifecycle {
-    # Azure stores the queue rule above in its "azureQueue" form, and azurerm 5.15 reads that back as
-    # azure_queue_scale_rule, which has no identity field (internal/services/containerapps/helpers/
-    # container_apps.go). Terraform would rewrite the rule on every apply, so it is set when the app
-    # is created and then left alone. Checked in Azure: the rule keeps its identity (M4a.md).
-    ignore_changes = [
-      template[0].container[0].image,
-      template[0].custom_scale_rule,
-      template[0].azure_queue_scale_rule,
-    ]
+    # The queue rule is NOT ignored (ADR-0026). Azure stores it in its "azureQueue" form, and azurerm
+    # 5.15 reads that back as azure_queue_scale_rule, which has no identity field (upstream issue
+    # hashicorp/terraform-provider-azurerm#31530). Every update sends the whole template, so an
+    # ignored rule went back without its identity and Azure refused it (ContainerAppScaleRuleMissingAuth).
+    # Known cost: every plan shows the worker as "1 to change" (the rule is rewritten, unchanged).
+    ignore_changes = [template[0].container[0].image]
   }
 }
 

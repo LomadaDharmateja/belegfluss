@@ -39,4 +39,12 @@ test "$(az containerapp show --name validator --resource-group "$rg" \
   --query properties.configuration.ingress.external --output tsv)" = "false"
 test -z "$(az containerapp show --name worker --resource-group "$rg" \
   --query properties.configuration.ingress --output tsv)"
+
+# The worker's queue rule reads the queue with the app identity and no secret (ADR-0026). Without the
+# identity KEDA can't see new documents, and the worker never wakes up.
+rule="properties.template.scale.rules[?name=='documents-queue'] | [0]"
+test -n "$(az containerapp show --name worker --resource-group "$rg" \
+  --query "$rule | azureQueue.identity || custom.identity" --output tsv)"
+test -z "$(az containerapp show --name worker --resource-group "$rg" \
+  --query "$rule | azureQueue.auth || custom.auth" --output tsv)"
 echo "smoke test passed"
