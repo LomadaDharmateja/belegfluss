@@ -850,7 +850,44 @@ trace and let the daily cap bound the cost.
   - **Fixed in the docs:** the setup guide step, a runbook check, and a dated note in ADR-0025.
   - **Open:** the owner verifies (Resend), then a test notification is sent.
 
-**Learned:** an alert path is proven only by an email that arrives. "Enabled" and "linked" were both true and still
-not enough.
 - **Cost check (Cost Management):** €3.08 since 2026-11-01, €3.07 of it AI tokens from 2026-11-25; every other day
   about €0.001.
+
+**Learned:** an alert path is proven only by an email that arrives. "Enabled" and "linked" were both true and still
+not enough.
+
+**M5b built (PR #25, ADR-0027):**
+- **Decided with the owner:**
+  - an Impressum with the owner's own address, read at runtime from GitHub secrets and never in git
+  - sign-in accounts deleted by an owner script
+  - no browser telemetry, so no cookie banner
+  - an optional, unticked research consent
+- **API:**
+  - **The terms gate:** organisation routes answer `403 terms.required` until the current version is accepted;
+    `/me` routes stay open.
+  - **Export:** `GET /me/export`, a ZIP of every original, `data.json` and an explanation.
+  - **`DELETE /me`:**
+    - one transaction: the organisation cascades, the user goes, and a `signin_deletions` row is left
+    - the blobs go after the commit
+    - the sweep removes leftover blob folders, at most 10 per run
+- **Web:**
+  - public Impressum, privacy policy, and terms with the AVV and TOMs (German binding, English translation)
+  - a footer with a feedback link
+  - the acceptance card
+  - Settings → Your data
+- **Scripts:** `impressum.ps1` (the owner sets the secrets) and `signin-deletions.ps1` (Graph delete, including the
+  recycle bin). The smoke test checks the legal pages, a filled Impressum, and CORS for DELETE.
+- **Tests:**
+  - API 287 passed, 1 skipped
+  - web 60 unit and 8 Playwright tests
+  - CI green on PR #25
+- **Written first, then fixed:**
+  - a test that searched a compressed ZIP for a marker
+  - a `file:` URL in jsdom
+  - straight quotes in JSX text
+- **Found while planning:** the migrations run as the app identity, so the owner's database admin can't read the new
+  table. The migration grants `SELECT, DELETE` on that one table to `azure_pg_admin`, where that role exists.
+- **Changed from the plan:** `db-roles.ps1` keeps its own code. The new script has a short copy, so a working setup
+  script isn't changed without a re-test.
+- **Legal texts:** careful drafts, not legal advice. The open points are in `docs/legal/README.md`; the biggest is
+  training on pilot invoices (M7).
