@@ -124,7 +124,8 @@ It can't touch prod, the database server or its own trust.
    libraries. Removing them was the fix, not ignoring them.
 4. **Drift after a deploy:**
    - Azure adds a workload profile.
-   - The provider reads an identity-based queue rule back without its identity.
+   - The provider reads an identity-based queue rule back without its identity. (The workaround, ignoring the rule
+     after creation, broke at the first worker update in M5a: [ADR-0026](../decisions/0026-terraform-rewrites-worker-queue-rule.md).)
    - Running `terraform plan -detailed-exitcode` right after every apply found both.
 5. **tflint** found that the Terraform state had no `prevent_destroy` guard.
 6. **The CLI reference beats memory:** the migrate script's first version used the wrong argument names. The
