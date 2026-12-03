@@ -60,6 +60,29 @@ class User(Base):
     idp_tenant_id: Mapped[str] = mapped_column(String(64))  # token claim "tid"
     idp_object_id: Mapped[str] = mapped_column(String(64))  # token claim "oid"
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # M5b (ADR-0027): which version of the terms the user accepted, and the optional research
+    # consent (null = not given). The history of both is in the audit log.
+    terms_version: Mapped[str | None] = mapped_column(String(20))
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    research_consent_version: Mapped[str | None] = mapped_column(String(20))
+    research_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SigninDeletion(Base):
+    """A deleted user's sign-in account, still to be deleted in the External ID tenant.
+
+    Written when a user deletes their account; the owner's script (scripts/azure/
+    signin-deletions.ps1) deletes the account there and then this row (ADR-0027).
+    """
+
+    __tablename__ = "signin_deletions"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    idp_tenant_id: Mapped[str] = mapped_column(String(64))
+    idp_object_id: Mapped[str] = mapped_column(String(64))
+    requested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Membership(Base):

@@ -21,6 +21,7 @@ from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
 from belegfluss.auth import TokenVerifier
+from belegfluss.legal import TERMS_VERSION
 from belegfluss.main import create_app
 from belegfluss.settings import Settings
 
@@ -163,7 +164,7 @@ def client(settings: Settings, signing_key: Any) -> Iterator[TestClient]:
         connection.execute(
             text(
                 "TRUNCATE field_reviews, findings, invoices, audit_events, documents, memberships,"
-                " users, organizations"
+                " users, organizations, signin_deletions"
             )
         )
     app.state.engine.dispose()
@@ -178,13 +179,16 @@ class SignedInUser:
 
 @pytest.fixture
 def sign_in(client: TestClient, signing_key: Any) -> Callable[[], SignedInUser]:
-    """Create a new user (new `oid`) by calling /me once, like the web app does after sign-in."""
+    """Create a new user (new `oid`) by calling /me once, like the web app does after sign-in,
+    and accept the current terms (M5b). Tests of the terms gate itself sign in without this."""
 
     def _sign_in() -> SignedInUser:
         headers = bearer(make_token(signing_key, oid=str(uuid.uuid4())))
         me = client.get("/me", headers=headers)
         assert me.status_code == 200, me.text
         body = me.json()
+        accepted = client.post("/me/terms", headers=headers, json={"version": TERMS_VERSION})
+        assert accepted.status_code == 204, accepted.text
         return SignedInUser(headers, body["user_id"], body["organizations"][0]["id"])
 
     return _sign_in
