@@ -90,7 +90,7 @@ Before real users arrive (M5c), the owner must learn about problems before users
 - **No browser telemetry for now.** The JavaScript SDK sets cookies, which needs consent, so M5b decides it
   together with the consent work.
 
-**Corrected 2026-12-03, after the first data from dev** (same decision; the build was wrong in four places):
+**Corrected 2026-12-03, after the first data from dev** (same decision; the build was wrong in six places):
 - **FastAPI is instrumented per app** (`instrument_api`), not by the distro. The distro replaces the `FastAPI`
   class, but `main.py` had imported the class before, so the API was never wrapped. FastAPI's own built-in
   telemetry (FastAPI 0.165+) switched itself on instead. It ignored the health-check exclusion and added 3 internal
@@ -102,6 +102,16 @@ Before real users arrive (M5c), the owner must learn about problems before users
   calls (the queue already existed).
 - **The failed-requests alert excludes 4xx answers.** Application Insights counts every 4xx as a failed request,
   so internet scanners alone would have set it off.
+- **Every trace is kept** (`OTEL_TRACES_SAMPLER=microsoft.fixed_percentage`, ratio 1.0, set as defaults in
+  `telemetry.py`).
+  - **What went wrong:** the distro's default is a rate-limited sampler: 5 traces per second, measured over 0.1 s.
+    It also decides for spans whose parent is remote, like a job whose parent came in a queue message.
+  - **Effect:** after a worker started, a burst of spans made it drop the first document jobs, each with all its
+    calls. In the walkthrough, 2 of 3 job spans were missing. A test kept 1 of 51 spans before the fix.
+- **The API's console no longer logs every Azure SDK HTTP request** (logger `azure` at WARNING, as in the worker
+  and the sweep).
+  - These lines were more than half of the API's console log, mostly the telemetry exporter's own uploads.
+  - Credentials appeared as `REDACTED`, and no document data was found in them.
 - **Regression tests** in `tests/test_telemetry.py` now go through `create_app`'s real telemetry path. The earlier
   privacy test had passed on FastAPI's own spans.
 
