@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-02 (M4b waits for a quota; M5a in progress)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-03 (M4b waits for a quota; M5a merged, its first dev release needs a fix)**.
 
 ## Status
 
@@ -13,7 +13,7 @@
 | M2b | LLM extraction, review, export | Azure OpenAI (EU Data Zone) for plain PDFs/photos, review step, ZIP + CSV export | ✅ done ([PR #9](https://github.com/LomadaDharmateja/belegfluss/pull/9), approved 2026-11-25, [M2b.md](docs/milestones/M2b.md)). Model changed to gpt-5.4-mini (no EU quota for gpt-5-mini) |
 | M3 | Evaluation & quality gates | Labelled set, field-level accuracy report, CI gate | ✅ done ([PR #11](https://github.com/LomadaDharmateja/belegfluss/pull/11), approved 2026-11-25, [M3.md](docs/milestones/M3.md)): test 71.7 % document accuracy, gate blocks regressions (PR #10) |
 | M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | 🟡 M4a ✅ done ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)): dev live, keyless, released by the pipeline. M4b: repository public ✅, prod set up and behind the owner's approval ✅, budget alerts tested ✅; **prod's apps wait for a Container Apps quota increase** (one environment per subscription; request open since 2026-11-29, [incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
-| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot (needs prod) | 🟡 M5a in progress ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md)) |
+| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot (needs prod) | 🟡 M5a merged; first dev release refused the worker update, fix in review ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)) |
 | M6 | Automation | Email ingestion, scheduled accountant export, notifications (n8n, see licence note) | ⏳ |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |

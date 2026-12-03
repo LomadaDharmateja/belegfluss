@@ -698,3 +698,32 @@ Noted for M9 (hardening); not changed now.
 
 **Learned:** on a young subscription, a budget forecast overshoots after one expensive day. Read the actual daily
 costs before reacting.
+
+## 2026-12-03 — M5a: the first release refused the worker update; fixed
+
+**M5a merged (PR #20, 2026-12-02 22:38 UTC). The release stopped on dev:**
+- Tests, build and image scan passed.
+- Terraform created Application Insights, its role, the 4 alerts and the workbook, and updated api, migrate and
+  sweep.
+- **Azure refused the worker update:** `ContainerAppScaleRuleMissingAuth` (the queue rule had no identity). The run
+  stopped before migrations and images; prod was skipped, so there was nothing to reject.
+- **Read-back on 2026-12-03:** all 4 apps on the previous images and running; the worker's rule still with its
+  identity. Users weren't affected.
+
+**Cause (from the azurerm 5.15.0 source):**
+- On every update, the provider sends the whole template, rebuilt from Terraform's state.
+- M4a ignored the worker's queue rule after creation, because the provider reads it back without its identity.
+  So the state held a rule without identity, and the first worker update (the telemetry settings) sent it to Azure.
+- Upstream: #31530 (identity on `azure_queue_scale_rule`) is still open; its fix PR was closed unmerged.
+
+**Fix (ADR-0026, the owner chose option 1 of 3):**
+- Stop ignoring the rule. Every apply now sends it with the identity, as at creation.
+- Cost: every plan shows the worker as "1 to change".
+- **Smoke test:** fails if the worker's queue rule has no identity or has a secret. Checked against dev, plus a
+  negative case.
+- **Local `terraform plan` for dev:** only the worker changes. The rule without identity is removed and the rule
+  with `identity_id` is added, plus the 2 telemetry settings.
+- Incident: `docs/incidents/2026-12-02-dev-release-refused-worker-update.md`.
+
+**Learned:** a clean `terraform plan` proves nothing about an ignored attribute. When a workaround ignores
+something, also test an update of that resource.

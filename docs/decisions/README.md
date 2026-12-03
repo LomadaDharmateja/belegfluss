@@ -29,3 +29,4 @@ Format and rules: [ADR-0001](0001-record-architecture-decisions.md).
 | [0023](0023-public-repository.md) | Make the repository public: MIT, history kept, ID logs removed, identifiers masked | Accepted |
 | [0024](0024-prod-own-sign-in-and-ai-shared-server.md) | Prod gets its own sign-in tenant and AI account; it shares the database server and registry | Proposed |
 | [0025](0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md) | Telemetry: OpenTelemetry to Application Insights, keyless; Key Vault waits for a real secret (supersedes one point of 0021) | Accepted |
+| [0026](0026-terraform-rewrites-worker-queue-rule.md) | Terraform rewrites the worker's identity-based queue rule on every apply (replaces the M4a ignore workaround) | Accepted |
