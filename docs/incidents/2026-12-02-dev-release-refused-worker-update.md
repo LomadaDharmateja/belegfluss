@@ -1,6 +1,6 @@
 # 2026-12-02: First M5a release: Azure refused the worker update
 
-- **Status:** fix in review (2026-12-03)
+- **Status:** resolved (2026-12-03, PR #21)
 - **Environment:** dev (prod was skipped)
 - **Severity:** none for users. Dev kept running the previous version; the worker and its queue rule were unchanged.
 - **Detected by:** the deploy run (Terraform error)
@@ -20,6 +20,7 @@ never reached dev, so M5a's telemetry was not live until the fix.
 | 22:47 | The worker update failed: `ContainerAppScaleRuleMissingAuth: Scale rule 'documents-queue' requires authentication but has a missing or invalid 'auth' or 'identity' property.` The run stopped before migrations and image updates; prod was skipped. |
 | 2026-12-03 | Read-back: all 4 apps running the previous images, the worker's rule still with its identity. Cause found in the provider source; no upstream fix. |
 | 2026-12-03 | The owner chose the fix (ADR-0026). A local `terraform plan` showed the corrected request. |
+| 2026-12-03 09:11 | PR #21 merged and deployed: the worker update went through, and the smoke test's new rule check passed. |
 
 ## Impact
 
@@ -48,8 +49,8 @@ never reached dev, so M5a's telemetry was not live until the fix.
 
 | Action | Type | Owner | Done |
 |---|---|---|---|
-| Stop ignoring the worker's queue rule (ADR-0026) | fix | Claude, merged by the owner | in review |
-| Smoke test fails if the rule loses its identity or gets a secret | detect | Claude | in review |
+| Stop ignoring the worker's queue rule (ADR-0026) | fix | Claude, merged by the owner | 2026-12-03 (PR #21) |
+| Smoke test fails if the rule loses its identity or gets a secret | detect | Claude | 2026-12-03 (PR #21) |
 | When ignoring an attribute as a workaround, also test an update of that resource, not only the plan | prevent | Claude | noted 2026-12-03 |
 | Revisit when azurerm supports an identity on `azure_queue_scale_rule` (upstream #31530) | fix | Claude | open |
 

@@ -63,6 +63,26 @@ Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/pr
     and under €0.01 on every other day.
   - The forecast extrapolates one expensive day of a short history. It shows that forecast alerts work too.
 
+## M4b measured (2026-12-03)
+
+Cost Management query (actual cost, 2026-11-01 to 2026-12-03, by resource group and service; today's cost still
+lags):
+
+| Resource group | Service | € |
+|---|---|---|
+| `rg-belegfluss-ai-dev` | Azure OpenAI tokens (M2b/M3 evaluation runs, almost all on 2026-11-25) | 3.07 |
+| `rg-belegfluss-dev` | Storage | 0.01 |
+| `rg-belegfluss-tfstate` | Storage | < 0.01 |
+| `rg-belegfluss-prod`, `-shared`, `-identity`, `-dev` | Storage, registry, PostgreSQL, Entra, Log Analytics, Azure Monitor | 0.00 |
+| **Total** | | **3.08** |
+
+- **Every day except 2026-11-25:** about €0.001 (storage).
+- **Container Apps:** no meter at all, so usage is inside the free grant.
+- **Prod's first day:** €0 so far. Its AI account is pay per token: about $0.004 per PDF read in the prod
+  walkthrough (2,090 input and 404 output tokens).
+- **Monthly run rate idle:** about €0.03 plus AI per document. Well inside the careful path (about €12–15 for the
+  whole project).
+
 ## M4a measured (2026-11-26)
 
 - **Created after the owner's yes:**
