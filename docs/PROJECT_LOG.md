@@ -948,3 +948,51 @@ synthetic PDF only). Details and read-backs are in [M5b](milestones/M5b.md#the-d
   whether it is shown or not.
 - Verify an assumed permission boundary with a query before building on it. This time it was wider than assumed,
   and that is worth knowing for the TOMs.
+
+## 2026-12-04 — M5c started: pilot tooling and kit
+
+**Owner decisions:**
+- **Onboarding without problem interviews.** Risks U1 and U2 stay open. The substitutes are week-2 return, measured
+  in the report, and a 5-question follow-up after two weeks.
+- **Keep the Azure address**, with no domain for now.
+- Recorded in [ADR-0028](decisions/0028-pilot-onboarding-and-measurement.md). Claude noted that skipping the
+  interviews is the weaker option.
+
+**Built (branch `m5c-pilot-ready`):**
+- **Delete one document:**
+  - `DELETE /orgs/{org_id}/documents/{document_id}` and a "Delete document" section on the document page, with an
+    inline confirmation and no browser dialog.
+  - **Changed from the plan:** the file goes first, then the rows. The sweep removes only the folders of deleted
+    organisations, so with the account-deletion order, a failed file deletion would have left an original behind
+    for good. Now a failure deletes nothing (503 `document.delete_failed`) and the user retries.
+  - **Tests (7):** rows and file, the audit, approved documents, other organisations (404, as the tenancy design
+    answers non-members), uploading again, a queued job ending quietly, a failed file deletion.
+- **Try with sample invoices:** an empty inbox offers the official XRechnung `01.21a` (Apache-2.0, with a licence
+  copy) and the synthetic PDF `synthetic-002`.
+  - They're uploaded byte for byte. `.gitattributes` marks the folder `-text`, because the XML has CRLF and git
+    would otherwise rewrite it, changing its hash.
+- **Pilot report:** `scripts/pilot/report.sql` and `scripts/azure/pilot-report.ps1`.
+  - **The session is read-only,** and the output is aggregates only.
+  - **Left out:** the samples by SHA-256, and the owner's accounts by object ID.
+  - **What it counts:** accounts, real documents, the acceptance row, week-2 return, uploads per week, exports,
+    failures, and AI corrections (consenting accounts only).
+  - **5 tests.** Two deliberate bugs in the SQL, the samples counted and non-consenting corrections counted, each
+    made a test fail.
+  - **Run on dev:** 19 rows, with no IDs or names.
+- **Workbook:** two pilot panels (organisations and documents per week). The query was checked on dev.
+- **`/me` asked once per page** (inbox and document page), then only the list or detail is polled. A 403
+  `terms.required` during polling brings the terms card back.
+- **Separate dates:** the privacy policy now has its own (`PRIVACY_VERSION`); the privacy texts say single documents
+  are deleted by the user.
+- **Kit:**
+  - `docs/pilot/README.md`: invitation DE/EN, a 15-minute onboarding checklist, the 2-week follow-up
+  - `docs/runbooks/pilot-weekly.md`: report, dashboard, uptime query (prod: 127 of 127 requests OK over 7 days),
+    failures, cost, sign-in deletions
+  - `docs/research/pilot-feedback.md`
+- **Tests:** API 299 passed and 1 skipped; web 68 unit and 8 Playwright tests. The build, ruff, mypy, tsc and
+  eslint are clean.
+
+**Learned:**
+- **The same deletion needs different orders at different scopes.** The right order depends on what can clean up
+  after a failure.
+- **A byte-exact fixture in git needs `-text`,** or line-ending normalisation quietly changes it.

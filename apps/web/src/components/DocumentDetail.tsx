@@ -1,19 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   approveDocument,
   correctInvoice,
+  deleteDocument,
+  fetchOrganisation,
   reopenDocument,
+  type ActionOutcome,
   type ApiClient,
   type DetailOutcome,
   type DocumentDetailOut,
   type InvoiceCorrection,
+  type Organisation,
 } from "@/api/client";
 import { useApiClient } from "@/auth/useApiClient";
 import { ApprovalBox } from "./ApprovalBox";
+import { DeleteDocument } from "./DeleteDocument";
 import { FindingsList } from "./FindingsList";
 import { InvoiceView } from "./InvoiceView";
 import { ReviewForm } from "./ReviewForm";
@@ -31,13 +37,11 @@ type Actions = {
   correct: (correction: InvoiceCorrection) => Promise<string | null>;
   approve: (acknowledgeErrors: boolean) => Promise<string | null>;
   reopen: () => Promise<string | null>;
+  remove: () => Promise<ActionOutcome>;
 };
 
-async function fetchDetail(api: ApiClient, documentId: string): Promise<State> {
+async function fetchDetail(api: ApiClient, orgId: string, documentId: string): Promise<State> {
   try {
-    const me = await api.GET("/me");
-    const orgId = me.data?.organizations[0]?.id;
-    if (!orgId) return { status: "error" };
     const response = await api.GET("/orgs/{org_id}/documents/{document_id}", {
       params: { path: { org_id: orgId, document_id: documentId } },
     });
@@ -49,19 +53,36 @@ async function fetchDetail(api: ApiClient, documentId: string): Promise<State> {
 
 export function DocumentDetail({ documentId }: { documentId: string }) {
   const api = useApiClient();
+  const router = useRouter();
   const t = useTranslations("detail");
-  const [state, setState] = useState<State>({ status: "loading" });
+  // Who is signed in is asked once; polling then asks only for the document (M5c).
+  const [org, setOrg] = useState<Organisation | null>(null);
+  const [loaded, setLoaded] = useState<State>({ status: "loading" });
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
-    void fetchDetail(api, documentId).then((next) => {
-      if (active) setState(next);
+    void fetchOrganisation(api).then((next) => {
+      if (active) setOrg(next);
     });
     return () => {
       active = false;
     };
-  }, [api, documentId, version]);
+  }, [api]);
+
+  const orgId = org?.kind === "org" ? org.orgId : null;
+  useEffect(() => {
+    if (!orgId) return;
+    let active = true;
+    void fetchDetail(api, orgId, documentId).then((next) => {
+      if (active) setLoaded(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [api, orgId, documentId, version]);
+
+  const state: State = org === null ? { status: "loading" } : org.kind !== "org" ? { status: "error" } : loaded;
 
   const status = state.status === "ready" ? state.detail.document.status : undefined;
   const pending = status === "received" || status === "processing";
@@ -75,13 +96,18 @@ export function DocumentDetail({ documentId }: { documentId: string }) {
   const apply = async (call: Promise<DetailOutcome>, orgId: string): Promise<string | null> => {
     const outcome = await call;
     if (!outcome.ok) return outcome.code;
-    setState({ status: "ready", orgId, detail: outcome.detail });
+    setLoaded({ status: "ready", orgId, detail: outcome.detail });
     return null;
   };
   const actions = (orgId: string): Actions => ({
     correct: (correction) => apply(correctInvoice(api, orgId, documentId, correction), orgId),
     approve: (acknowledge) => apply(approveDocument(api, orgId, documentId, acknowledge), orgId),
     reopen: () => apply(reopenDocument(api, orgId, documentId), orgId),
+    remove: async () => {
+      const result = await deleteDocument(api, orgId, documentId);
+      if (result.ok) router.push("/");
+      return result;
+    },
   });
 
   return (
@@ -183,6 +209,8 @@ function Detail({
       )}
 
       {invoice ? <InvoiceView invoice={invoice} /> : !pending && <p className="text-slate-600">{t("notRead")}</p>}
+
+      <DeleteDocument onDelete={actions.remove} />
 
       <p className="text-xs text-slate-500">{t("disclaimer")}</p>
     </>

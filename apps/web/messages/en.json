@@ -24,7 +24,14 @@
     "title": "Inbox",
     "empty": "No documents yet. Add your first invoice above.",
     "loadError": "Your documents could not be loaded. Please try again.",
-    "count": "{count, plural, =0 {No documents} one {# document} other {# documents}}"
+    "count": "{count, plural, =0 {No documents} one {# document} other {# documents}}",
+    "samples": {
+      "title": "Want to try it first?",
+      "text": "Add two sample invoices: an e-invoice (XRechnung from the official test suite) and a PDF that the AI reads. You can delete them afterwards.",
+      "button": "Try with sample invoices",
+      "adding": "Adding the samples …",
+      "failed": "The samples couldn't be added. Please try again."
+    }
   },
   "upload": {
     "title": "Add invoices",
@@ -127,7 +134,15 @@
     "checkedBy": "Validator: {engine}, configuration {config}.",
     "findings": "Findings",
     "noFindings": "No findings. Everything we checked looks fine.",
-    "disclaimer": "These checks are hints, not a legal or tax assessment."
+    "disclaimer": "These checks are hints, not a legal or tax assessment.",
+    "delete": {
+      "title": "Delete document",
+      "text": "Deletes the file and everything read from it, at once and for good. Remember your retention duty: invoices usually have to be kept for 8 years (§ 14b UStG, § 147 AO).",
+      "button": "Delete …",
+      "confirm": "Delete for good?",
+      "yes": "Yes, delete",
+      "cancel": "Cancel"
+    }
   },
   "findings": {
     "severity": {
@@ -271,7 +286,8 @@
       "not_found": "This document was not found.",
       "approved": "This document is approved. Reopen it to make changes.",
       "not_ready": "This document hasn't been checked yet.",
-      "has_errors": "Please confirm that you have seen the errors."
+      "has_errors": "Please confirm that you have seen the errors.",
+      "delete_failed": "The document couldn't be deleted. Please try again."
     },
     "invoice": {
       "not_editable": "Only invoices read by AI can be corrected. For e-invoices the XML is leading."

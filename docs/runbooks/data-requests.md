@@ -24,7 +24,7 @@ prints object IDs only.
 |---|---|
 | "Send me my data" (Art. 15, 20) | Point them to Settings → Your data → Download. If it is over 500 documents or 200 MB, export by period from the inbox, or ask Claude for a one-off script. Their email address and display name are in the sign-in tenant (Entra admin center → Users). |
 | "Delete my data" (Art. 17) | Point them to Settings → Your data → Delete account. If they can't sign in any more: find their sign-in object ID in the tenant, find the user by `idp_object_id`, and delete with the same steps as the app (a one-off script, reviewed first). |
-| "Delete one document" | Not in the app yet. Delete the `documents` row (it cascades) and its blob, then note it in the project log. |
+| "Delete one document" | In the app since M5c: the document's page → "Delete document" (ADR-0028). Point them there. |
 | Correction (Art. 16) | Invoice data: the user corrects it in the review step. Display name: in the sign-in tenant. |
 | Withdraw research consent | Settings → Your data, or set it on their behalf; remove their documents from any test or training set. |
 

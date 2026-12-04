@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LegalPage } from "@/components/LegalPage";
 import { legalDate } from "@/legal/dated";
+import { TERMS_VERSION } from "@/legal/version";
 import { TermsDe } from "@/legal/TermsDe";
 import { TermsEn } from "@/legal/TermsEn";
 
@@ -16,7 +17,7 @@ export default async function TermsPage() {
   return (
     <LegalPage
       title={t("termsTitle")}
-      dated={t("dated", { date: legalDate(locale) })}
+      dated={t("dated", { date: legalDate(TERMS_VERSION, locale) })}
       note={locale === "en" ? t("translationNote") : undefined}
     >
       {locale === "en" ? <TermsEn /> : <TermsDe />}

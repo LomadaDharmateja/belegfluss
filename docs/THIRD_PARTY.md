@@ -10,6 +10,7 @@ this repository), **run** as a container, or **downloaded** for tests. Ordinary 
 | Component | Where | Version | Licence | Notes |
 |---|---|---|---|---|
 | KoSIT XRechnung visualisation, step-1 XSLT (UBL/CII → semantic model) | `apps/api/src/belegfluss/reading/xslt/` | release `v2026-10-13` | Apache-2.0 (`LICENSE` in that folder; the project has no NOTICE file) | Unchanged; source and checksum in `SOURCE.md` there ([ADR-0014](decisions/0014-read-xml-with-official-kosit-transform.md)) |
+| KoSIT XRechnung test suite, one instance (`standard/01.21a-INVOICE_ubl.xml`) as a sample invoice | `apps/web/public/samples/xrechnung.xml` | release 2026-08-31 | Apache-2.0 (`LICENSE-Apache-2.0.txt` and `NOTICE.txt` in that folder) | Unchanged, byte for byte: the pilot report recognises it by SHA-256 ([ADR-0028](decisions/0028-pilot-onboarding-and-measurement.md)) |
 
 ## Run as a container (downloaded at image build, pinned by SHA-256)
 

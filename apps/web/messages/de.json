@@ -24,7 +24,14 @@
     "title": "Posteingang",
     "empty": "Noch keine Dokumente. Füge oben deine erste Rechnung hinzu.",
     "loadError": "Deine Dokumente konnten nicht geladen werden. Bitte versuche es erneut.",
-    "count": "{count, plural, =0 {Keine Dokumente} one {# Dokument} other {# Dokumente}}"
+    "count": "{count, plural, =0 {Keine Dokumente} one {# Dokument} other {# Dokumente}}",
+    "samples": {
+      "title": "Erst einmal ausprobieren?",
+      "text": "Lade zwei Beispielrechnungen hoch: eine E-Rechnung (XRechnung aus der offiziellen Testsammlung) und ein PDF, das die KI liest. Du kannst sie danach wieder löschen.",
+      "button": "Mit Beispielrechnungen ausprobieren",
+      "adding": "Beispiele werden hochgeladen …",
+      "failed": "Die Beispiele konnten nicht hochgeladen werden. Bitte versuche es noch einmal."
+    }
   },
   "upload": {
     "title": "Rechnungen hinzufügen",
@@ -127,7 +134,15 @@
     "checkedBy": "Validator: {engine}, Konfiguration {config}.",
     "findings": "Befunde",
     "noFindings": "Keine Befunde. Alles, was wir geprüft haben, sieht gut aus.",
-    "disclaimer": "Diese Prüfungen sind Hinweise, keine rechtliche oder steuerliche Bewertung."
+    "disclaimer": "Diese Prüfungen sind Hinweise, keine rechtliche oder steuerliche Bewertung.",
+    "delete": {
+      "title": "Dokument löschen",
+      "text": "Löscht die Datei und alles, was daraus gelesen wurde, sofort und endgültig. Denk an deine Aufbewahrungspflicht: Rechnungen musst du in der Regel 8 Jahre aufbewahren (§ 14b UStG, § 147 AO).",
+      "button": "Löschen …",
+      "confirm": "Wirklich endgültig löschen?",
+      "yes": "Ja, löschen",
+      "cancel": "Abbrechen"
+    }
   },
   "findings": {
     "severity": {
@@ -271,7 +286,8 @@
       "not_found": "Dieses Dokument wurde nicht gefunden.",
       "approved": "Dieses Dokument ist freigegeben. Öffne es erneut, um etwas zu ändern.",
       "not_ready": "Dieses Dokument wurde noch nicht geprüft.",
-      "has_errors": "Bitte bestätige, dass du die Fehler gesehen hast."
+      "has_errors": "Bitte bestätige, dass du die Fehler gesehen hast.",
+      "delete_failed": "Das Dokument konnte nicht gelöscht werden. Bitte versuche es noch einmal."
     },
     "invoice": {
       "not_editable": "Nur per KI gelesene Rechnungen können korrigiert werden. Bei E-Rechnungen ist das XML maßgeblich."

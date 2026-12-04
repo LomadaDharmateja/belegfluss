@@ -50,6 +50,11 @@ class BlobStore:
         except ResourceNotFoundError:  # no container yet: nothing stored
             return []
 
+    def delete_original(self, name: str) -> None:
+        """Delete one original. Deleting one that is already gone is fine."""
+        with contextlib.suppress(ResourceNotFoundError):
+            self._container.delete_blob(name, delete_snapshots="include")
+
     def delete_prefix(self, prefix: str) -> int:
         """Delete every blob under the prefix (an organisation's folder). Returns how many.
         Safe to repeat. Blob soft delete keeps deleted blobs 7 days in Azure (infra/environment)."""
