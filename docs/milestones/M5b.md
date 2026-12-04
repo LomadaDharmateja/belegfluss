@@ -160,7 +160,7 @@ Every M5b claim in this file, ADR-0027, `docs/legal/`, the legal texts and the R
 | 5 | Sign-in accounts are deleted by the owner script, also from the recycle bin | ✅ confirmed | dev walkthrough step 6 (Graph 404 for both) |
 | 6 | The audit log keeps IDs only and outlives the deleted organisation | ✅ confirmed | dev walkthrough step 5 |
 | 7 | Organisation routes need the current terms; `/me` stays open | ✅ confirmed | tests; the new dev account met the card first (`user.created`, then `terms.accepted` 8 s later) |
-| 8 | Existing accounts see the card once after the terms are introduced | ⚠️ tests only | `tests/test_account.py`; on prod the owner's account hasn't accepted yet (0 of 1), so the card shows at their next sign-in |
+| 8 | Existing accounts see the card once after the terms are introduced | ✅ confirmed on dev | the owner's existing dev account met the card at its next sign-in and accepted it (2026-12-04 07:59 UTC, one `terms.accepted`); later visits went straight to the inbox. On prod the same happens at the owner's next sign-in |
 | 9 | Research consent: optional, unticked, revocable, recorded with version and time, every change audited | ✅ confirmed | tests (unticked by default: `TermsGate.test.tsx`); dev walkthrough steps 1 and 4 |
 | 10 | No file names or invoice content in telemetry, also for export and deletion | ✅ confirmed | test; 0 hits in 1,929 dev rows |
 | 11 | IP addresses are masked when stored | ✅ confirmed | `ClientIP = 0.0.0.0` in 896 of 896 dev and 127 of 127 prod request rows (7 days) |
