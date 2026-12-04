@@ -996,3 +996,31 @@ synthetic PDF only). Details and read-backs are in [M5b](milestones/M5b.md#the-d
 - **The same deletion needs different orders at different scopes.** The right order depends on what can clean up
   after a failure.
 - **A byte-exact fixture in git needs `-text`,** or line-ending normalisation quietly changes it.
+
+**M5c tooling verified on dev, then live on prod (PR #28):**
+- **Dev, with the owner's existing account:**
+  - **Terms card:** the account met it once at its next sign-in, and the owner accepted it. That confirms M5b
+    claim 8 on dev.
+  - **Samples:** served byte-identical to the report's hashes. Uploaded, the XML was "Checked" and the PDF
+    "Please check". The report then showed 6 real documents while the inbox showed 8, so the samples were left out.
+  - **Delete document from the page:**
+    - 0 rows left for the document, its invoice and its findings
+    - `document.deleted` in the audit, with IDs only
+    - **The order is file first:** the blob DELETE returned 202 at .626 s, and the SQL DELETE ran at .641 s.
+  - **Re-upload of the same file:** a new document, processed after the validator's cold-start retry (30 s), the
+    known M5a behaviour.
+  - **Polling:** during processing the page asked only for the document list, not `/me`.
+  - **Privacy page:** it has the new sentence in German and English. The terms are unchanged, so no new card
+    appeared.
+- **Prod:**
+  - **Who approved:** the auto-mode permission check blocked Claude's attempt to approve the prod deployment, so
+    the **owner approved it themselves**. Claude didn't try to get around the block.
+  - **The pipeline:** plan and apply, the migration and the smoke test passed.
+  - **Checked afterwards:**
+    - the samples are byte-exact
+    - the privacy text is live
+    - the delete route answers 401 without sign-in
+    - CORS allows DELETE
+  - **Baseline pilot report,** with the owner left out: 0 accounts and 0 documents
+    ([report](pilot/reports/2026-12-04-baseline.md)).
+- **Next:** the owner invites 3–5 people with the kit in `docs/pilot/`. Then Claude runs the weekly report.
