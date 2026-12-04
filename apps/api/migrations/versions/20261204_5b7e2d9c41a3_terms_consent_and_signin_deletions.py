@@ -50,8 +50,10 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     # The owner's script (scripts/azure/signin-deletions.ps1) signs in as the server's Entra admin,
-    # a member of azure_pg_admin, and needs to read and remove these rows: nothing else. The role
-    # exists only in Azure, not in the local and CI databases.
+    # a member of azure_pg_admin, and reads and removes these rows. On Azure that role already holds
+    # pg_read_all_data and pg_write_all_data (found in the M5b verification, 2026-12-04), so this
+    # grant is redundant there; it stays as a harmless, explicit statement of what the script needs.
+    # The role exists only in Azure, not in the local and CI databases.
     op.execute(GRANT_TO_ADMINS)
 
 

@@ -88,6 +88,19 @@
 - **The validator's internal ingress is reachable inside the environment,** not only by the worker. Per-app network
   rules come with Kubernetes in M8 (ADR-0007).
 
+**Added 2026-12-04, found in the M5b verification** (the decision is unchanged; one consequence was missing):
+- **The owner's Entra admin can read and write every table** in `belegfluss_dev` and `belegfluss_prod`.
+  - The app identity owns the tables, but `azure_pg_admin` holds `pg_read_all_data`, and on our server (18) also
+    `pg_write_all_data`.
+  - Microsoft documents `pg_read_all_data` for versions 16 and 17
+    ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-considerations));
+    `pg_write_all_data` was observed with a role query.
+- **So the owner's account is a full data administrator of both environments,** protected by its multi-factor
+  sign-in. The owner's laptop reaches the server only through a temporary firewall rule that the scripts add and
+  remove.
+  - That matches the TOMs: administrative access only for the provider.
+  - **Watch:** a second human admin would get the same reach.
+
 ## Sources
 
 - Free services (12 months for new pay-as-you-go customers: PostgreSQL B1MS 750 h + 32 GB, Container Registry

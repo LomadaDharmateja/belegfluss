@@ -37,7 +37,7 @@ usually do.
 | 3 | The Azure OpenAI abuse-monitoring storage period | Microsoft's page names the place (the resource's geography, human review in the EEA) but no period. The texts name none either | stated as on Microsoft's page |
 | 4 | § 5 DDG applies to "geschäftsmäßige, in der Regel gegen Entgelt angebotene" services; a free pilot may be outside it | The owner chose to publish an Impressum anyway: it is expected by users and costs nothing | decided (owner, 2026-12-03) |
 | 5 | Liability limited to intent and gross negligence for a free service | Standard for free services (by analogy to §§ 521, 599 BGB); for businesses only | professional check |
-| 6 | The IP masking claim ("IP addresses are masked when stored") | Application Insights masks client IPs by default | verified on dev during the M5b walkthrough |
+| 6 | The IP masking claim ("IP addresses are masked when stored") | Application Insights masks client IPs by default | ✅ verified 2026-12-04: `ClientIP = 0.0.0.0` in every request row over 7 days, 896 on dev and 127 on prod ([M5b](../milestones/M5b.md#the-dev-walkthrough-2026-12-04)) |
 
 ## Facts the texts rely on (checked 2026-12-03)
 

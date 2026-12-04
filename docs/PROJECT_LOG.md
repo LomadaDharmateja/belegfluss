@@ -897,3 +897,54 @@ not enough.
   script isn't changed without a re-test.
 - **Legal texts:** careful drafts, not legal advice. The open points are in `docs/legal/README.md`; the biggest is
   training on pilot invoices (M7).
+
+## 2026-12-04 — M5b verified on dev and prod; live link in the README
+
+**The first M5b release failed its smoke test, a false alarm (fixed in PR #26):**
+- The check grepped the Impressum for the "not configured" message. Next.js embeds every UI message in every
+  page's HTML, so that text was always there, details or not.
+- Now the check looks for the rendered `<address>` block: 1 match on dev, 0 locally without the details.
+- The re-release passed on dev.
+
+**Dev walkthrough with a second account** (a throwaway sign-up by the owner; an official test invoice and a
+synthetic PDF only). Details and read-backs are in [M5b](milestones/M5b.md#the-dev-walkthrough-2026-12-04).
+- **Terms card:** the account accepted the terms and ticked the research box. Both were read back from `/me`.
+- **Uploads:** the XML was "Checked"; the PDF was read by AI and set to "Please check".
+- **Export:** a 46.7 KB ZIP. Both originals are byte-identical to the uploads, and `data.json` is complete.
+- **Research consent withdrawn:** read back as `false`, and audited.
+- **Account deleted:** 0 rows left for the user and organisation, and both blobs got `202` on DELETE in the same
+  second. `org.deleted` and `user.deleted` hold IDs only, and one `signin_deletions` row was left.
+- **`signin-deletions.ps1`:** it deleted the sign-in account, and Graph then answered 404 for the user and the
+  recycle bin. The row was removed, and no firewall rule was left.
+- **Privacy:**
+  - 0 hits for the file names, supplier or invoice numbers in 1,929 telemetry rows
+  - client IPs masked in every request row: 896 on dev and 127 on prod over 7 days
+- **Prod approved by Claude at the owner's request** ("do all by your self"), after the dev walkthrough passed.
+  - Plan and apply, the migration and the smoke test passed.
+  - The legal pages answer in German and English, and the Impressum is filled.
+  - The owner's prod account hasn't accepted the terms yet, so the card shows at their next sign-in.
+- **README:** the prod link and a privacy section, plus a claims audit of 17 claims in M5b.md:
+  - 13 confirmed, 1 of them with a caveat (no direct blob listing)
+  - 2 covered by tests only: the sweep cap, and existing accounts seeing the card
+  - 1 wrong and removed
+  - the legal drafts stay a stated caveat
+- **Checked for the README:**
+  - prod's AI deployment is DataZoneStandard
+  - prod sets no cookie on any page
+  - the Impressum details appear in no commit
+
+**Found while verifying, and corrected:**
+- **The owner's database admin can read and write every table.** On Azure, `azure_pg_admin` holds
+  `pg_read_all_data` and (observed on our version 18) `pg_write_all_data`.
+  - **What was wrong:** the 2026-12-03 entry assumed the opposite, so the migration's grant on `signin_deletions`
+    is redundant. It is harmless, and it stays.
+  - **Corrected:** the migration comment and the M5b doc. ADR-0021 has a dated note.
+  - The TOMs already say "administrative access only for the provider".
+- **The inbox reloads `/me` on every 2-second poll** while documents are processing. It dates from M1 and is noted
+  as a follow-up.
+
+**Learned:**
+- A release check must look for something only the real data produces. A message text can sit in the page bundle
+  whether it is shown or not.
+- Verify an assumed permission boundary with a query before building on it. This time it was wider than assumed,
+  and that is worth knowing for the TOMs.

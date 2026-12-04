@@ -1,7 +1,8 @@
 # M5b — Ready for real users: data rights, terms with AVV, legal pages
 
-> **Status:** built and merged (PR [#25](https://github.com/LomadaDharmateja/belegfluss/pull/25), 2026-12-03);
-> verification on dev and prod below. Decision: [ADR-0027](../decisions/0027-data-rights-and-legal-pages-for-the-pilot.md).
+> **Status: ✅ done (2026-12-04).** Built and merged in PR [#25](https://github.com/LomadaDharmateja/belegfluss/pull/25)
+> (2026-12-03), smoke fix in PR [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26); verified on dev with a
+> second account and live on prod. Decision: [ADR-0027](../decisions/0027-data-rights-and-legal-pages-for-the-pilot.md).
 > Legal notes: [docs/legal/](../legal/README.md). Runbook: [data requests](../runbooks/data-requests.md).
 
 ## Like I'm 10
@@ -35,7 +36,7 @@ Before strangers can use Belegfluss, three things have to be true:
 | Export | `GET /me/export`, `account.collect_export`, `account.build_zip` | a ZIP with every original, `data.json` and `LIESMICH.txt`/`README.txt`; 500 documents or 200 MB at most |
 | Deletion | `DELETE /me {"confirm": "DELETE"}`, `account.delete_account` | **one transaction:** sole organisations (cascade), the user, a `signin_deletions` row, `user.deleted` with IDs only; **then** the blobs `orgs/<org_id>/` |
 | Safety net | `Worker.remove_orphan_blobs` (worker loop and sweep job) | deletes blob folders whose organisation is gone, at most 10 per run |
-| Sign-in accounts | `scripts/azure/signin-deletions.ps1` | reads the requests (`azure_pg_admin` may read and delete only that table), deletes in Graph including the recycle bin, removes the row |
+| Sign-in accounts | `scripts/azure/signin-deletions.ps1` | reads the requests as the database's Entra admin, deletes in Graph including the recycle bin, removes the row |
 | Legal pages | `apps/web/src/app/{impressum,datenschutz,nutzungsbedingungen}`, `src/legal/` | German binding, English translation; the AVV and TOMs are the terms' annex; the footer is on every page |
 | Impressum values | `infra/environment` (`sensitive`), `deploy-environment.yml`, `scripts/azure/impressum.ps1` | GitHub environment secrets → Terraform → the `web` app's settings |
 | Release check | `scripts/deploy/smoke.sh` | the legal pages answer, the Impressum is filled, CORS allows DELETE |
@@ -54,9 +55,70 @@ Before strangers can use Belegfluss, three things have to be true:
 | Deletion | rows (cascade) and blobs gone, another user untouched, `signin_deletions` row, IDs-only audit | same |
 | Privacy | the file-name marker appears in no export or delete span or log | `tests/test_telemetry.py` |
 | Sweep cap | 12 orphan folders: 10, then 2, then 0 | `tests/test_account.py` |
-| Dev release | *pending* | deploy run for PR #25 |
-| Dev walkthrough (second account) | *pending* | |
-| Prod | *pending* | |
+| Dev release | the first release failed its smoke test, a false alarm (below); fixed in PR [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), and the re-release passed | release runs for PR #25 and #26 |
+| Dev walkthrough (second account) | every step passed (below) | 2026-12-04, read-backs below |
+| Prod | approved by Claude at the owner's request after the dev walkthrough; plan and apply, migration and smoke test passed; legal pages 200 in German and English; the Impressum shows name, address and email; CORS allows DELETE; the owner's account hasn't accepted the terms yet (0 of 1 users) | release run for PR #26, 2026-12-04 |
+
+### The dev walkthrough (2026-12-04)
+
+A second, throwaway account (another email address of the owner), with an official test invoice and a
+synthetic PDF only.
+
+1. **Sign-up and terms:** the acceptance card came first.
+   - The account accepted the terms and ticked the research box.
+   - `POST /me/terms` and `PUT /me/research-consent` returned 204.
+   - `/me` read back terms `2026-12-04` and consent `true`.
+2. **Uploads:**
+   - the XRechnung test suite's `01.05a` UBL invoice → "Checked"
+   - a synthetic PDF, read by AI → "Please check"
+3. **Settings → Download:** a 46.7 KB ZIP.
+   - `LIESMICH.txt`, `README.txt`, `data.json` and both originals.
+   - The originals are byte-identical to the uploads (SHA-256).
+   - `data.json` holds:
+     - the user, with sign-in IDs, terms and consent
+     - both documents with their invoice data and 1 finding
+     - 5 organisation audit events and 3 user events
+4. **Research consent withdrawn:** `/me` read back `false`, and the audit log has `consent.research.withdrawn`.
+5. **Delete (typed "DELETE"):** `DELETE /me` returned 204, and the app signed out. Read back as the database's
+   Entra admin:
+   - **Rows:** 0 for the user, organisation, memberships, documents and organisation audit events.
+   - **PostgreSQL's delete counters:** 2 documents, 2 invoices, 1 finding, 1 organisation, 1 user, 5 audit events.
+   - **Audit:** `org.deleted` and `user.deleted`, with IDs only and no organisation. The user's earlier events stay,
+     with the actor set to NULL.
+   - **Blobs:** both originals got `202 Accepted` on DELETE in the same second, per the API's dependency telemetry.
+     They weren't listed directly: the owner has no blob data role, by design.
+   - **Sign-in request:** one `signin_deletions` row, with the account's object ID.
+6. **The owner script (`signin-deletions.ps1 -Environment dev`):**
+   - It listed 1 request and deleted that sign-in account.
+   - Graph then answered 404 for both the user and the recycle bin.
+   - The row was gone, and no firewall rule was left.
+7. **Privacy:**
+   - **File names and content:** 0 hits for the two file names, the supplier name or either invoice number in
+     1,929 telemetry rows (all tables, last 2 hours).
+   - **Client IPs:** masked (`0.0.0.0`) in every request row over 7 days, 896 of 896 on dev and 127 of 127 on
+     prod.
+
+**Not walked through on dev:** signing up again with the same address. The sign-in object is deleted, so a new
+sign-up gets a new object ID and a new, empty account. A test covers it:
+`test_signing_in_again_after_deletion_starts_with_an_empty_account`.
+
+### Found while verifying
+
+- **A smoke test that always failed:** the release check looked for the "not configured" message to detect an
+  empty Impressum. Next.js embeds every UI message in every page's HTML, so the text was always there. Now the
+  check looks for the rendered `<address>` block. That gives 1 match on dev and 0 locally without the details.
+- **The database admin can read and write every table:**
+  - **Planned:** the migration grants `SELECT, DELETE` on `signin_deletions` to `azure_pg_admin`, assuming the
+    owner's admin couldn't read app-owned tables.
+  - **Found:** on Azure Database for PostgreSQL flexible server, `azure_pg_admin` holds `pg_read_all_data`.
+    Microsoft documents this for versions 16 and 17
+    ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/postgresql/extensions/concepts-extensions-considerations)).
+    On our server (18) it also holds `pg_write_all_data`, observed with a role query on 2026-12-04.
+  - **So:** the grant is redundant but harmless, and it stays. The owner's admin is a full data administrator for
+    dev and prod. That matches the TOMs ("administrative access only for the provider, with multi-factor
+    sign-in"). It also means that one account's MFA protects all pilot data.
+- **The inbox reloads `/me` on every 2-second poll** while documents are processing. This dates from M1 and costs
+  little; noted as a follow-up.
 
 ## For interviews
 
@@ -87,4 +149,24 @@ Before strangers can use Belegfluss, three things have to be true:
 
 ## Claims audit (end of M5b)
 
-*Filled in after the dev and prod verification.*
+Every M5b claim in this file, ADR-0027, `docs/legal/`, the legal texts and the README:
+
+| # | Claim | Status | Evidence |
+|---|---|---|---|
+| 1 | The export holds every original unchanged, `data.json` with everything stored, and an explanation | ✅ confirmed | tests; dev walkthrough step 3 (SHA-256 identical) |
+| 2 | Deleting the account removes the user's organisation with all its rows, at once | ✅ confirmed | tests; dev walkthrough step 5 (0 rows, delete counters) |
+| 3 | The files go right after the database commit | ✅ confirmed, with a caveat | `202 Accepted` for both blobs in the same second; not listed directly (the owner has no blob data role) |
+| 4 | The sweep removes leftover blob folders, at most 10 per run | ⚠️ tests only | `tests/test_account.py` (12 → 10, 2, 0). Nothing was left over on dev to exercise it |
+| 5 | Sign-in accounts are deleted by the owner script, also from the recycle bin | ✅ confirmed | dev walkthrough step 6 (Graph 404 for both) |
+| 6 | The audit log keeps IDs only and outlives the deleted organisation | ✅ confirmed | dev walkthrough step 5 |
+| 7 | Organisation routes need the current terms; `/me` stays open | ✅ confirmed | tests; the new dev account met the card first (`user.created`, then `terms.accepted` 8 s later) |
+| 8 | Existing accounts see the card once after the terms are introduced | ⚠️ tests only | `tests/test_account.py`; on prod the owner's account hasn't accepted yet (0 of 1), so the card shows at their next sign-in |
+| 9 | Research consent: optional, unticked, revocable, recorded with version and time, every change audited | ✅ confirmed | tests (unticked by default: `TermsGate.test.tsx`); dev walkthrough steps 1 and 4 |
+| 10 | No file names or invoice content in telemetry, also for export and deletion | ✅ confirmed | test; 0 hits in 1,929 dev rows |
+| 11 | IP addresses are masked when stored | ✅ confirmed | `ClientIP = 0.0.0.0` in 896 of 896 dev and 127 of 127 prod request rows (7 days) |
+| 12 | No cookie or storage beyond what is strictly necessary, so no banner | ✅ confirmed technically; the legal reading is § 25 (2) no. 2 TDDDG | no `Set-Cookie` on `/`, `/impressum`, `/datenschutz` or `/settings` (prod); MSAL uses `sessionStorage`; the `locale` cookie is set only when a language is chosen |
+| 13 | The Impressum details are public on the site but never in git | ✅ confirmed | prod Impressum shows all three; 0 matches for the street, postcode or email in every commit (`git log --all -p`) |
+| 14 | After deletion, data remains up to 7 days in backups and blob soft delete | ✅ confirmed | `backup_retention_days = 7` (`infra/shared/main.tf`), `delete_retention_policy { days = 7 }` (`infra/environment/main.tf`) |
+| 15 | No new Azure resource, about €0 | ✅ confirmed | the PR #25 infrastructure diff adds three settings to `web` and nothing else; the walkthrough's AI reading cost cents |
+| 16 | Only the owner script's role may read `signin_deletions`, nothing else | ❌ wrong, removed | the owner's admin can read and write every table (Found while verifying); the Technical table was corrected |
+| 17 | The legal texts are careful drafts, not legal advice | caveat, stated | `docs/legal/README.md` lists the open points |
