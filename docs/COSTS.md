@@ -50,6 +50,12 @@ Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/pr
   27,000 vCPU-s and 54,000 GiB-s a month, roughly 15 % of the monthly free grant (180,000 vCPU-s, 360,000 GiB-s).
 - **If the daily log cap is reached,** telemetry pauses for the rest of the day. That loses data, not money.
 
+## M5b: data rights and legal pages (2026-12-04)
+
+- **No new Azure resource:** three settings on the `web` app (the Impressum) and one table in the existing database.
+  **€0 a month.**
+- **The dev walkthrough** read one synthetic PDF with AI, a cent or less (M3 measured $0.0054 per document).
+
 ## Budget alerts tested (M4b, checked 2026-12-02)
 
 - **Actual-cost alert:**

@@ -14,7 +14,7 @@ appointed.
 | A4 The user's own data in their documents | provide the service | Art. 6 (1) (b) | users (e.g. sole traders) | as in B1 | Microsoft (Azure, Azure OpenAI) | until account deletion | as B1 |
 | A5 Research use (optional) | measure and improve reading accuracy | Art. 6 (1) (a) for the user's data; (f) for third parties' data in those documents | consenting users, their business partners | documents, read data, corrections | none outside the processors | until withdrawal or account deletion | EU only, no publication of content, provider only |
 | A6 Emails to the provider (feedback, requests) | answer | Art. 6 (1) (b) or (f) | senders | email address, message | the provider's email provider | until settled, at most 12 months | |
-| A7 Sign-in deletion requests | delete the sign-in account after an account deletion | Art. 6 (1) (c) with Art. 17 | former users | sign-in tenant and object ID | none | until the owner script has run (at most 30 days) | readable only by the app and the database admin role |
+| A7 Sign-in deletion requests | delete the sign-in account after an account deletion | Art. 6 (1) (c) with Art. 17 | former users | sign-in tenant and object ID | none | until the owner script has run (at most 30 days) | readable only by the app and the provider (database admin) |
 
 ## B. As processor (Art. 30 (2))
 

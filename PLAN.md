@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-03 (M4 done: prod live; M5a finishing)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-04 (M5b done: export, deletion, legal pages; prod linked in the README; next M5c pilot)**.
 
 ## Status
 
@@ -13,7 +13,7 @@
 | M2b | LLM extraction, review, export | Azure OpenAI (EU Data Zone) for plain PDFs/photos, review step, ZIP + CSV export | ✅ done ([PR #9](https://github.com/LomadaDharmateja/belegfluss/pull/9), approved 2026-11-25, [M2b.md](docs/milestones/M2b.md)). Model changed to gpt-5.4-mini (no EU quota for gpt-5-mini) |
 | M3 | Evaluation & quality gates | Labelled set, field-level accuracy report, CI gate | ✅ done ([PR #11](https://github.com/LomadaDharmateja/belegfluss/pull/11), approved 2026-11-25, [M3.md](docs/milestones/M3.md)): test 71.7 % document accuracy, gate blocks regressions (PR #10) |
 | M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | ✅ done: M4a ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)) dev; M4b ([M4b.md](docs/milestones/M4b.md)) repository public, budget alerts tested, **prod live since 2026-12-03** behind the owner's approval, after a 4-day quota wait ([incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
-| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b built** ([PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md)): export, account deletion, terms gate with AVV, legal pages; next: Impressum secrets, dev and prod walkthrough, README link ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)); then M5b |
+| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **Next: M5c**, the pilot |
 | M6 | Automation | Email ingestion, scheduled accountant export, notifications (n8n, see licence note) | ⏳ |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
@@ -183,11 +183,13 @@ of gpt-5-mini ([ADR-0016](docs/decisions/0016-ai-extraction-azure-openai-verifie
   - 4 metric alerts to the owner's email, a workbook dashboard, an uptime probe every 6 hours
   - runbooks and `docs/incidents/`
   - Key Vault waits for the first real secret (ADR-0025 supersedes that point of ADR-0021)
-- **M5b, ready for real users:**
-  - "export my data" and "delete my organisation"
+- **M5b, ready for real users** ✅ done 2026-12-04 ([M5b](docs/milestones/M5b.md)):
+  - "export my data" and "delete my organisation" (built as "delete my account", ADR-0027)
   - Impressum, privacy policy, consent; browser telemetry is decided here, together with consent
   - AVV template, processing records, a feedback channel, the BMF re-check
   - The Impressum needs the owner's name and a postal address that becomes public, so the owner decides that first.
+  - Follow-ups, small, when the pilot asks: delete a single document in the app; the inbox reloads `/me` on every
+    2-second poll (since M1).
 - **M5c, pilot** (needs prod live):
   - interviews and onboarding of at least 3 users
   - usage metrics, and reports from the dashboards
