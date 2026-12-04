@@ -173,3 +173,28 @@ export async function downloadMyData(
 export function deleteMyAccount(client: ApiClient): Promise<ActionOutcome> {
   return outcome(client.DELETE("/me", { body: { confirm: "DELETE" } }));
 }
+
+/** Deletes one document and its file, at once and for good (M5c, ADR-0028). */
+export function deleteDocument(client: ApiClient, orgId: string, documentId: string): Promise<ActionOutcome> {
+  return outcome(
+    client.DELETE("/orgs/{org_id}/documents/{document_id}", {
+      params: { path: { org_id: orgId, document_id: documentId } },
+    }),
+  );
+}
+
+/** The signed-in user's organisation, or that they must accept the current terms first (M5b). */
+export type Organisation = { kind: "org"; orgId: string } | { kind: "terms"; version: string } | { kind: "error" };
+
+/** Asked once per page; polling then asks only for the documents (M5c). */
+export async function fetchOrganisation(client: ApiClient): Promise<Organisation> {
+  try {
+    const { data } = await client.GET("/me");
+    if (!data) return { kind: "error" };
+    if (!data.terms_accepted) return { kind: "terms", version: data.terms_version };
+    const orgId = data.organizations[0]?.id;
+    return orgId ? { kind: "org", orgId } : { kind: "error" };
+  } catch {
+    return { kind: "error" };
+  }
+}

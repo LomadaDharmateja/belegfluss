@@ -8,3 +8,6 @@
 *.pdf binary
 *.zip binary
 *.ico binary
+
+# The sample invoices are served byte for byte: the pilot report recognises them by SHA-256 (ADR-0028).
+apps/web/public/samples/** -text

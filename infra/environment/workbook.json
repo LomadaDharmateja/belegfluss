@@ -66,6 +66,34 @@
     },
     {
       "type": 3,
+      "name": "pilot-organisations-per-week",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Pilot: organisations with a processed document, per week (30 days; telemetry counts sample invoices and the owner too: the pilot report is the exact count)",
+        "query": "requests\n| where name == \"process document\" and customDimensions[\"belegfluss.outcome\"] == \"done\"\n| summarize organisations = dcount(tostring(customDimensions[\"belegfluss.org_id\"])) by week = startofweek(timestamp)\n| order by week asc",
+        "size": 0,
+        "timeContext": { "durationMs": 2592000000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "pilot-documents-per-week",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Pilot: processed documents per week, by kind (30 days)",
+        "query": "requests\n| where name == \"process document\" and customDimensions[\"belegfluss.outcome\"] == \"done\"\n| summarize documents = count() by week = startofweek(timestamp), kind = tostring(customDimensions[\"belegfluss.document.source\"])\n| order by week asc",
+        "size": 0,
+        "timeContext": { "durationMs": 2592000000 },
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      }
+    },
+    {
+      "type": 3,
       "name": "ai-use",
       "content": {
         "version": "KqlItem/1.0",

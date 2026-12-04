@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-04 (M5b done: export, deletion, legal pages; prod linked in the README; next M5c pilot)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-04 (M5b done; M5c pilot tooling built: delete a document, sample invoices, pilot report; the owner recruits)**.
 
 ## Status
 
@@ -13,7 +13,7 @@
 | M2b | LLM extraction, review, export | Azure OpenAI (EU Data Zone) for plain PDFs/photos, review step, ZIP + CSV export | ✅ done ([PR #9](https://github.com/LomadaDharmateja/belegfluss/pull/9), approved 2026-11-25, [M2b.md](docs/milestones/M2b.md)). Model changed to gpt-5.4-mini (no EU quota for gpt-5-mini) |
 | M3 | Evaluation & quality gates | Labelled set, field-level accuracy report, CI gate | ✅ done ([PR #11](https://github.com/LomadaDharmateja/belegfluss/pull/11), approved 2026-11-25, [M3.md](docs/milestones/M3.md)): test 71.7 % document accuracy, gate blocks regressions (PR #10) |
 | M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | ✅ done: M4a ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)) dev; M4b ([M4b.md](docs/milestones/M4b.md)) repository public, budget alerts tested, **prod live since 2026-12-03** behind the owner's approval, after a 4-day quota wait ([incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
-| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **Next: M5c**, the pilot |
+| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **M5c in progress** ([ADR-0028](docs/decisions/0028-pilot-onboarding-and-measurement.md), [pilot kit](docs/pilot/README.md)): tooling built (delete a document, sample invoices, a read-only pilot report); the owner recruits 3–5 users |
 | M6 | Automation | Email ingestion, scheduled accountant export, notifications (n8n, see licence note) | ⏳ |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
@@ -188,11 +188,14 @@ of gpt-5-mini ([ADR-0016](docs/decisions/0016-ai-extraction-azure-openai-verifie
   - Impressum, privacy policy, consent; browser telemetry is decided here, together with consent
   - AVV template, processing records, a feedback channel, the BMF re-check
   - The Impressum needs the owner's name and a postal address that becomes public, so the owner decides that first.
-  - Follow-ups, small, when the pilot asks: delete a single document in the app; the inbox reloads `/me` on every
-    2-second poll (since M1).
-- **M5c, pilot** (needs prod live):
-  - interviews and onboarding of at least 3 users
-  - usage metrics, and reports from the dashboards
+  - Follow-ups: delete a single document, and `/me` on every poll, both done in M5c (ADR-0028).
+- **M5c, pilot** (needs prod live; ADR-0028, [docs/pilot/](docs/pilot/README.md)):
+  - ~~interviews and~~ onboarding of at least 3 users. **The owner chose onboarding without interviews**
+    (2026-12-04); a 2-week follow-up and the week-2 return are the substitutes
+  - usage metrics, and reports from the dashboards: `scripts/azure/pilot-report.ps1` (read-only, aggregates, samples
+    and the owner left out), two workbook panels, uptime from request success plus the probe
+  - built first (2026-12-04): delete a single document, "try with sample invoices", `/me` asked once per page
+  - the domain stays the Azure address (owner, 2026-12-04)
 
 - **Tasks:**
   - Before the first real user:
@@ -278,8 +281,8 @@ Likelihood/impact: L = low, M = medium, H = high.
 
 | ID | Risk | L | I | Mitigation | When |
 |---|---|---|---|---|---|
-| **U1** | Not enough pilot users | M | H | Interviews deferred (2026-11-24): recruit and interview pilot users before M5 onboarding; accountants as a channel (one accountant → many clients); free pilot | before M5 |
-| **U2** | Problem not painful enough: free ELSTER viewer, DATEV Unternehmen online, lexoffice/sevDesk already cover it (F17, F49) | M | H | Interviews with explicit kill/pivot criteria, **deferred to before M5** (risk stays open until then); position on the workflow (mixed inbox, checks, handoff) and the bilingual niche, not on "viewing XML" | before M5 |
+| **U1** | Not enough pilot users | M | H | Interviews deferred (2026-11-24): recruit and interview pilot users before M5 onboarding; accountants as a channel (one accountant → many clients); free pilot. **2026-12-04:** the owner recruits 3–5 from their network with the pilot kit, without interviews (ADR-0028) | M5c |
+| **U2** | Problem not painful enough: free ELSTER viewer, DATEV Unternehmen online, lexoffice/sevDesk already cover it (F17, F49) | M | H | Interviews with explicit kill/pivot criteria, **deferred to before M5** (risk stays open until then); position on the workflow (mixed inbox, checks, handoff) and the bilingual niche, not on "viewing XML". **2026-12-04:** interviews skipped by the owner (ADR-0028); the substitute signals are week-2 return in the pilot report and a 2-week follow-up ([pilot feedback](docs/research/pilot-feedback.md)). Still open | M5c |
 | U3 | Users won't upload financial documents to an unknown tool | M | H | EU hosting, transparent architecture, Impressum + privacy policy, start with people who know us, open-source repo (from M4) | M5 |
 | U4 | Few e-invoices before 2027/2028 | M | M | Value from day one through PDF extraction and checks. Volume grows sharply in 2027 (F9), so the timing works for us | M2 |
 | **T1** | LLM extraction accuracy too low on photos/scans | M | M | Verification-based confidence + human review; eval gate; start with PDFs; photos as beta | M2–M3 |

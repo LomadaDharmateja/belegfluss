@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LegalPage } from "@/components/LegalPage";
 import { legalDate } from "@/legal/dated";
+import { PRIVACY_VERSION } from "@/legal/version";
 import { readImpressum } from "@/legal/impressum";
 import { PrivacyDe } from "@/legal/PrivacyDe";
 import { PrivacyEn } from "@/legal/PrivacyEn";
@@ -20,7 +21,7 @@ export default async function PrivacyPage() {
   return (
     <LegalPage
       title={t("privacyTitle")}
-      dated={t("dated", { date: legalDate(locale) })}
+      dated={t("dated", { date: legalDate(PRIVACY_VERSION, locale) })}
       note={locale === "en" ? t("translationNote") : undefined}
     >
       {locale === "en" ? <PrivacyEn impressum={impressum} /> : <PrivacyDe impressum={impressum} />}

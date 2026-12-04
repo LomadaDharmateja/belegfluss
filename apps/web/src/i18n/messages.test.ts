@@ -49,6 +49,7 @@ describe("translations", () => {
       "document.approved",
       "document.not_ready",
       "document.has_errors",
+      "document.delete_failed",
       "invoice.not_editable",
       "export.too_large",
     ];

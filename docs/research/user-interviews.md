@@ -68,6 +68,11 @@ Rules for us:
 - Only an **anonymous summary** goes into `docs/research/interview-findings.md`.
 - If someone offers a real invoice: politely decline. We only use official test data until the pilot has proper
   consent and a privacy policy (see PLAN.md, M5).
+  - **Since M5b/M5c (2026-12-04):** the pilot has both. Real invoices still never go to the owner by email or chat:
+    the user uploads them into their own account, after accepting the terms with the AVV
+    ([docs/pilot/](../pilot/README.md)).
+  - **The owner decided to onboard without these interviews** (ADR-0028). This guide stays for later, if the
+    pilot raises the question of whether the problem is painful enough (risk U2).
 
 ## 5. Interview script — freelancers and small businesses (≈25 min)
 

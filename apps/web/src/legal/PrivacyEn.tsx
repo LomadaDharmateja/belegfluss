@@ -86,7 +86,10 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         agreement for this is part of the terms. For your own data, the legal basis is the contract of use
         (Art. 6 (1) (b) GDPR).
       </p>
-      <p>Kept until you delete your account. We delete single documents on request by email.</p>
+      <p>
+        Kept until you delete the document or your account. You delete single documents yourself, on the
+        document’s page.
+      </p>
       <p>
         There is no automated decision within the meaning of Art. 22 GDPR: the AI suggests values, you
         check and approve them.
@@ -165,7 +168,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
 
       <h2>10. How long data is kept</h2>
       <ul>
-        <li>Account and documents: until you delete your account.</li>
+        <li>Account and documents: until you delete your account; single documents, until you delete them.</li>
         <li>
           After deletion, your data remains for at most 7 more days in database backups and in the recovery
           storage for deleted files.
@@ -192,7 +195,8 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
       </ul>
       <p>
         <strong>Do it yourself:</strong> in the app under Settings → Your data you can download all data,
-        change your consent and delete your account. Anything else by email (section 1).
+        change your consent and delete your account. Single documents you delete on the document’s page.
+        Anything else by email (section 1).
       </p>
       <p>
         You can complain to a data protection supervisory authority (Art. 77 GDPR), in particular in the EU

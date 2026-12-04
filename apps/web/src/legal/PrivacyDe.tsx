@@ -102,7 +102,8 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         die Rechtsgrundlage der Nutzungsvertrag (Art. 6 Abs. 1 lit. b DSGVO).
       </p>
       <p>
-        Speicherdauer: bis Sie Ihr Konto löschen. Einzelne Belege löschen wir auf Anfrage per E-Mail.
+        Speicherdauer: bis Sie den Beleg oder Ihr Konto löschen. Einzelne Belege löschen Sie selbst auf
+        der Seite des Belegs.
       </p>
       <p>
         Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO: Die KI schlägt Werte vor,
@@ -187,7 +188,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
 
       <h2>10. Speicherdauer im Überblick</h2>
       <ul>
-        <li>Konto und Belege: bis Sie Ihr Konto löschen.</li>
+        <li>Konto und Belege: bis Sie Ihr Konto löschen; einzelne Belege, bis Sie sie löschen.</li>
         <li>
           Nach der Löschung bleiben Ihre Daten noch höchstens 7 Tage in Datenbanksicherungen und im
           Wiederherstellungsspeicher für gelöschte Dateien.
@@ -214,8 +215,8 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
       </ul>
       <p>
         <strong>Selbst erledigen:</strong> In der App unter Einstellungen → Ihre Daten können Sie alle
-        Daten herunterladen, Ihre Einwilligung ändern und Ihr Konto löschen. Alles andere per E-Mail
-        (Abschnitt 1).
+        Daten herunterladen, Ihre Einwilligung ändern und Ihr Konto löschen. Einzelne Belege löschen Sie
+        auf der Seite des Belegs. Alles andere per E-Mail (Abschnitt 1).
       </p>
       <p>
         Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), insbesondere

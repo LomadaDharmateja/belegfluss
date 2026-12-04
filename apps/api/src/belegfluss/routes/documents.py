@@ -4,7 +4,7 @@ from typing import Annotated
 
 from azure.core.exceptions import AzureError
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
-from sqlalchemy import case, func, select
+from sqlalchemy import case, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -188,6 +188,39 @@ def _enqueue(queue: DocumentQueue, document_id: uuid.UUID) -> None:
         queue.send(document_id)
     except AzureError as exc:
         logger.warning("document %s: enqueue failed (%s)", document_id, type(exc).__name__)
+
+
+@router.delete("/{document_id}", status_code=204, responses=error_responses(401, 403, 404, 503))
+def delete_document(
+    org_id: uuid.UUID,
+    document_id: uuid.UUID,
+    request: Request,
+    membership: Annotated[Membership, Depends(require_membership)],
+    session: Annotated[Session, Depends(get_session)],
+) -> Response:
+    """Delete one document for good: its file first, then its rows (the invoice, findings and
+    reviews cascade). If the file can't be deleted, nothing is, and the user can retry. The
+    other order could leave an original behind: the sweep only removes the folders of deleted
+    organisations (ADR-0028)."""
+    doc = _find_document(session, org_id, document_id)
+    store: BlobStore = request.app.state.blob_store
+    try:
+        store.delete_original(doc.blob_name)
+    except AzureError as exc:
+        logger.warning("document %s: file not deleted (%s)", document_id, type(exc).__name__)
+        raise AppError(
+            503, "document.delete_failed", "The document couldn't be deleted. Please try again."
+        ) from exc
+    session.execute(delete(Document).where(Document.id == document_id))
+    audit.record(
+        session,
+        "document.deleted",
+        org_id=org_id,
+        actor_user_id=membership.user_id,
+        target_id=document_id,
+    )
+    session.commit()
+    return Response(status_code=204)
 
 
 @router.patch(

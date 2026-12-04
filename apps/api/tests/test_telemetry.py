@@ -396,15 +396,21 @@ def test_export_and_deletion_send_no_file_name_or_invoice_content(
     caplog.set_level(logging.DEBUG)
     user = sign_in()
     upload(client, user, f"{MARKER}-rechnung.xml", marked_xml(), "application/xml")
+    single = upload(
+        client, user, f"{MARKER}-einzeln.pdf", text_pdf([f"Rechnung {MARKER}"]), "application/pdf"
+    )
 
     exported = client.get("/me/export", headers=user.headers)
     assert exported.status_code == 200
     data = zipfile.ZipFile(io.BytesIO(exported.content)).read("data.json").decode()
     assert MARKER in data  # the marker really is in the user's data
+    one = client.delete(f"/orgs/{user.org_id}/documents/{single}", headers=user.headers)
+    assert one.status_code == 204
     deleted = client.request("DELETE", "/me", headers=user.headers, json={"confirm": "DELETE"})
     assert deleted.status_code == 204
 
     recorded_spans = recorded.get_finished_spans()
-    assert {"GET /me/export", "DELETE /me"} <= {s.name for s in recorded_spans}
+    expected = {"GET /me/export", "DELETE /orgs/{org_id}/documents/{document_id}", "DELETE /me"}
+    assert expected <= {s.name for s in recorded_spans}
     assert MARKER not in everything_in(recorded_spans)
     assert all(MARKER not in r.getMessage().lower() for r in caplog.records)
