@@ -1,21 +1,25 @@
 """A live evaluation run: read every document of a split, record the answers (ADR-0018).
 
-Costs money (Azure OpenAI) or free quota (Document Intelligence F0). The run stops once the
-estimated spend reaches `max_usd`; it may go over by the cost of one document (about $0.005).
+Costs money (Azure OpenAI, or the open model's GPU time) or free quota (Document Intelligence F0).
+The run stops once the estimated spend reaches `max_usd`; it may go over by one document's cost.
+
+The open model (M7) needs `BELEGFLUSS_OPEN_MODEL_ENDPOINT` and `BELEGFLUSS_OPEN_MODEL_API_KEY`, and
+`weights` ("<repo>@<revision>"), which goes into the fingerprint. Wake the server first: a cold
+start takes minutes (docs/runbooks/open-model.md).
 """
 
 import os
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from belegfluss.extraction.azure_openai import prompt_fingerprint
+from belegfluss.extraction import azure_openai, open_model
 from belegfluss.extraction.prepare import prepare
 from belegfluss.settings import Settings
 
 from belegfluss_eval import manifest, recording
-from belegfluss_eval.extractors import AzureOpenAI, DocumentIntelligence
+from belegfluss_eval.extractors import AzureOpenAI, DocumentIntelligence, OpenModel
 from belegfluss_eval.manifest import Split
-from belegfluss_eval.paths import DATASET_FILES, MANIFEST, RECORDINGS
+from belegfluss_eval.paths import RECORDINGS, dataset_for
 from belegfluss_eval.scoring import cost_usd
 
 
@@ -29,8 +33,11 @@ def run(
     max_usd: float,
     reasoning_effort: str | None = None,
     image_only: bool = False,
+    model: str | None = None,
+    weights: str | None = None,
 ) -> Path:
-    data = manifest.load(MANIFEST)
+    manifest_path, files = dataset_for(split)
+    data = manifest.load(manifest_path)
     documents = data.split(split)
     deployment = _default("openai_deployment")
     effort = reasoning_effort or _default("ai_reasoning_effort")
@@ -41,33 +48,47 @@ def run(
         options["reasoning_effort"] = effort
     if image_only:
         options["input"] = "image-only"
-    fingerprint = None if extractor == "di" else prompt_fingerprint(deployment, effort, max_pages)
+    fingerprint = None
+    if extractor == "azure":
+        fingerprint = azure_openai.prompt_fingerprint(deployment, effort, max_pages)
+    if extractor == "open":
+        if not (model and weights):
+            raise ValueError("the open model needs --model and --weights")
+        deployment, options["weights"] = model, weights
+        fingerprint = open_model.prompt_fingerprint(weights, max_pages)
     parts = [date.today().isoformat(), extractor, split, *options.values()]
     run_id = "-".join(parts + ([f"p{fingerprint[:8]}"] if fingerprint else []))
     run_id = recording.free_run_id(RECORDINGS, run_id)
 
     header = recording.RunHeader(
         run_id=run_id,
-        extractor="di" if extractor == "di" else "azure",
+        extractor="di" if extractor == "di" else "open" if extractor == "open" else "azure",
         model="",
         deployment=None if extractor == "di" else deployment,
-        reasoning_effort=None if extractor == "di" else effort,
+        reasoning_effort=effort if extractor == "azure" else None,
         prompt_fingerprint=fingerprint,
         options=options,
-        dataset_version=manifest.version(MANIFEST),
+        dataset_version=manifest.version(manifest_path),
         split=split,
         started=datetime.now(UTC),
         today=date.today(),
     )
+    ai: AzureOpenAI
     if extractor == "di":
         di = DocumentIntelligence(os.environ["BELEGFLUSS_DI_ENDPOINT"])
+    elif extractor == "open":
+        ai = OpenModel(
+            os.environ["BELEGFLUSS_OPEN_MODEL_ENDPOINT"],
+            deployment,
+            os.environ["BELEGFLUSS_OPEN_MODEL_API_KEY"],
+        )
     else:
         ai = AzureOpenAI(os.environ["BELEGFLUSS_OPENAI_ENDPOINT"], deployment, effort, image_only)
 
     recordings = []
     spent = 0.0
     for number, doc in enumerate(documents, start=1):
-        content = (DATASET_FILES / doc.file).read_bytes()
+        content = (files / doc.file).read_bytes()
         prepared = prepare(content, doc.media_type, max_pages)
         if extractor == "di":
             result = di.read(doc.id, content, prepared.text)

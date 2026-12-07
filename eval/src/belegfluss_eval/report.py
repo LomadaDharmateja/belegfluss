@@ -6,14 +6,14 @@ from pathlib import Path
 
 from belegfluss_eval import manifest, recording
 from belegfluss_eval.metrics import FIELDS, Scored, Summary, agreement, by_group, summarise
-from belegfluss_eval.paths import MANIFEST, RECORDINGS, REPORTS
+from belegfluss_eval.paths import RECORDINGS, REPORTS, dataset_for
 from belegfluss_eval.scoring import reader_for, score
 
 
 def scored_run(run: str) -> tuple[recording.RunHeader, list[Scored]]:
-    data = manifest.load(MANIFEST)
-    documents = {d.id: d for d in data.documents}
     header, recordings = recording.read(RECORDINGS / run)
+    data = manifest.load(dataset_for(header.split)[0])
+    documents = {d.id: d for d in data.documents}
     reader = reader_for(header)
     return header, [score(documents[r.doc_id], r, header, reader) for r in recordings]
 

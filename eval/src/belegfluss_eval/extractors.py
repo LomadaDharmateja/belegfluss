@@ -15,6 +15,7 @@ from azure.ai.documentintelligence.models import DocumentField
 from azure.identity import DefaultAzureCredential
 from belegfluss.extraction import ExtractionFailedError, ExtractorUnavailableError
 from belegfluss.extraction.azure_openai import AzureOpenAIExtractor
+from belegfluss.extraction.open_model import OpenModelExtractor
 from belegfluss.extraction.prepare import Prepared
 
 from belegfluss_eval.recording import Recording
@@ -52,6 +53,15 @@ class AzureOpenAI:
                 seconds=extraction.seconds,
             )
         raise AssertionError("unreachable")
+
+
+class OpenModel(AzureOpenAI):
+    """The fine-tuned model on vLLM (M7): the same prompt and schema, another server."""
+
+    def __init__(self, endpoint: str, model: str, api_key: str):
+        self.extractor = OpenModelExtractor(endpoint, model, api_key)  # type: ignore[assignment]
+        self.image_only = False
+        self.model = ""
 
 
 def _plain(field: DocumentField | None) -> Any:

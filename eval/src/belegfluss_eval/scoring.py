@@ -23,6 +23,12 @@ from belegfluss_eval.recording import Recording, RunHeader
 # USD per token, Azure Retail Prices API 2026-11-24, Data Zone (ADR-0016, COSTS.md).
 PRICES = {"gpt-5.4-mini": (Decimal("0.825") / 1_000_000, Decimal("4.95") / 1_000_000)}
 DI_PRICE_PER_PAGE = Decimal("0.01")  # S0 prebuilt; F0 is free, but cost is reported as if paid
+# The open model on a Container Apps serverless T4 replica (8 vCPU, 56 GiB), USD per second while
+# it works: GPU 0.000095 + 8 x 0.000024 + 56 x 0.000003 (Retail Prices API, Sweden Central,
+# 2026-12-07).
+# Documents are read one after another, so a document's seconds are replica time spent on it.
+# Cold starts and idle minutes are not in it: the M7 report adds them per volume.
+OPEN_PRICE_PER_SECOND = Decimal("0.000095") + 8 * Decimal("0.000024") + 56 * Decimal("0.000003")
 
 # Findings that check the *reading* (ADR-0006: formats, sums, presence, VAT-rate plausibility).
 # Mandatory-detail findings (missing address, delivery date, ...) are about the invoice itself, so
@@ -44,6 +50,8 @@ VERIFICATION_CODES = frozenset(
 def cost_usd(header: RunHeader, recording: Recording, pages: int) -> float:
     if header.extractor == "di":
         return float(DI_PRICE_PER_PAGE * min(pages, 2))
+    if header.extractor == "open":
+        return float(OPEN_PRICE_PER_SECOND * Decimal(str(recording.seconds)))
     price_in, price_out = PRICES.get(header.deployment or "", (Decimal(0), Decimal(0)))
     return float(recording.input_tokens * price_in + recording.output_tokens * price_out)
 

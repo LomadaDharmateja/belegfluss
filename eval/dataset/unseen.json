@@ -1,0 +1,5556 @@
+{
+ "name": "eval-unseen-v1",
+ "generator": "eval-unseen-v1 (built 2026-12-07)",
+ "documents": [
+  {
+   "id": "unseen-001",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-001.pdf",
+   "pages": 1,
+   "sha256": "5ba132cf76be41fb6af4ce17a6706c483e14b4bb2865a730c0129344332b9b86",
+   "labels": {
+    "number": "RE-2026-1153",
+    "issue_date": "2026-01-26",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-02-09",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Walter KG",
+     "vat_id": "DE441162198",
+     "tax_number": "80/495/95747",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Staffelstein",
+      "post_code": "14449",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Sager AG",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Calau",
+      "post_code": "14731",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-01-17",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE63417626619025554348"
+    ],
+    "totals": {
+     "line_net": "879.33",
+     "allowances": null,
+     "charges": null,
+     "net": "879.33",
+     "vat": "167.07",
+     "vat_in_accounting_currency": null,
+     "gross": "1046.40",
+     "paid": null,
+     "rounding": null,
+     "due": "1046.40"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "879.33",
+      "tax_amount": "167.07",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Anfahrtspauschale",
+      "quantity": "4",
+      "unit": "pausch.",
+      "net_amount": "229.08",
+      "unit_price": "57.27",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fotografie Produktbilder",
+      "quantity": "3",
+      "unit": "Std.",
+      "net_amount": "395.25",
+      "unit_price": "131.75",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Montage Heizkörper",
+      "quantity": "1",
+      "unit": "Stk.",
+      "net_amount": "255.00",
+      "unit_price": "255.00",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-002",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-002.pdf",
+   "pages": 1,
+   "sha256": "9009225869801683d1b3dd8ec4cadc760e2b02ebeb56ff187b6d248c738d314b",
+   "labels": {
+    "number": "2026-6581",
+    "issue_date": "2026-01-27",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-02-26",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Mende AG",
+     "vat_id": "DE395784648",
+     "tax_number": "67/217/81070",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Kemnath",
+      "post_code": "75102",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Reising",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Jüterbog",
+      "post_code": "48517",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-01-23",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE85925852695898143758"
+    ],
+    "totals": {
+     "line_net": "3145.27",
+     "allowances": null,
+     "charges": null,
+     "net": "3145.27",
+     "vat": "597.60",
+     "vat_in_accounting_currency": null,
+     "gross": "3742.87",
+     "paid": null,
+     "rounding": null,
+     "due": "3742.87"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "3145.27",
+      "tax_amount": "597.60",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Webdesign Startseite",
+      "quantity": "5",
+      "unit": "pausch.",
+      "net_amount": "2383.40",
+      "unit_price": "476.68",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "2",
+      "unit": "m",
+      "net_amount": "31.82",
+      "unit_price": "15.91",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Fotografie Produktbilder",
+      "quantity": "5",
+      "unit": "Std.",
+      "net_amount": "730.05",
+      "unit_price": "146.01",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-003",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-003.pdf",
+   "pages": 1,
+   "sha256": "4c145292badf0c97b61b30c6c86310be3c78041ebb5513f34b2327cfe464f7ca",
+   "labels": {
+    "number": "INV-1738",
+    "issue_date": "2026-07-02",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-01",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Keudel",
+     "vat_id": "DE926647477",
+     "tax_number": "60/274/91922",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Eilenburg",
+      "post_code": "93136",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Stone, Matthews and Thompson",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lynnebury",
+      "post_code": "L6 6SN",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-06-25",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE07702582323877425673"
+    ],
+    "totals": {
+     "line_net": "20379.02",
+     "allowances": null,
+     "charges": null,
+     "net": "20379.02",
+     "vat": "3872.01",
+     "vat_in_accounting_currency": null,
+     "gross": "24251.03",
+     "paid": null,
+     "rounding": null,
+     "due": "24251.03"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "20379.02",
+      "tax_amount": "3872.01",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "966.42",
+      "unit_price": "966.42",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "12.5",
+      "unit": "day",
+      "net_amount": "12676.13",
+      "unit_price": "1014.09",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Workshop facilitation",
+      "quantity": "4",
+      "unit": "day",
+      "net_amount": "4854.48",
+      "unit_price": "1213.62",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Backend development",
+      "quantity": "10",
+      "unit": "h",
+      "net_amount": "847.20",
+      "unit_price": "84.72",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Workshop facilitation",
+      "quantity": "1",
+      "unit": "day",
+      "net_amount": "1034.79",
+      "unit_price": "1034.79",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-005",
+   "source": "synthetic",
+   "origin": "shop-de/mixed-rates",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-005.pdf",
+   "pages": 1,
+   "sha256": "0ef684e33805fc0037431da5f62de7652ce01146f38c4442eda72f87c445e3e0",
+   "labels": {
+    "number": "RE-2026-3234",
+    "issue_date": "2026-03-22",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-04-21",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Fischer",
+     "vat_id": "DE630067060",
+     "tax_number": "33/388/40809",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Günzburg",
+      "post_code": "31963",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Gesine Tröst",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Schwabmünchen",
+      "post_code": "71121",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-03-22",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE29025768278058186360"
+    ],
+    "totals": {
+     "line_net": "717.76",
+     "allowances": null,
+     "charges": null,
+     "net": "717.76",
+     "vat": "136.37",
+     "vat_in_accounting_currency": null,
+     "gross": "854.13",
+     "paid": null,
+     "rounding": null,
+     "due": "854.13"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "717.76",
+      "tax_amount": "136.37",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fotografie Produktbilder",
+      "quantity": "8",
+      "unit": "Std.",
+      "net_amount": "717.76",
+      "unit_price": "89.72",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-006",
+   "source": "synthetic",
+   "origin": "shop-de/partial-payment",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-006.pdf",
+   "pages": 1,
+   "sha256": "88781f22e9a675f8c4dba86b8bfb712948ef98e4251f83a071693c9c7db7b219",
+   "labels": {
+    "number": "2026-2353",
+    "issue_date": "2026-04-28",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-05-28",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Hartung",
+     "vat_id": "DE677914294",
+     "tax_number": "10/495/18758",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Kusel",
+      "post_code": "93005",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Wagenknecht",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Brandenburg",
+      "post_code": "91564",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-04-19",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE12246153093684396000"
+    ],
+    "totals": {
+     "line_net": "11164.36",
+     "allowances": null,
+     "charges": null,
+     "net": "11164.36",
+     "vat": "2121.23",
+     "vat_in_accounting_currency": null,
+     "gross": "13285.59",
+     "paid": "3985.68",
+     "rounding": null,
+     "due": "9299.91"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "11164.36",
+      "tax_amount": "2121.23",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "1",
+      "unit": "Std.",
+      "net_amount": "87.36",
+      "unit_price": "87.36",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Webdesign Startseite",
+      "quantity": "10",
+      "unit": "pausch.",
+      "net_amount": "11077.00",
+      "unit_price": "1107.70",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-007",
+   "source": "synthetic",
+   "origin": "agency-en/foreign-currency",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-007.pdf",
+   "pages": 1,
+   "sha256": "12b6fbd4f38992fc36bdb08e84e51b943d97f66d2b57535bb9670df4330cc64d",
+   "labels": {
+    "number": "INV-0887",
+    "issue_date": "2026-03-04",
+    "type_code": "380",
+    "currency": "GBP",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-03-18",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Budig GmbH",
+     "vat_id": "DE206942957",
+     "tax_number": "20/486/27826",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Belzig",
+      "post_code": "24490",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hooper and Sons",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "New Rogerburgh",
+      "post_code": "EX9 1BR",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-02-26",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE40198442903866362489"
+    ],
+    "totals": {
+     "line_net": "5170.55",
+     "allowances": null,
+     "charges": null,
+     "net": "5170.55",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "5170.55",
+     "paid": null,
+     "rounding": null,
+     "due": "5170.55"
+    },
+    "vat_breakdown": [
+     {
+      "category": "O",
+      "rate": "0",
+      "taxable_amount": "5170.55",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "4",
+      "unit": "fixed",
+      "net_amount": "4310.84",
+      "unit_price": "1077.71",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Copywriting landing page",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "859.71",
+      "unit_price": "859.71",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-009",
+   "source": "synthetic",
+   "origin": "shop-de/reverse-charge",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-009.pdf",
+   "pages": 1,
+   "sha256": "9c7243f6df3a363770eab24c7210c31f66c615eb1c7341a7ac81268052066ee3",
+   "labels": {
+    "number": "RE-2026-8930",
+    "issue_date": "2026-03-29",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-04-28",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Spieß",
+     "vat_id": "DE248451097",
+     "tax_number": "35/618/18245",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Zossen",
+      "post_code": "81150",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Söding Weller GbR",
+     "vat_id": "ATU12345678",
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Burg",
+      "post_code": "54563",
+      "country_code": "AT"
+     }
+    },
+    "delivery_date": "2026-03-23",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE51133074041115825954"
+    ],
+    "totals": {
+     "line_net": "3627.52",
+     "allowances": null,
+     "charges": null,
+     "net": "3627.52",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "3627.52",
+     "paid": null,
+     "rounding": null,
+     "due": "3627.52"
+    },
+    "vat_breakdown": [
+     {
+      "category": "AE",
+      "rate": "0",
+      "taxable_amount": "3627.52",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Montage Heizkörper",
+      "quantity": "4",
+      "unit": "Stk.",
+      "net_amount": "940.52",
+      "unit_price": "235.13",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Anfahrtspauschale",
+      "quantity": "5",
+      "unit": "pausch.",
+      "net_amount": "136.40",
+      "unit_price": "27.28",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Beratung (Stunden)",
+      "quantity": "20",
+      "unit": "Std.",
+      "net_amount": "2550.60",
+      "unit_price": "127.53",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-010",
+   "source": "synthetic",
+   "origin": "shop-de/terms-only",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-010.pdf",
+   "pages": 1,
+   "sha256": "005996b6969652a72487aac5f94efdbca795fe60fa487a5d7339657a711a0141",
+   "labels": {
+    "number": "2026-5544",
+    "issue_date": "2026-10-24",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Säuberlich",
+     "vat_id": "DE947456208",
+     "tax_number": "84/480/68581",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Mellrichstadt",
+      "post_code": "86289",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Langern",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Soest",
+      "post_code": "71391",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-10-17",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE36656115420089543627"
+    ],
+    "totals": {
+     "line_net": "1746.92",
+     "allowances": null,
+     "charges": null,
+     "net": "1746.92",
+     "vat": "331.91",
+     "vat_in_accounting_currency": null,
+     "gross": "2078.83",
+     "paid": null,
+     "rounding": null,
+     "due": "2078.83"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "1746.92",
+      "tax_amount": "331.91",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "12.5",
+      "unit": "m",
+      "net_amount": "156.38",
+      "unit_price": "12.51",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Anfahrtspauschale",
+      "quantity": "10",
+      "unit": "pausch.",
+      "net_amount": "352.30",
+      "unit_price": "35.23",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "8",
+      "unit": "pausch.",
+      "net_amount": "1130.48",
+      "unit_price": "141.31",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Malerarbeiten Wohnzimmer",
+      "quantity": "8",
+      "unit": "m²",
+      "net_amount": "107.76",
+      "unit_price": "13.47",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-011",
+   "source": "synthetic",
+   "origin": "agency-en/terms-only",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-011.pdf",
+   "pages": 1,
+   "sha256": "f5fb8a5686f2a1da27976052bf1b1e140d98f6d3a77ef95d4df586dd006624f3",
+   "labels": {
+    "number": "INV-0873",
+    "issue_date": "2026-06-02",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Kühnert Sorgatz GmbH & Co. KG",
+     "vat_id": "DE186776070",
+     "tax_number": "61/933/96516",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Nabburg",
+      "post_code": "87627",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Robinson-Matthews",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Warnermouth",
+      "post_code": "W6U 7BW",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-05-26",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE74806520637197250830"
+    ],
+    "totals": {
+     "line_net": "36819.50",
+     "allowances": null,
+     "charges": null,
+     "net": "36819.50",
+     "vat": "6995.71",
+     "vat_in_accounting_currency": null,
+     "gross": "43815.21",
+     "paid": null,
+     "rounding": null,
+     "due": "43815.21"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "36819.50",
+      "tax_amount": "6995.71",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Workshop facilitation",
+      "quantity": "12.5",
+      "unit": "day",
+      "net_amount": "17500.13",
+      "unit_price": "1400.01",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "8",
+      "unit": "day",
+      "net_amount": "11743.36",
+      "unit_price": "1467.92",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Workshop facilitation",
+      "quantity": "1",
+      "unit": "day",
+      "net_amount": "1480.57",
+      "unit_price": "1480.57",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Copywriting landing page",
+      "quantity": "8",
+      "unit": "fixed",
+      "net_amount": "6095.44",
+      "unit_price": "761.93",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-013",
+   "source": "synthetic",
+   "origin": "shop-de/kleinunternehmer",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-013.pdf",
+   "pages": 1,
+   "sha256": "1cc4c7d7e36c265af1bba94cc2a79a74125924b77c91cb110bb756d2dc86f524",
+   "labels": {
+    "number": "RE-2026-0753",
+    "issue_date": "2026-08-04",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-09-03",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Schlosser Oderwald OHG mbH",
+     "vat_id": null,
+     "tax_number": "87/607/97236",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Nördlingen",
+      "post_code": "73871",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Herr Tibor Ditschlerin MBA.",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Heinsberg",
+      "post_code": "93727",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-26",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE80277438189115262705"
+    ],
+    "totals": {
+     "line_net": "2635.45",
+     "allowances": null,
+     "charges": null,
+     "net": "2635.45",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "2635.45",
+     "paid": null,
+     "rounding": null,
+     "due": "2635.45"
+    },
+    "vat_breakdown": [
+     {
+      "category": "E",
+      "rate": "0",
+      "taxable_amount": "2635.45",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Übersetzung Vertrag DE→EN",
+      "quantity": "3752",
+      "unit": "Wort",
+      "net_amount": "862.96",
+      "unit_price": "0.23",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "12.5",
+      "unit": "m²",
+      "net_amount": "763.13",
+      "unit_price": "61.05",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Montage Heizkörper",
+      "quantity": "4",
+      "unit": "Stk.",
+      "net_amount": "1009.36",
+      "unit_price": "252.34",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-014",
+   "source": "synthetic",
+   "origin": "shop-de/skonto",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-014.pdf",
+   "pages": 1,
+   "sha256": "ea240ea70ae5d17f3a739e0d7bb00859e06c9353f09e0cac858a9fa152cd668b",
+   "labels": {
+    "number": "2026-5019",
+    "issue_date": "2026-06-22",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Staude Höfig AG",
+     "vat_id": "DE914636172",
+     "tax_number": "95/380/11601",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Weimar",
+      "post_code": "04349",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Gehringer GmbH",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lüneburg",
+      "post_code": "42044",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-06-16",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE92949047390567948039"
+    ],
+    "totals": {
+     "line_net": "716.64",
+     "allowances": null,
+     "charges": null,
+     "net": "716.64",
+     "vat": "136.16",
+     "vat_in_accounting_currency": null,
+     "gross": "852.80",
+     "paid": null,
+     "rounding": null,
+     "due": "852.80"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "716.64",
+      "tax_amount": "136.16",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "4",
+      "unit": "Std.",
+      "net_amount": "450.36",
+      "unit_price": "112.59",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "4",
+      "unit": "m²",
+      "net_amount": "266.28",
+      "unit_price": "66.57",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-015",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-015.pdf",
+   "pages": 1,
+   "sha256": "ee4a354b7174b3d47fe3032e366fcf8cc240657c0366b62cab1c1d68481026d9",
+   "labels": {
+    "number": "INV-6984",
+    "issue_date": "2026-06-22",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-07-22",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Schenk Heintze AG",
+     "vat_id": "DE382446519",
+     "tax_number": "86/338/25869",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Gifhorn",
+      "post_code": "84372",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Anderson-O'Neill",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "New Jessica",
+      "post_code": "M3T 2FX",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-06-14",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE14352763829344172287"
+    ],
+    "totals": {
+     "line_net": "70848.99",
+     "allowances": null,
+     "charges": null,
+     "net": "70848.99",
+     "vat": "13461.31",
+     "vat_in_accounting_currency": null,
+     "gross": "84310.30",
+     "paid": null,
+     "rounding": null,
+     "due": "84310.30"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "70848.99",
+      "tax_amount": "13461.31",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Workshop facilitation",
+      "quantity": "12.5",
+      "unit": "day",
+      "net_amount": "17760.25",
+      "unit_price": "1420.82",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "UX review of checkout flow",
+      "quantity": "10",
+      "unit": "fixed",
+      "net_amount": "20772.00",
+      "unit_price": "2077.20",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "UX review of checkout flow",
+      "quantity": "12.5",
+      "unit": "fixed",
+      "net_amount": "24252.75",
+      "unit_price": "1940.22",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Backend development",
+      "quantity": "4",
+      "unit": "h",
+      "net_amount": "502.04",
+      "unit_price": "125.51",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Workshop facilitation",
+      "quantity": "5",
+      "unit": "day",
+      "net_amount": "7561.95",
+      "unit_price": "1512.39",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-017",
+   "source": "synthetic",
+   "origin": "shop-de/credit-note",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-017.pdf",
+   "pages": 1,
+   "sha256": "a577249c3a2f2d86ec917d9302b9dfeed73eb97c5e1f3c408bf0dddf285eda96",
+   "labels": {
+    "number": "GS-2026-0433",
+    "issue_date": "2026-08-03",
+    "type_code": "381",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-17",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Neureuther Vollbrecht GmbH",
+     "vat_id": "DE602368156",
+     "tax_number": "72/965/50447",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Artern",
+      "post_code": "28012",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Dr. Gitte Neureuther B.Eng.",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Herzberg",
+      "post_code": "09835",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-26",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE61766701229003757236"
+    ],
+    "totals": {
+     "line_net": "2826.68",
+     "allowances": null,
+     "charges": null,
+     "net": "2826.68",
+     "vat": "537.07",
+     "vat_in_accounting_currency": null,
+     "gross": "3363.75",
+     "paid": null,
+     "rounding": null,
+     "due": "3363.75"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2826.68",
+      "tax_amount": "537.07",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "20",
+      "unit": "Std.",
+      "net_amount": "2352.20",
+      "unit_price": "117.61",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Beratung (Stunden)",
+      "quantity": "2",
+      "unit": "Std.",
+      "net_amount": "200.26",
+      "unit_price": "100.13",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Montage Heizkörper",
+      "quantity": "2",
+      "unit": "Stk.",
+      "net_amount": "274.22",
+      "unit_price": "137.11",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-018",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-018.pdf",
+   "pages": 1,
+   "sha256": "0d10aa5ad93b840b55a56f87b3fb6a59c04114f1bb2a0f102ed541056857d729",
+   "labels": {
+    "number": "2026-7642",
+    "issue_date": "2026-09-23",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-10-23",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Pergande",
+     "vat_id": "DE153245108",
+     "tax_number": "95/964/91694",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Northeim",
+      "post_code": "71141",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Etzold Keudel GmbH",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Einbeck",
+      "post_code": "28396",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-09-19",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE46734167556014788199"
+    ],
+    "totals": {
+     "line_net": "1857.64",
+     "allowances": null,
+     "charges": null,
+     "net": "1857.64",
+     "vat": "352.95",
+     "vat_in_accounting_currency": null,
+     "gross": "2210.59",
+     "paid": null,
+     "rounding": null,
+     "due": "2210.59"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "1857.64",
+      "tax_amount": "352.95",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Montage Heizkörper",
+      "quantity": "10",
+      "unit": "Stk.",
+      "net_amount": "1006.40",
+      "unit_price": "100.64",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Anfahrtspauschale",
+      "quantity": "1",
+      "unit": "pausch.",
+      "net_amount": "26.85",
+      "unit_price": "26.85",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "3",
+      "unit": "pausch.",
+      "net_amount": "684.09",
+      "unit_price": "228.03",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Anfahrtspauschale",
+      "quantity": "5",
+      "unit": "pausch.",
+      "net_amount": "140.30",
+      "unit_price": "28.06",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-019",
+   "source": "synthetic",
+   "origin": "agency-en/reverse-charge",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-019.pdf",
+   "pages": 1,
+   "sha256": "7ee82bfbac45ed98b370230ca1410e2cb05529dc614782851b7b73b7d7ecdd7b",
+   "labels": {
+    "number": "INV-0840",
+    "issue_date": "2026-07-19",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-02",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Schäfer Bonbach GmbH",
+     "vat_id": "DE982823085",
+     "tax_number": "85/161/51356",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Sondershausen",
+      "post_code": "54564",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Lee-Howard",
+     "vat_id": "ATU12345678",
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Jakebury",
+      "post_code": "FY5 4WX",
+      "country_code": "AT"
+     }
+    },
+    "delivery_date": "2026-07-18",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE20306661902309470558"
+    ],
+    "totals": {
+     "line_net": "28377.95",
+     "allowances": null,
+     "charges": null,
+     "net": "28377.95",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "28377.95",
+     "paid": null,
+     "rounding": null,
+     "due": "28377.95"
+    },
+    "vat_breakdown": [
+     {
+      "category": "AE",
+      "rate": "0",
+      "taxable_amount": "28377.95",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Backend development",
+      "quantity": "4",
+      "unit": "h",
+      "net_amount": "393.64",
+      "unit_price": "98.41",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "4",
+      "unit": "day",
+      "net_amount": "5080.32",
+      "unit_price": "1270.08",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "UX review of checkout flow",
+      "quantity": "12.5",
+      "unit": "fixed",
+      "net_amount": "10960.63",
+      "unit_price": "876.85",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1960.80",
+      "unit_price": "1960.80",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Workshop facilitation",
+      "quantity": "8",
+      "unit": "day",
+      "net_amount": "9982.56",
+      "unit_price": "1247.82",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-020",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-020.pdf",
+   "pages": 1,
+   "sha256": "5f63e367ef92286a135872be41833354f9aa8dbfed2a58b2da30f811de2ddb2f",
+   "labels": {
+    "number": "RE-2026-5583",
+    "issue_date": "2026-09-12",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-09-26",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Steuer Kraus KG",
+     "vat_id": "DE141550921",
+     "tax_number": "96/492/84778",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Aue",
+      "post_code": "32580",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Schmiedecke KG",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Neubrandenburg",
+      "post_code": "92967",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-09-07",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE97555271189628511235"
+    ],
+    "totals": {
+     "line_net": "644.25",
+     "allowances": null,
+     "charges": null,
+     "net": "644.25",
+     "vat": "122.41",
+     "vat_in_accounting_currency": null,
+     "gross": "766.66",
+     "paid": null,
+     "rounding": null,
+     "due": "766.66"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "644.25",
+      "tax_amount": "122.41",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "2",
+      "unit": "m²",
+      "net_amount": "175.08",
+      "unit_price": "87.54",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Übersetzung Vertrag DE→EN",
+      "quantity": "3609",
+      "unit": "Wort",
+      "net_amount": "469.17",
+      "unit_price": "0.13",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-021",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-021.pdf",
+   "pages": 1,
+   "sha256": "d466b34bd531489e0575b7f643094fffd9a1366239292ef98d1100d3a26d0e4f",
+   "labels": {
+    "number": "RE-2026-9960",
+    "issue_date": "2026-01-13",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-02-12",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Ritter KGaA",
+     "vat_id": "DE863133308",
+     "tax_number": "79/764/18836",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Dinkelsbühl",
+      "post_code": "91561",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Veronika Schüler B.Sc.",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Vechta",
+      "post_code": "51758",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-01-06",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE03870985710264878086"
+    ],
+    "totals": {
+     "line_net": "3161.22",
+     "allowances": null,
+     "charges": null,
+     "net": "3161.22",
+     "vat": "600.63",
+     "vat_in_accounting_currency": null,
+     "gross": "3761.85",
+     "paid": null,
+     "rounding": null,
+     "due": "3761.85"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "3161.22",
+      "tax_amount": "600.63",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Übersetzung Vertrag DE→EN",
+      "quantity": "3263",
+      "unit": "Wort",
+      "net_amount": "685.23",
+      "unit_price": "0.21",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Montage Heizkörper",
+      "quantity": "5",
+      "unit": "Stk.",
+      "net_amount": "742.30",
+      "unit_price": "148.46",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Montage Heizkörper",
+      "quantity": "10",
+      "unit": "Stk.",
+      "net_amount": "1511.80",
+      "unit_price": "151.18",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "81.58",
+      "unit_price": "81.58",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "3",
+      "unit": "m²",
+      "net_amount": "140.31",
+      "unit_price": "46.77",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-022",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-022.pdf",
+   "pages": 1,
+   "sha256": "70c4cd9fc7b64b08899f94bfd72b63e7857e3b192e1a6a129df2780eb783db6f",
+   "labels": {
+    "number": "2026-2750",
+    "issue_date": "2026-07-22",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-05",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Kraushaar",
+     "vat_id": "DE629964872",
+     "tax_number": "55/951/51000",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Helmstedt",
+      "post_code": "82311",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Loos",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Ribnitz-Damgarten",
+      "post_code": "97450",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-15",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE78848594618714455828"
+    ],
+    "totals": {
+     "line_net": "2383.34",
+     "allowances": null,
+     "charges": null,
+     "net": "2383.34",
+     "vat": "452.83",
+     "vat_in_accounting_currency": null,
+     "gross": "2836.17",
+     "paid": null,
+     "rounding": null,
+     "due": "2836.17"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2383.34",
+      "tax_amount": "452.83",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "3",
+      "unit": "m",
+      "net_amount": "16.86",
+      "unit_price": "5.62",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Montage Heizkörper",
+      "quantity": "5",
+      "unit": "Stk.",
+      "net_amount": "565.80",
+      "unit_price": "113.16",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Fotografie Produktbilder",
+      "quantity": "8",
+      "unit": "Std.",
+      "net_amount": "1061.04",
+      "unit_price": "132.63",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Übersetzung Vertrag DE→EN",
+      "quantity": "2702",
+      "unit": "Wort",
+      "net_amount": "432.32",
+      "unit_price": "0.16",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Übersetzung Vertrag DE→EN",
+      "quantity": "2561",
+      "unit": "Wort",
+      "net_amount": "307.32",
+      "unit_price": "0.12",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-023",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-023.pdf",
+   "pages": 1,
+   "sha256": "57d3fd6bfcf419ed5804a83d9087bc48af4cd2a6e113374db8a90872114269c9",
+   "labels": {
+    "number": "INV-6791",
+    "issue_date": "2026-09-19",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-10-19",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jacob",
+     "vat_id": "DE146569062",
+     "tax_number": "48/568/65728",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Magdeburg",
+      "post_code": "32043",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hodgson, Field and Wall",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lake Thomas",
+      "post_code": "TD3 4SQ",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-09-10",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE13302672504701552123"
+    ],
+    "totals": {
+     "line_net": "2139.91",
+     "allowances": null,
+     "charges": null,
+     "net": "2139.91",
+     "vat": "406.58",
+     "vat_in_accounting_currency": null,
+     "gross": "2546.49",
+     "paid": null,
+     "rounding": null,
+     "due": "2546.49"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2139.91",
+      "tax_amount": "406.58",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1054.14",
+      "unit_price": "1054.14",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1085.77",
+      "unit_price": "1085.77",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-025",
+   "source": "synthetic",
+   "origin": "shop-de/mixed-rates",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-025.pdf",
+   "pages": 1,
+   "sha256": "a05329856468a3761e0b3d0bae78ea6feec0080d88fe5feb0436608a85466b78",
+   "labels": {
+    "number": "RE-2026-3828",
+    "issue_date": "2026-03-16",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-03-30",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Meyer AG & Co. KG",
+     "vat_id": "DE448224215",
+     "tax_number": "68/249/83715",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Badoberan",
+      "post_code": "35782",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Knappe Jähn Stiftung & Co. KGaA",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Berchtesgaden",
+      "post_code": "38355",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-03-12",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE82679619659298185896"
+    ],
+    "totals": {
+     "line_net": "295.70",
+     "allowances": null,
+     "charges": null,
+     "net": "295.70",
+     "vat": "56.18",
+     "vat_in_accounting_currency": null,
+     "gross": "351.88",
+     "paid": null,
+     "rounding": null,
+     "due": "351.88"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "295.70",
+      "tax_amount": "56.18",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "5",
+      "unit": "m²",
+      "net_amount": "295.70",
+      "unit_price": "59.14",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-026",
+   "source": "synthetic",
+   "origin": "shop-de/partial-payment",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-026.pdf",
+   "pages": 1,
+   "sha256": "433dcbe8f4a03857c386c6f37b251ed0b36dd300cd1f87355cc09387b50b62b0",
+   "labels": {
+    "number": "2026-8551",
+    "issue_date": "2026-07-30",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-13",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jäkel Lehmann AG & Co. OHG",
+     "vat_id": "DE938165197",
+     "tax_number": "49/523/36470",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Bremen",
+      "post_code": "42402",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Joachim Riehl",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Steinfurt",
+      "post_code": "09420",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-29",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE63217621129230311368"
+    ],
+    "totals": {
+     "line_net": "8651.81",
+     "allowances": null,
+     "charges": null,
+     "net": "8651.81",
+     "vat": "1643.84",
+     "vat_in_accounting_currency": null,
+     "gross": "10295.65",
+     "paid": "3088.70",
+     "rounding": null,
+     "due": "7206.95"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "8651.81",
+      "tax_amount": "1643.84",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Montage Heizkörper",
+      "quantity": "12.5",
+      "unit": "Stk.",
+      "net_amount": "2945.00",
+      "unit_price": "235.60",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Webdesign Startseite",
+      "quantity": "4",
+      "unit": "pausch.",
+      "net_amount": "5653.56",
+      "unit_price": "1413.39",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Anfahrtspauschale",
+      "quantity": "1",
+      "unit": "pausch.",
+      "net_amount": "53.25",
+      "unit_price": "53.25",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-027",
+   "source": "synthetic",
+   "origin": "agency-en/foreign-currency",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-027.pdf",
+   "pages": 1,
+   "sha256": "2d56d362a230a54adf936ce8717d8c82a56ddbd84603a9d1b0f5549424bf07e2",
+   "labels": {
+    "number": "INV-5759",
+    "issue_date": "2026-03-23",
+    "type_code": "380",
+    "currency": "USD",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-04-06",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Radisch GmbH & Co. KG",
+     "vat_id": "DE736905105",
+     "tax_number": "77/553/81621",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Stade",
+      "post_code": "24745",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hill PLC",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Port Eileenberg",
+      "post_code": "M74 6JR",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-03-22",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE08258606744994448981"
+    ],
+    "totals": {
+     "line_net": "2057.68",
+     "allowances": null,
+     "charges": null,
+     "net": "2057.68",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "2057.68",
+     "paid": null,
+     "rounding": null,
+     "due": "2057.68"
+    },
+    "vat_breakdown": [
+     {
+      "category": "O",
+      "rate": "0",
+      "taxable_amount": "2057.68",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Backend development",
+      "quantity": "10",
+      "unit": "h",
+      "net_amount": "1340.00",
+      "unit_price": "134.00",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Backend development",
+      "quantity": "8",
+      "unit": "h",
+      "net_amount": "717.68",
+      "unit_price": "89.71",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-029",
+   "source": "synthetic",
+   "origin": "shop-de/reverse-charge",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-029.pdf",
+   "pages": 1,
+   "sha256": "d9964fd0922641a04cb962cf2b879f5f95bf982f2bfc520a0633fd260b8e3188",
+   "labels": {
+    "number": "RE-2026-9491",
+    "issue_date": "2026-01-09",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-02-08",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Schüler AG",
+     "vat_id": "DE225323135",
+     "tax_number": "90/155/64486",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Roding",
+      "post_code": "98370",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Reising",
+     "vat_id": "FR12345678901",
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Fulda",
+      "post_code": "20425",
+      "country_code": "FR"
+     }
+    },
+    "delivery_date": "2026-01-04",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE35930585740906288054"
+    ],
+    "totals": {
+     "line_net": "1873.01",
+     "allowances": null,
+     "charges": null,
+     "net": "1873.01",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "1873.01",
+     "paid": null,
+     "rounding": null,
+     "due": "1873.01"
+    },
+    "vat_breakdown": [
+     {
+      "category": "AE",
+      "rate": "0",
+      "taxable_amount": "1873.01",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "10",
+      "unit": "m²",
+      "net_amount": "367.50",
+      "unit_price": "36.75",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Montage Heizkörper",
+      "quantity": "2",
+      "unit": "Stk.",
+      "net_amount": "510.34",
+      "unit_price": "255.17",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "2",
+      "unit": "m²",
+      "net_amount": "156.10",
+      "unit_price": "78.05",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "73.51",
+      "unit_price": "73.51",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "4",
+      "unit": "pausch.",
+      "net_amount": "765.56",
+      "unit_price": "191.39",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-030",
+   "source": "synthetic",
+   "origin": "shop-de/terms-only",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-030.pdf",
+   "pages": 1,
+   "sha256": "417920c6664531dfd82f9a0860f27672b62cc4feb17b89b76452253b84a858e3",
+   "labels": {
+    "number": "2026-7714",
+    "issue_date": "2026-05-06",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Patberg AG & Co. OHG",
+     "vat_id": "DE406046974",
+     "tax_number": "74/300/58079",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Brilon",
+      "post_code": "42790",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Zorbach",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Hofgeismar",
+      "post_code": "54521",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-04-29",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE19154912690161450753"
+    ],
+    "totals": {
+     "line_net": "996.88",
+     "allowances": null,
+     "charges": null,
+     "net": "996.88",
+     "vat": "189.41",
+     "vat_in_accounting_currency": null,
+     "gross": "1186.29",
+     "paid": null,
+     "rounding": null,
+     "due": "1186.29"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "996.88",
+      "tax_amount": "189.41",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "10",
+      "unit": "m",
+      "net_amount": "120.70",
+      "unit_price": "12.07",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Beratung (Stunden)",
+      "quantity": "3",
+      "unit": "Std.",
+      "net_amount": "356.58",
+      "unit_price": "118.86",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Beratung (Stunden)",
+      "quantity": "8",
+      "unit": "Std.",
+      "net_amount": "519.60",
+      "unit_price": "64.95",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-031",
+   "source": "synthetic",
+   "origin": "agency-en/terms-only",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-031.pdf",
+   "pages": 1,
+   "sha256": "b0f5d646d64499d625aa5b485e92fccac85e078edd660b6fbc6f85498d6244bf",
+   "labels": {
+    "number": "INV-5936",
+    "issue_date": "2026-03-10",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Vogt AG & Co. OHG",
+     "vat_id": "DE347393103",
+     "tax_number": "37/434/75590",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Nördlingen",
+      "post_code": "84670",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Wood LLC",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Vincentside",
+      "post_code": "JE7 2NT",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-03-09",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE93952753503315607379"
+    ],
+    "totals": {
+     "line_net": "10901.69",
+     "allowances": null,
+     "charges": null,
+     "net": "10901.69",
+     "vat": "2071.32",
+     "vat_in_accounting_currency": null,
+     "gross": "12973.01",
+     "paid": null,
+     "rounding": null,
+     "due": "12973.01"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "10901.69",
+      "tax_amount": "2071.32",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Backend development",
+      "quantity": "8",
+      "unit": "h",
+      "net_amount": "963.84",
+      "unit_price": "120.48",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Consulting (hours)",
+      "quantity": "2",
+      "unit": "h",
+      "net_amount": "206.34",
+      "unit_price": "103.17",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Workshop facilitation",
+      "quantity": "3",
+      "unit": "day",
+      "net_amount": "4422.06",
+      "unit_price": "1474.02",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1734.25",
+      "unit_price": "1734.25",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Copywriting landing page",
+      "quantity": "4",
+      "unit": "fixed",
+      "net_amount": "3575.20",
+      "unit_price": "893.80",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-033",
+   "source": "synthetic",
+   "origin": "shop-de/kleinunternehmer",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-033.pdf",
+   "pages": 1,
+   "sha256": "c56ebf7c2e9cbba9314f0d07e54c93bf80005f62d3290a0cbbb449ffd3ca91fe",
+   "labels": {
+    "number": "RE-2026-7544",
+    "issue_date": "2026-10-16",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-10-30",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Ullrich",
+     "vat_id": null,
+     "tax_number": "20/650/38137",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Pirmasens",
+      "post_code": "56949",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Olivia Mangold-Gumprich",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Einbeck",
+      "post_code": "21083",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-10-15",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE45669925377922675060"
+    ],
+    "totals": {
+     "line_net": "1798.12",
+     "allowances": null,
+     "charges": null,
+     "net": "1798.12",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "1798.12",
+     "paid": null,
+     "rounding": null,
+     "due": "1798.12"
+    },
+    "vat_breakdown": [
+     {
+      "category": "E",
+      "rate": "0",
+      "taxable_amount": "1798.12",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fotografie Produktbilder",
+      "quantity": "4",
+      "unit": "Std.",
+      "net_amount": "469.52",
+      "unit_price": "117.38",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Beratung (Stunden)",
+      "quantity": "8",
+      "unit": "Std.",
+      "net_amount": "981.20",
+      "unit_price": "122.65",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "20",
+      "unit": "m",
+      "net_amount": "126.40",
+      "unit_price": "6.32",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "12.5",
+      "unit": "m",
+      "net_amount": "221.00",
+      "unit_price": "17.68",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-034",
+   "source": "synthetic",
+   "origin": "shop-de/skonto",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-034.pdf",
+   "pages": 1,
+   "sha256": "d5250c352b7d91160b7dc4575dfe52b376ecc99efc05783c6614a4eb8b9ff6c5",
+   "labels": {
+    "number": "2026-5529",
+    "issue_date": "2026-08-16",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Hamann Wernecke GmbH",
+     "vat_id": "DE114030587",
+     "tax_number": "37/874/48041",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Grimma",
+      "post_code": "76496",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Marlies Pieper",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Wernigerode",
+      "post_code": "36249",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-08-08",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE95623534108653195470"
+    ],
+    "totals": {
+     "line_net": "1128.74",
+     "allowances": null,
+     "charges": null,
+     "net": "1128.74",
+     "vat": "214.46",
+     "vat_in_accounting_currency": null,
+     "gross": "1343.20",
+     "paid": null,
+     "rounding": null,
+     "due": "1343.20"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "1128.74",
+      "tax_amount": "214.46",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "10",
+      "unit": "m",
+      "net_amount": "94.90",
+      "unit_price": "9.49",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fotografie Produktbilder",
+      "quantity": "8",
+      "unit": "Std.",
+      "net_amount": "952.48",
+      "unit_price": "119.06",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Beratung (Stunden)",
+      "quantity": "1",
+      "unit": "Std.",
+      "net_amount": "81.36",
+      "unit_price": "81.36",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-035",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-035.pdf",
+   "pages": 1,
+   "sha256": "6397777e377977865ff33c08aa4551ce8772b058066f16b2d3ba77f1874d750c",
+   "labels": {
+    "number": "INV-6257",
+    "issue_date": "2026-08-05",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-19",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Liebelt",
+     "vat_id": "DE446811265",
+     "tax_number": "66/798/91201",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Teterow",
+      "post_code": "40907",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Watson, Williams and Richardson",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Robertsview",
+      "post_code": "AL9A 3LR",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-08-05",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE88817004544068782078"
+    ],
+    "totals": {
+     "line_net": "7271.41",
+     "allowances": null,
+     "charges": null,
+     "net": "7271.41",
+     "vat": "1381.57",
+     "vat_in_accounting_currency": null,
+     "gross": "8652.98",
+     "paid": null,
+     "rounding": null,
+     "due": "8652.98"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "7271.41",
+      "tax_amount": "1381.57",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Consulting (hours)",
+      "quantity": "20",
+      "unit": "h",
+      "net_amount": "3131.00",
+      "unit_price": "156.55",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "3",
+      "unit": "day",
+      "net_amount": "3255.93",
+      "unit_price": "1085.31",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Copywriting landing page",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "884.48",
+      "unit_price": "884.48",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-037",
+   "source": "synthetic",
+   "origin": "shop-de/credit-note",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-037.pdf",
+   "pages": 1,
+   "sha256": "a094fee1e8974a2dc402fa17cd7f6bd6c7b690889e6419c5e3fda6fee415cab5",
+   "labels": {
+    "number": "GS-2026-0610",
+    "issue_date": "2026-05-29",
+    "type_code": "381",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-06-12",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Kensy Ehlert KG",
+     "vat_id": "DE239189212",
+     "tax_number": "54/232/84643",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Hünfeld",
+      "post_code": "27783",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Caspar e.V.",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lüdinghausen",
+      "post_code": "22082",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-05-27",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE14297080925036228126"
+    ],
+    "totals": {
+     "line_net": "16587.78",
+     "allowances": null,
+     "charges": null,
+     "net": "16587.78",
+     "vat": "3151.68",
+     "vat_in_accounting_currency": null,
+     "gross": "19739.46",
+     "paid": null,
+     "rounding": null,
+     "due": "19739.46"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "16587.78",
+      "tax_amount": "3151.68",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "2",
+      "unit": "Std.",
+      "net_amount": "250.56",
+      "unit_price": "125.28",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Webdesign Startseite",
+      "quantity": "12.5",
+      "unit": "pausch.",
+      "net_amount": "16291.13",
+      "unit_price": "1303.29",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "46.09",
+      "unit_price": "46.09",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-038",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-038.pdf",
+   "pages": 1,
+   "sha256": "895b6ca9967368bd267127dffb603dcbcf91a758cfe535b4a63afcbfbffdac32",
+   "labels": {
+    "number": "2026-5164",
+    "issue_date": "2026-04-22",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-05-06",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jacobi Jäckel GbR",
+     "vat_id": "DE577505977",
+     "tax_number": "48/352/32890",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Geldern",
+      "post_code": "21786",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Geisler Wilms AG & Co. KG",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Neuss",
+      "post_code": "68512",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-04-13",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE94922607472236505902"
+    ],
+    "totals": {
+     "line_net": "2127.80",
+     "allowances": null,
+     "charges": null,
+     "net": "2127.80",
+     "vat": "404.28",
+     "vat_in_accounting_currency": null,
+     "gross": "2532.08",
+     "paid": null,
+     "rounding": null,
+     "due": "2532.08"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2127.80",
+      "tax_amount": "404.28",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Montage Heizkörper",
+      "quantity": "10",
+      "unit": "Stk.",
+      "net_amount": "1711.50",
+      "unit_price": "171.15",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Anfahrtspauschale",
+      "quantity": "10",
+      "unit": "pausch.",
+      "net_amount": "416.30",
+      "unit_price": "41.63",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-039",
+   "source": "synthetic",
+   "origin": "agency-en/reverse-charge",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-039.pdf",
+   "pages": 1,
+   "sha256": "665681ee151dd14af289d9e25e854701f5c28eeca4cbf8062ad3bbf2433df07f",
+   "labels": {
+    "number": "INV-6834",
+    "issue_date": "2026-08-26",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-09-25",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jüttner Holzapfel GmbH",
+     "vat_id": "DE466706287",
+     "tax_number": "52/388/49273",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Dieburg",
+      "post_code": "47602",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Mills-Burns",
+     "vat_id": "FR12345678901",
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lake Beth",
+      "post_code": "M76 2JR",
+      "country_code": "FR"
+     }
+    },
+    "delivery_date": "2026-08-19",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE77984395918912506598"
+    ],
+    "totals": {
+     "line_net": "5793.38",
+     "allowances": null,
+     "charges": null,
+     "net": "5793.38",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "5793.38",
+     "paid": null,
+     "rounding": null,
+     "due": "5793.38"
+    },
+    "vat_breakdown": [
+     {
+      "category": "AE",
+      "rate": "0",
+      "taxable_amount": "5793.38",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "4",
+      "unit": "fixed",
+      "net_amount": "5594.52",
+      "unit_price": "1398.63",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Consulting (hours)",
+      "quantity": "2",
+      "unit": "h",
+      "net_amount": "198.86",
+      "unit_price": "99.43",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-040",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-040.pdf",
+   "pages": 1,
+   "sha256": "89ab80ee6ab6f34327d0dd39d513885e04fa72502a7c4da2c7d74c473c132db1",
+   "labels": {
+    "number": "RE-2026-9492",
+    "issue_date": "2026-05-02",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-05-16",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Wilmsen Stiftung & Co. KGaA",
+     "vat_id": "DE521573007",
+     "tax_number": "39/645/62289",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Perleberg",
+      "post_code": "69305",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Barth GmbH",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Rathenow",
+      "post_code": "93914",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-04-24",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE37761213082898625095"
+    ],
+    "totals": {
+     "line_net": "6959.43",
+     "allowances": null,
+     "charges": null,
+     "net": "6959.43",
+     "vat": "1322.29",
+     "vat_in_accounting_currency": null,
+     "gross": "8281.72",
+     "paid": null,
+     "rounding": null,
+     "due": "8281.72"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "6959.43",
+      "tax_amount": "1322.29",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "74.73",
+      "unit_price": "74.73",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fotografie Produktbilder",
+      "quantity": "4",
+      "unit": "Std.",
+      "net_amount": "328.56",
+      "unit_price": "82.14",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "10",
+      "unit": "pausch.",
+      "net_amount": "2216.80",
+      "unit_price": "221.68",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Beratung (Stunden)",
+      "quantity": "1",
+      "unit": "Std.",
+      "net_amount": "79.42",
+      "unit_price": "79.42",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Webdesign Startseite",
+      "quantity": "4",
+      "unit": "pausch.",
+      "net_amount": "4259.92",
+      "unit_price": "1064.98",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-041",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-041.pdf",
+   "pages": 1,
+   "sha256": "9780f7861d76abe6eab37438b423276d584b4ae7ffef3840c1c71034412bc86b",
+   "labels": {
+    "number": "RE-2026-7602",
+    "issue_date": "2026-07-16",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-07-30",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Beyer Staude KG",
+     "vat_id": "DE524954750",
+     "tax_number": "15/785/90261",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Forst",
+      "post_code": "17483",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Mielcarek Ullmann KG",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Göppingen",
+      "post_code": "14442",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-07",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE56669581447741204234"
+    ],
+    "totals": {
+     "line_net": "3175.27",
+     "allowances": null,
+     "charges": null,
+     "net": "3175.27",
+     "vat": "603.30",
+     "vat_in_accounting_currency": null,
+     "gross": "3778.57",
+     "paid": null,
+     "rounding": null,
+     "due": "3778.57"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "3175.27",
+      "tax_amount": "603.30",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Malerarbeiten Wohnzimmer",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "21.59",
+      "unit_price": "21.59",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Anfahrtspauschale",
+      "quantity": "12.5",
+      "unit": "pausch.",
+      "net_amount": "404.38",
+      "unit_price": "32.35",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Anfahrtspauschale",
+      "quantity": "2",
+      "unit": "pausch.",
+      "net_amount": "68.50",
+      "unit_price": "34.25",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Fotografie Produktbilder",
+      "quantity": "5",
+      "unit": "Std.",
+      "net_amount": "661.20",
+      "unit_price": "132.24",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Webdesign Startseite",
+      "quantity": "5",
+      "unit": "pausch.",
+      "net_amount": "2019.60",
+      "unit_price": "403.92",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-042",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-042.pdf",
+   "pages": 1,
+   "sha256": "a148b56ae681b73ffdac2f627e0be5c77e8a1261661d795b9ded8a55835ff42e",
+   "labels": {
+    "number": "2026-2042",
+    "issue_date": "2026-11-04",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-12-04",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Tschentscher",
+     "vat_id": "DE930505365",
+     "tax_number": "21/292/48972",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Erfurt",
+      "post_code": "76087",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hermighausen GmbH",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Gunzenhausen",
+      "post_code": "76587",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-10-31",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE06073311538095506085"
+    ],
+    "totals": {
+     "line_net": "2026.03",
+     "allowances": null,
+     "charges": null,
+     "net": "2026.03",
+     "vat": "384.95",
+     "vat_in_accounting_currency": null,
+     "gross": "2410.98",
+     "paid": null,
+     "rounding": null,
+     "due": "2410.98"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2026.03",
+      "tax_amount": "384.95",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "12.5",
+      "unit": "Std.",
+      "net_amount": "1193.25",
+      "unit_price": "95.46",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "89.06",
+      "unit_price": "89.06",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "1",
+      "unit": "pausch.",
+      "net_amount": "232.94",
+      "unit_price": "232.94",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "3",
+      "unit": "pausch.",
+      "net_amount": "510.78",
+      "unit_price": "170.26",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-043",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "original",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "synthetic/unseen-043.pdf",
+   "pages": 1,
+   "sha256": "b8de5366ff0beb3c3dcccdb3ed10a1226cbbf568f352c66b06e2d086acd1857f",
+   "labels": {
+    "number": "INV-9414",
+    "issue_date": "2026-09-05",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-10-05",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Lindau Grein Groth GmbH & Co. KG",
+     "vat_id": "DE190815211",
+     "tax_number": "63/927/35028",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lübeck",
+      "post_code": "93776",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Fletcher-Bates",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "South Catherine",
+      "post_code": "L7H 0ZB",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-08-28",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE73505449500932946015"
+    ],
+    "totals": {
+     "line_net": "29331.07",
+     "allowances": null,
+     "charges": null,
+     "net": "29331.07",
+     "vat": "5572.90",
+     "vat_in_accounting_currency": null,
+     "gross": "34903.97",
+     "paid": null,
+     "rounding": null,
+     "due": "34903.97"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "29331.07",
+      "tax_amount": "5572.90",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Workshop facilitation",
+      "quantity": "20",
+      "unit": "day",
+      "net_amount": "20758.20",
+      "unit_price": "1037.91",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "8",
+      "unit": "day",
+      "net_amount": "7248.96",
+      "unit_price": "906.12",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Consulting (hours)",
+      "quantity": "12.5",
+      "unit": "h",
+      "net_amount": "1085.63",
+      "unit_price": "86.85",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Backend development",
+      "quantity": "2",
+      "unit": "h",
+      "net_amount": "238.28",
+      "unit_price": "119.14",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-003-photo",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "photo",
+   "split": "unseen",
+   "media_type": "image/jpeg",
+   "file": "variants/unseen-003-photo.jpg",
+   "pages": 1,
+   "sha256": "fa73ff15a6da29062b7f1e625f2cc77ea1fac41cee168c6c7d37608eaed9f3c8",
+   "labels": {
+    "number": "INV-1738",
+    "issue_date": "2026-07-02",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-01",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Keudel",
+     "vat_id": "DE926647477",
+     "tax_number": "60/274/91922",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Eilenburg",
+      "post_code": "93136",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Stone, Matthews and Thompson",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lynnebury",
+      "post_code": "L6 6SN",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-06-25",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE07702582323877425673"
+    ],
+    "totals": {
+     "line_net": "20379.02",
+     "allowances": null,
+     "charges": null,
+     "net": "20379.02",
+     "vat": "3872.01",
+     "vat_in_accounting_currency": null,
+     "gross": "24251.03",
+     "paid": null,
+     "rounding": null,
+     "due": "24251.03"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "20379.02",
+      "tax_amount": "3872.01",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "966.42",
+      "unit_price": "966.42",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "12.5",
+      "unit": "day",
+      "net_amount": "12676.13",
+      "unit_price": "1014.09",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Workshop facilitation",
+      "quantity": "4",
+      "unit": "day",
+      "net_amount": "4854.48",
+      "unit_price": "1213.62",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Backend development",
+      "quantity": "10",
+      "unit": "h",
+      "net_amount": "847.20",
+      "unit_price": "84.72",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Workshop facilitation",
+      "quantity": "1",
+      "unit": "day",
+      "net_amount": "1034.79",
+      "unit_price": "1034.79",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-031-scan",
+   "source": "synthetic",
+   "origin": "agency-en/terms-only",
+   "layout": "agency-en",
+   "variant": "scan",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "variants/unseen-031-scan.pdf",
+   "pages": 1,
+   "sha256": "96340f14978232856cf849a4ab081c1ea7a9d93d8f4dc5124f411eec33c30fed",
+   "labels": {
+    "number": "INV-5936",
+    "issue_date": "2026-03-10",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Vogt AG & Co. OHG",
+     "vat_id": "DE347393103",
+     "tax_number": "37/434/75590",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Nördlingen",
+      "post_code": "84670",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Wood LLC",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Vincentside",
+      "post_code": "JE7 2NT",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-03-09",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE93952753503315607379"
+    ],
+    "totals": {
+     "line_net": "10901.69",
+     "allowances": null,
+     "charges": null,
+     "net": "10901.69",
+     "vat": "2071.32",
+     "vat_in_accounting_currency": null,
+     "gross": "12973.01",
+     "paid": null,
+     "rounding": null,
+     "due": "12973.01"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "10901.69",
+      "tax_amount": "2071.32",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Backend development",
+      "quantity": "8",
+      "unit": "h",
+      "net_amount": "963.84",
+      "unit_price": "120.48",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Consulting (hours)",
+      "quantity": "2",
+      "unit": "h",
+      "net_amount": "206.34",
+      "unit_price": "103.17",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Workshop facilitation",
+      "quantity": "3",
+      "unit": "day",
+      "net_amount": "4422.06",
+      "unit_price": "1474.02",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1734.25",
+      "unit_price": "1734.25",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "5",
+      "name": "Copywriting landing page",
+      "quantity": "4",
+      "unit": "fixed",
+      "net_amount": "3575.20",
+      "unit_price": "893.80",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-027-photo",
+   "source": "synthetic",
+   "origin": "agency-en/foreign-currency",
+   "layout": "agency-en",
+   "variant": "photo",
+   "split": "unseen",
+   "media_type": "image/jpeg",
+   "file": "variants/unseen-027-photo.jpg",
+   "pages": 1,
+   "sha256": "bf97f05250c03dfcc05168308bf414982eefdf5395cfe593533b6c1f52ed6122",
+   "labels": {
+    "number": "INV-5759",
+    "issue_date": "2026-03-23",
+    "type_code": "380",
+    "currency": "USD",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-04-06",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Radisch GmbH & Co. KG",
+     "vat_id": "DE736905105",
+     "tax_number": "77/553/81621",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Stade",
+      "post_code": "24745",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hill PLC",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Port Eileenberg",
+      "post_code": "M74 6JR",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-03-22",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE08258606744994448981"
+    ],
+    "totals": {
+     "line_net": "2057.68",
+     "allowances": null,
+     "charges": null,
+     "net": "2057.68",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "2057.68",
+     "paid": null,
+     "rounding": null,
+     "due": "2057.68"
+    },
+    "vat_breakdown": [
+     {
+      "category": "O",
+      "rate": "0",
+      "taxable_amount": "2057.68",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Backend development",
+      "quantity": "10",
+      "unit": "h",
+      "net_amount": "1340.00",
+      "unit_price": "134.00",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Backend development",
+      "quantity": "8",
+      "unit": "h",
+      "net_amount": "717.68",
+      "unit_price": "89.71",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-009-scan",
+   "source": "synthetic",
+   "origin": "shop-de/reverse-charge",
+   "layout": "shop-de",
+   "variant": "scan",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "variants/unseen-009-scan.pdf",
+   "pages": 1,
+   "sha256": "d72a053b38c8bcc22bbd888d62a248f052e8d0be7e9142d8976276931c8d6e2e",
+   "labels": {
+    "number": "RE-2026-8930",
+    "issue_date": "2026-03-29",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-04-28",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Spieß",
+     "vat_id": "DE248451097",
+     "tax_number": "35/618/18245",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Zossen",
+      "post_code": "81150",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Söding Weller GbR",
+     "vat_id": "ATU12345678",
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Burg",
+      "post_code": "54563",
+      "country_code": "AT"
+     }
+    },
+    "delivery_date": "2026-03-23",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE51133074041115825954"
+    ],
+    "totals": {
+     "line_net": "3627.52",
+     "allowances": null,
+     "charges": null,
+     "net": "3627.52",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "3627.52",
+     "paid": null,
+     "rounding": null,
+     "due": "3627.52"
+    },
+    "vat_breakdown": [
+     {
+      "category": "AE",
+      "rate": "0",
+      "taxable_amount": "3627.52",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Montage Heizkörper",
+      "quantity": "4",
+      "unit": "Stk.",
+      "net_amount": "940.52",
+      "unit_price": "235.13",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Anfahrtspauschale",
+      "quantity": "5",
+      "unit": "pausch.",
+      "net_amount": "136.40",
+      "unit_price": "27.28",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Beratung (Stunden)",
+      "quantity": "20",
+      "unit": "Std.",
+      "net_amount": "2550.60",
+      "unit_price": "127.53",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-013-photo",
+   "source": "synthetic",
+   "origin": "shop-de/kleinunternehmer",
+   "layout": "shop-de",
+   "variant": "photo",
+   "split": "unseen",
+   "media_type": "image/jpeg",
+   "file": "variants/unseen-013-photo.jpg",
+   "pages": 1,
+   "sha256": "473d0aee00e4a02cf0d7c48d1198074c6ba19e6bf122210c7b8be2e77017989e",
+   "labels": {
+    "number": "RE-2026-0753",
+    "issue_date": "2026-08-04",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-09-03",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Schlosser Oderwald OHG mbH",
+     "vat_id": null,
+     "tax_number": "87/607/97236",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Nördlingen",
+      "post_code": "73871",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Herr Tibor Ditschlerin MBA.",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Heinsberg",
+      "post_code": "93727",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-26",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE80277438189115262705"
+    ],
+    "totals": {
+     "line_net": "2635.45",
+     "allowances": null,
+     "charges": null,
+     "net": "2635.45",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "2635.45",
+     "paid": null,
+     "rounding": null,
+     "due": "2635.45"
+    },
+    "vat_breakdown": [
+     {
+      "category": "E",
+      "rate": "0",
+      "taxable_amount": "2635.45",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Übersetzung Vertrag DE→EN",
+      "quantity": "3752",
+      "unit": "Wort",
+      "net_amount": "862.96",
+      "unit_price": "0.23",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "12.5",
+      "unit": "m²",
+      "net_amount": "763.13",
+      "unit_price": "61.05",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Montage Heizkörper",
+      "quantity": "4",
+      "unit": "Stk.",
+      "net_amount": "1009.36",
+      "unit_price": "252.34",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-011-scan",
+   "source": "synthetic",
+   "origin": "agency-en/terms-only",
+   "layout": "agency-en",
+   "variant": "scan",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "variants/unseen-011-scan.pdf",
+   "pages": 1,
+   "sha256": "6217439f2573577576186ee31673d1c9f1b8811d9620a7bf5d7b9c6a88b2b9d0",
+   "labels": {
+    "number": "INV-0873",
+    "issue_date": "2026-06-02",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": null,
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Kühnert Sorgatz GmbH & Co. KG",
+     "vat_id": "DE186776070",
+     "tax_number": "61/933/96516",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Nabburg",
+      "post_code": "87627",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Robinson-Matthews",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Warnermouth",
+      "post_code": "W6U 7BW",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-05-26",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE74806520637197250830"
+    ],
+    "totals": {
+     "line_net": "36819.50",
+     "allowances": null,
+     "charges": null,
+     "net": "36819.50",
+     "vat": "6995.71",
+     "vat_in_accounting_currency": null,
+     "gross": "43815.21",
+     "paid": null,
+     "rounding": null,
+     "due": "43815.21"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "36819.50",
+      "tax_amount": "6995.71",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Workshop facilitation",
+      "quantity": "12.5",
+      "unit": "day",
+      "net_amount": "17500.13",
+      "unit_price": "1400.01",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Workshop facilitation",
+      "quantity": "8",
+      "unit": "day",
+      "net_amount": "11743.36",
+      "unit_price": "1467.92",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Workshop facilitation",
+      "quantity": "1",
+      "unit": "day",
+      "net_amount": "1480.57",
+      "unit_price": "1480.57",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Copywriting landing page",
+      "quantity": "8",
+      "unit": "fixed",
+      "net_amount": "6095.44",
+      "unit_price": "761.93",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-033-photo",
+   "source": "synthetic",
+   "origin": "shop-de/kleinunternehmer",
+   "layout": "shop-de",
+   "variant": "photo",
+   "split": "unseen",
+   "media_type": "image/jpeg",
+   "file": "variants/unseen-033-photo.jpg",
+   "pages": 1,
+   "sha256": "3089ba1da9b94d42db84e043df38192db1d33d498f6f9e4ecacfd920ea511c99",
+   "labels": {
+    "number": "RE-2026-7544",
+    "issue_date": "2026-10-16",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-10-30",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Ullrich",
+     "vat_id": null,
+     "tax_number": "20/650/38137",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Pirmasens",
+      "post_code": "56949",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Olivia Mangold-Gumprich",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Einbeck",
+      "post_code": "21083",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-10-15",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE45669925377922675060"
+    ],
+    "totals": {
+     "line_net": "1798.12",
+     "allowances": null,
+     "charges": null,
+     "net": "1798.12",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "1798.12",
+     "paid": null,
+     "rounding": null,
+     "due": "1798.12"
+    },
+    "vat_breakdown": [
+     {
+      "category": "E",
+      "rate": "0",
+      "taxable_amount": "1798.12",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Fotografie Produktbilder",
+      "quantity": "4",
+      "unit": "Std.",
+      "net_amount": "469.52",
+      "unit_price": "117.38",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Beratung (Stunden)",
+      "quantity": "8",
+      "unit": "Std.",
+      "net_amount": "981.20",
+      "unit_price": "122.65",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "20",
+      "unit": "m",
+      "net_amount": "126.40",
+      "unit_price": "6.32",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Kupferrohr 15 mm",
+      "quantity": "12.5",
+      "unit": "m",
+      "net_amount": "221.00",
+      "unit_price": "17.68",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-042-scan",
+   "source": "synthetic",
+   "origin": "shop-de/standard",
+   "layout": "shop-de",
+   "variant": "scan",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "variants/unseen-042-scan.pdf",
+   "pages": 1,
+   "sha256": "731ec8d6d25ec3a7c69101b8a8fbe5aa6f05368717443e1716dd5b27e8991d55",
+   "labels": {
+    "number": "2026-2042",
+    "issue_date": "2026-11-04",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-12-04",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Tschentscher",
+     "vat_id": "DE930505365",
+     "tax_number": "21/292/48972",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Erfurt",
+      "post_code": "76087",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hermighausen GmbH",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Gunzenhausen",
+      "post_code": "76587",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-10-31",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE06073311538095506085"
+    ],
+    "totals": {
+     "line_net": "2026.03",
+     "allowances": null,
+     "charges": null,
+     "net": "2026.03",
+     "vat": "384.95",
+     "vat_in_accounting_currency": null,
+     "gross": "2410.98",
+     "paid": null,
+     "rounding": null,
+     "due": "2410.98"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2026.03",
+      "tax_amount": "384.95",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "12.5",
+      "unit": "Std.",
+      "net_amount": "1193.25",
+      "unit_price": "95.46",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "89.06",
+      "unit_price": "89.06",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "1",
+      "unit": "pausch.",
+      "net_amount": "232.94",
+      "unit_price": "232.94",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "4",
+      "name": "Wartung Gasbrennwerttherme",
+      "quantity": "3",
+      "unit": "pausch.",
+      "net_amount": "510.78",
+      "unit_price": "170.26",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-039-photo",
+   "source": "synthetic",
+   "origin": "agency-en/reverse-charge",
+   "layout": "agency-en",
+   "variant": "photo",
+   "split": "unseen",
+   "media_type": "image/jpeg",
+   "file": "variants/unseen-039-photo.jpg",
+   "pages": 1,
+   "sha256": "0b976d20c5c13caaacf70fba8bf538531a78e1e2b26179af11eab97790133225",
+   "labels": {
+    "number": "INV-6834",
+    "issue_date": "2026-08-26",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-09-25",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jüttner Holzapfel GmbH",
+     "vat_id": "DE466706287",
+     "tax_number": "52/388/49273",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Dieburg",
+      "post_code": "47602",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Mills-Burns",
+     "vat_id": "FR12345678901",
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lake Beth",
+      "post_code": "M76 2JR",
+      "country_code": "FR"
+     }
+    },
+    "delivery_date": "2026-08-19",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE77984395918912506598"
+    ],
+    "totals": {
+     "line_net": "5793.38",
+     "allowances": null,
+     "charges": null,
+     "net": "5793.38",
+     "vat": "0",
+     "vat_in_accounting_currency": null,
+     "gross": "5793.38",
+     "paid": null,
+     "rounding": null,
+     "due": "5793.38"
+    },
+    "vat_breakdown": [
+     {
+      "category": "AE",
+      "rate": "0",
+      "taxable_amount": "5793.38",
+      "tax_amount": "0.00",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "4",
+      "unit": "fixed",
+      "net_amount": "5594.52",
+      "unit_price": "1398.63",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Consulting (hours)",
+      "quantity": "2",
+      "unit": "h",
+      "net_amount": "198.86",
+      "unit_price": "99.43",
+      "vat_category": null,
+      "vat_rate": "0",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-023-scan",
+   "source": "synthetic",
+   "origin": "agency-en/standard",
+   "layout": "agency-en",
+   "variant": "scan",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "variants/unseen-023-scan.pdf",
+   "pages": 1,
+   "sha256": "ee930b0381557877316b465e874f5ca5ba35a66c304ed629050be82e7607cdca",
+   "labels": {
+    "number": "INV-6791",
+    "issue_date": "2026-09-19",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-10-19",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jacob",
+     "vat_id": "DE146569062",
+     "tax_number": "48/568/65728",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Magdeburg",
+      "post_code": "32043",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Hodgson, Field and Wall",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lake Thomas",
+      "post_code": "TD3 4SQ",
+      "country_code": "GB"
+     }
+    },
+    "delivery_date": "2026-09-10",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE13302672504701552123"
+    ],
+    "totals": {
+     "line_net": "2139.91",
+     "allowances": null,
+     "charges": null,
+     "net": "2139.91",
+     "vat": "406.58",
+     "vat_in_accounting_currency": null,
+     "gross": "2546.49",
+     "paid": null,
+     "rounding": null,
+     "due": "2546.49"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "2139.91",
+      "tax_amount": "406.58",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1054.14",
+      "unit_price": "1054.14",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "UX review of checkout flow",
+      "quantity": "1",
+      "unit": "fixed",
+      "net_amount": "1085.77",
+      "unit_price": "1085.77",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-026-photo",
+   "source": "synthetic",
+   "origin": "shop-de/partial-payment",
+   "layout": "shop-de",
+   "variant": "photo",
+   "split": "unseen",
+   "media_type": "image/jpeg",
+   "file": "variants/unseen-026-photo.jpg",
+   "pages": 1,
+   "sha256": "d8781b69978857567248609433901a22e989bb9fc35564bf9e86c7195944da95",
+   "labels": {
+    "number": "2026-8551",
+    "issue_date": "2026-07-30",
+    "type_code": "380",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-08-13",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Jäkel Lehmann AG & Co. OHG",
+     "vat_id": "DE938165197",
+     "tax_number": "49/523/36470",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Bremen",
+      "post_code": "42402",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Joachim Riehl",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Steinfurt",
+      "post_code": "09420",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-07-29",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE63217621129230311368"
+    ],
+    "totals": {
+     "line_net": "8651.81",
+     "allowances": null,
+     "charges": null,
+     "net": "8651.81",
+     "vat": "1643.84",
+     "vat_in_accounting_currency": null,
+     "gross": "10295.65",
+     "paid": "3088.70",
+     "rounding": null,
+     "due": "7206.95"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "8651.81",
+      "tax_amount": "1643.84",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Montage Heizkörper",
+      "quantity": "12.5",
+      "unit": "Stk.",
+      "net_amount": "2945.00",
+      "unit_price": "235.60",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Webdesign Startseite",
+      "quantity": "4",
+      "unit": "pausch.",
+      "net_amount": "5653.56",
+      "unit_price": "1413.39",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Anfahrtspauschale",
+      "quantity": "1",
+      "unit": "pausch.",
+      "net_amount": "53.25",
+      "unit_price": "53.25",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "unseen-037-scan",
+   "source": "synthetic",
+   "origin": "shop-de/credit-note",
+   "layout": "shop-de",
+   "variant": "scan",
+   "split": "unseen",
+   "media_type": "application/pdf",
+   "file": "variants/unseen-037-scan.pdf",
+   "pages": 1,
+   "sha256": "8e50a9347d1a505c75375b4fa1098755b2c3ec19d7f038d50bb17f1362e32b29",
+   "labels": {
+    "number": "GS-2026-0610",
+    "issue_date": "2026-05-29",
+    "type_code": "381",
+    "currency": "EUR",
+    "vat_currency": null,
+    "tax_point_date": null,
+    "due_date": "2026-06-12",
+    "buyer_reference": null,
+    "payment_terms": null,
+    "specification_id": null,
+    "seller": {
+     "name": "Kensy Ehlert KG",
+     "vat_id": "DE239189212",
+     "tax_number": "54/232/84643",
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Hünfeld",
+      "post_code": "27783",
+      "country_code": "DE"
+     }
+    },
+    "buyer": {
+     "name": "Caspar e.V.",
+     "vat_id": null,
+     "tax_number": null,
+     "address": {
+      "line1": null,
+      "line2": null,
+      "city": "Lüdinghausen",
+      "post_code": "22082",
+      "country_code": "DE"
+     }
+    },
+    "delivery_date": "2026-05-27",
+    "period_start": null,
+    "period_end": null,
+    "ibans": [
+     "DE14297080925036228126"
+    ],
+    "totals": {
+     "line_net": "16587.78",
+     "allowances": null,
+     "charges": null,
+     "net": "16587.78",
+     "vat": "3151.68",
+     "vat_in_accounting_currency": null,
+     "gross": "19739.46",
+     "paid": null,
+     "rounding": null,
+     "due": "19739.46"
+    },
+    "vat_breakdown": [
+     {
+      "category": "S",
+      "rate": "19",
+      "taxable_amount": "16587.78",
+      "tax_amount": "3151.68",
+      "exemption_reason": null,
+      "exemption_code": null
+     }
+    ],
+    "lines": [
+     {
+      "id": "1",
+      "name": "Beratung (Stunden)",
+      "quantity": "2",
+      "unit": "Std.",
+      "net_amount": "250.56",
+      "unit_price": "125.28",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "2",
+      "name": "Webdesign Startseite",
+      "quantity": "12.5",
+      "unit": "pausch.",
+      "net_amount": "16291.13",
+      "unit_price": "1303.29",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     },
+     {
+      "id": "3",
+      "name": "Fliesenarbeiten Bad",
+      "quantity": "1",
+      "unit": "m²",
+      "net_amount": "46.09",
+      "unit_price": "46.09",
+      "vat_category": null,
+      "vat_rate": "19",
+      "period_start": null,
+      "period_end": null
+     }
+    ]
+   }
+  }
+ ]
+}

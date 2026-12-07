@@ -9,6 +9,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from belegfluss.reading import InvoiceModel, classify, read_invoice
 from belegfluss.reading.transform import to_xr
@@ -40,32 +41,62 @@ def _labels(xml: bytes) -> tuple[InvoiceModel, bytes]:
     return read_invoice(classified.xml, classified.syntax), to_xr(classified.xml, classified.syntax)
 
 
-def prepare_all() -> list[Official]:
-    """Labels and XSL-FO for every suite file (Saxon, in process)."""
+def _stylesheet() -> tuple[PySaxonProcessor, Any]:
     processor = PySaxonProcessor(license=False)
     stylesheet = processor.new_xslt30_processor().compile_stylesheet(
         stylesheet_file=str(VISUALISATION / "xsl" / "xr-pdf.xsl")
     )
     stylesheet.set_parameter("foengine", processor.make_string_value("fop"))
+    return processor, stylesheet
+
+
+def _fo(processor: PySaxonProcessor, stylesheet: Any, xr: bytes, lang: str, layout: str) -> bytes:
+    stylesheet.set_parameter("lang", processor.make_string_value(lang))
+    stylesheet.set_parameter("invoiceline-layout", processor.make_string_value(layout))
+    node = processor.parse_xml(xml_text=xr.decode("utf-8"))
+    fo = stylesheet.transform_to_string(xdm_node=node)
+    if not fo:
+        raise RuntimeError("no XSL-FO")
+    return str(fo).encode("utf-8")
+
+
+def prepare_all() -> list[Official]:
+    """Labels and XSL-FO for every suite file (Saxon, in process), one look each."""
+    processor, stylesheet = _stylesheet()
     result = []
     for index, path in enumerate(suite_files()):
         labels, xr = _labels(path.read_bytes())
         lang, layout = LOOKS[index % len(LOOKS)]
-        stylesheet.set_parameter("lang", processor.make_string_value(lang))
-        stylesheet.set_parameter("invoiceline-layout", processor.make_string_value(layout))
-        node = processor.parse_xml(xml_text=xr.decode("utf-8"))
-        fo = stylesheet.transform_to_string(xdm_node=node)
-        if not fo:
-            raise RuntimeError(f"no XSL-FO for {path.name}")
         result.append(
             Official(
                 doc_id=f"official-{index + 1:03d}",
                 origin=path.name,
                 layout=f"kosit-{lang}-{layout}",
                 labels=labels,
-                fo=fo.encode("utf-8"),
+                fo=_fo(processor, stylesheet, xr, lang, layout),
             )
         )
+    return result
+
+
+def prepare_every_look(origins: set[str]) -> list[Official]:
+    """The given suite files in all four looks (fine-tuning data, M7)."""
+    processor, stylesheet = _stylesheet()
+    result = []
+    for index, path in enumerate(suite_files()):
+        if path.name not in origins:
+            continue
+        labels, xr = _labels(path.read_bytes())
+        for lang, layout in LOOKS:
+            result.append(
+                Official(
+                    doc_id=f"train-official-{index + 1:03d}-{lang}-{layout}",
+                    origin=path.name,
+                    layout=f"kosit-{lang}-{layout}",
+                    labels=labels,
+                    fo=_fo(processor, stylesheet, xr, lang, layout),
+                )
+            )
     return result
 
 

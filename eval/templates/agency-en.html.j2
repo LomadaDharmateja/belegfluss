@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Unseen layout (M7): only in the unseen-layout set, never in training or the labelled set. -->
+<style>
+  @page { size: A4; margin: 0; }
+  body { margin: 0; font-family: "Trebuchet MS", Verdana, sans-serif; font-size: 9pt; color: #222; display: flex; min-height: 297mm; }
+  aside { width: 58mm; background: #f3efe8; padding: 14mm 7mm; line-height: 1.55; font-size: 8pt; }
+  aside .brand { font-size: 13pt; font-weight: bold; color: #8a3b12; margin-bottom: 6mm; }
+  aside h3 { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.6pt; color: #8a3b12; margin: 6mm 0 1mm; }
+  section { flex: 1; padding: 14mm 12mm 10mm 10mm; }
+  .heading { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2pt solid #8a3b12; padding-bottom: 3mm; }
+  .heading .kind { font-size: 20pt; font-weight: bold; }
+  .heading .no { font-size: 10pt; }
+  table.meta { margin: 6mm 0; border-collapse: collapse; }
+  table.meta td { padding: 0.8mm 6mm 0.8mm 0; }
+  table.meta td:first-child { color: #777; }
+  .client { margin-bottom: 6mm; line-height: 1.5; }
+  .client .k { color: #777; font-size: 7.5pt; text-transform: uppercase; }
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th { text-align: left; font-size: 7.5pt; color: #777; text-transform: uppercase; border-bottom: 0.6pt solid #999; padding: 1.5mm 1mm; }
+  table.items td { padding: 2.2mm 1mm; border-bottom: 0.3pt dotted #bbb; }
+  .num { text-align: right; white-space: nowrap; }
+  .stack { width: 70mm; margin: 6mm 0 0 auto; }
+  .stack div { display: flex; justify-content: space-between; padding: 1mm 0; }
+  .stack .due { background: #8a3b12; color: #fff; padding: 2mm; font-weight: bold; font-size: 11pt; margin-top: 1mm; }
+  .small { margin-top: 8mm; font-size: 8pt; line-height: 1.5; color: #444; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">{{ doc.seller.name }}</div>
+  {{ x.seller_street }}<br>{{ doc.seller.address.post_code }} {{ doc.seller.address.city }}<br>Germany<br>{{ x.seller_phone }}
+  <h3>Tax</h3>VAT reg. no. {{ doc.seller.vat_id }}<br>Tax no. {{ doc.seller.tax_number }}
+  <h3>Payment</h3>Account (IBAN)<br>{{ doc.ibans[0] }}
+</aside>
+<section>
+  <div class="heading"><div class="kind">Invoice</div><div class="no">No. {{ doc.number }}</div></div>
+
+  <table class="meta">
+    <tr><td>Issued</td><td>{{ day(doc.issue_date) }}</td></tr>
+    <tr><td>Service date</td><td>{{ day(doc.delivery_date) }}</td></tr>
+    {% if doc.due_date %}<tr><td>Payment due</td><td>{{ day(doc.due_date) }}</td></tr>{% endif %}
+    <tr><td>Currency</td><td>{{ doc.currency }}</td></tr>
+  </table>
+
+  <div class="client"><span class="k">Client</span><br>{{ doc.buyer.name }}<br>{{ x.buyer_street }}<br>{{ doc.buyer.address.post_code }} {{ doc.buyer.address.city }}{% if doc.buyer.vat_id %}<br>Client VAT no. {{ doc.buyer.vat_id }}{% endif %}</div>
+
+  <table class="items">
+    <thead><tr><th>Work</th><th class="num">Units</th><th class="num">Unit price</th><th class="num">Line total</th></tr></thead>
+    <tbody>
+    {% for line in doc.lines %}
+      <tr><td>{{ line.name }}</td><td class="num">{{ qty(line.quantity) }} {{ line.unit }}</td><td class="num">{{ amount(line.unit_price) }}</td><td class="num">{{ amount(line.net_amount) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="stack">
+    <div><span>Net</span><span>{{ amount(doc.totals.net) }} {{ symbol }}</span></div>
+    {% for vat in doc.vat_breakdown %}<div><span>VAT at {{ qty(vat.rate) }}%</span><span>{{ amount(vat.tax_amount) }} {{ symbol }}</span></div>{% endfor %}
+    <div class="due"><span>Total</span><span>{{ amount(doc.totals.gross) }} {{ symbol }}</span></div>
+  </div>
+
+  <div class="small">
+    {% for note in x.notes %}{{ note }}<br>{% endfor %}
+    {% if x.terms %}{{ x.terms }}{% else %}Please transfer the total by {{ day(doc.due_date) }}.{% endif %}<br>
+    With thanks for working with us.
+  </div>
+</section>
+</body>
+</html>
