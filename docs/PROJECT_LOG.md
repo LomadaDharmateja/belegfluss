@@ -1147,3 +1147,34 @@ git. A key shorter than 24 characters counts as unset.
 2. PR, CI, merge, then the dev release. Then `automation-secrets.ps1`, `AUTOMATION_ENABLED` on dev, the dev check
    with a simulated email, and the cold start measured in Azure.
 3. **The domain decision (owner),** then the real forward on prod.
+
+## 2026-12-07 — M6a released to dev; the secrets script fixed
+
+**Done (the owner gave the go-ahead in the session):**
+- **The owner stacks applied:** bootstrap +1 (Microsoft.KeyVault registered, about 3 minutes), shared +6 / ~2 / −0
+  (the automation identities, AcrPull, Managed Identity Operator, the constrained grant with both identities). Each
+  was planned to a file and that file applied, so what ran is what was read.
+- **PR #30 merged.** The release passed every test job and deployed to dev. The dev Key Vault now exists.
+- **The prod release waits for the owner's approval in GitHub.** My API approval was blocked again by the auto-mode
+  classifier, so the owner approves it.
+
+**Broke and fixed: `scripts/azure/automation-secrets.ps1` failed on its first real run:**
+1. **The role check never ran.** `az` is a `.cmd` file on Windows, and `cmd.exe` misreads `(` in an unquoted
+   argument: `--query "length(@)"` printed "--output was unexpected at this time" and returned nothing, so the owner
+   was never granted Key Vault Secrets Officer.
+2. **A refused lookup counted as "the key exists",** so the script printed "kept" for keys it hadn't written.
+3. **The retry loop couldn't retry.** With `$ErrorActionPreference = "Stop"`, Windows PowerShell 5.1 stops at the first
+   stderr line of a native command even with `2>$null` (checked: it throws).
+
+**The fix:**
+- Every az call checks `$LASTEXITCODE`.
+- Queries contain no `(`, `)` or `|`.
+- One retry helper relaxes the error preference only inside itself.
+
+**Test:** there is no PowerShell test harness, and a mocked `az` wouldn't reproduce `cmd.exe`'s parsing. So the check
+was the real run on dev:
+- **First run:** granted the role, waited for it to take effect, and wrote both keys.
+- **Second run:** "kept" for both.
+
+**Next:** `AUTOMATION_ENABLED=true` and `INBOUND_MAIL_DOMAIN=in.belegfluss.invalid` are set for dev. The release of
+this fix creates the n8n app, then comes the dev check with a simulated email.

@@ -23,17 +23,24 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Every az call checks $LASTEXITCODE: a failed call prints an error but doesn't stop the script.
+# Queries contain no ( ) or |: az is a .cmd file on Windows, and cmd.exe misreads them.
 $vault = "kv-belegfluss-$Environment-$NameSuffix"
 $vaultId = az keyvault show --name $vault --query id --output tsv
-if (-not $vaultId) { throw "Key Vault $vault not found: deploy once first (infra/environment/automation.tf)." }
+if ($LASTEXITCODE -ne 0 -or -not $vaultId) {
+    throw "Key Vault $vault not found: deploy once first (infra/environment/automation.tf)."
+}
 
 # Writing secrets needs a data role on the vault. The owner grants it to themselves, on this vault only.
 $me = az ad signed-in-user show --query id --output tsv
-$hasRole = az role assignment list --assignee $me --scope $vaultId --role "Key Vault Secrets Officer" --query "length(@)" --output tsv
-if ($hasRole -eq "0") {
+if ($LASTEXITCODE -ne 0 -or -not $me) { throw "Could not read your user ID (az ad signed-in-user show)." }
+$roles = az role assignment list --assignee $me --scope $vaultId --role "Key Vault Secrets Officer" --query "[].id" --output tsv
+if ($LASTEXITCODE -ne 0) { throw "Could not read your roles on $vault." }
+if (-not $roles) {
     Write-Host "==> Granting you 'Key Vault Secrets Officer' on $vault (takes up to a few minutes to apply)" -ForegroundColor Cyan
     az role assignment create --assignee-object-id $me --assignee-principal-type User --scope $vaultId `
         --role "Key Vault Secrets Officer" --output none
+    if ($LASTEXITCODE -ne 0) { throw "Granting the role on $vault failed." }
 }
 
 function New-Key {
@@ -42,28 +49,35 @@ function New-Key {
     return [Convert]::ToBase64String($bytes).TrimEnd("=").Replace("+", "-").Replace("/", "_")
 }
 
-function Test-Secret([string]$Name) {
-    $found = az keyvault secret list --vault-name $vault --query "[?name=='$Name'] | length(@)" --output tsv
-    return $found -ne "0"
+# Retries while a new role assignment takes effect (a few minutes). Only here may az fail quietly:
+# with "Stop", Windows PowerShell 5.1 stops at the first line az writes to stderr, even with 2>$null.
+function Invoke-WithRetry([scriptblock]$Call, [string]$Failure) {
+    $ErrorActionPreference = "Continue"
+    for ($attempt = 1; $attempt -le 20; $attempt++) {
+        $output = & $Call 2>$null
+        if ($LASTEXITCODE -eq 0) { return $output }
+        Start-Sleep -Seconds 15
+    }
+    throw $Failure
 }
+
+# The names of the secrets that exist (names only, never values).
+$existing = @(Invoke-WithRetry { az keyvault secret list --vault-name $vault --query "[].name" --output tsv } `
+        "Reading $vault failed for 5 minutes. Check your role on it and run again.")
 
 function Set-Secret([string]$Name, [string]$Value) {
     $file = [System.IO.Path]::GetTempFileName()
     try {
         [System.IO.File]::WriteAllText($file, $Value, (New-Object System.Text.UTF8Encoding($false)))
-        for ($attempt = 1; $attempt -le 10; $attempt++) { # a new role assignment takes a moment
-            az keyvault secret set --vault-name $vault --name $Name --file $file --encoding utf-8 --output none 2>$null
-            if ($LASTEXITCODE -eq 0) { return }
-            Start-Sleep -Seconds 15
-        }
-        throw "Writing $Name failed. Check your role on $vault and run again."
+        Invoke-WithRetry { az keyvault secret set --vault-name $vault --name $Name --file $file --encoding utf-8 --output none } `
+            "Writing $Name failed. Check your role on $vault and run again." | Out-Null
     }
     finally {
         Remove-Item $file -Force -ErrorAction SilentlyContinue
     }
 }
 
-if ($RotateAutomationKey -or -not (Test-Secret "automation-api-key")) {
+if ($RotateAutomationKey -or $existing -notcontains "automation-api-key") {
     Set-Secret "automation-api-key" (New-Key)
     Write-Host "==> automation-api-key: new key written" -ForegroundColor Cyan
 } else {
@@ -77,7 +91,7 @@ if ($SetMailgunKey) {
     Set-Secret "mailgun-signing-key" $plain.Trim()
     Remove-Variable plain
     Write-Host "==> mailgun-signing-key: Mailgun's key written" -ForegroundColor Cyan
-} elseif (-not (Test-Secret "mailgun-signing-key")) {
+} elseif ($existing -notcontains "mailgun-signing-key") {
     Set-Secret "mailgun-signing-key" (New-Key)
     if ($Environment -eq "dev") {
         Write-Host "==> mailgun-signing-key: test key written (signs simulated emails on dev)" -ForegroundColor Cyan
