@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { AccountantDownload } from "./AccountantDownload";
+import { forgetLinkTokens } from "./LinkAction";
 
 const TOKEN = "x".repeat(22); // a made-up link token (22 URL-safe characters)
 const INFO = {
@@ -13,7 +14,10 @@ const INFO = {
   expires_at: "2026-12-21T07:00:00Z",
 };
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  forgetLinkTokens();
+});
 
 describe("AccountantDownload", () => {
   it("shows whose documents and which month, then downloads the ZIP", async () => {

@@ -2,11 +2,14 @@ import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tokenFromHash } from "@/api/client";
 import { renderWithIntl } from "@/test/renderWithIntl";
-import { LinkAction } from "./LinkAction";
+import { forgetLinkTokens, LinkAction } from "./LinkAction";
 
 const TOKEN = "x".repeat(22); // a made-up link token (22 URL-safe characters)
 
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  forgetLinkTokens();
+});
 
 describe("tokenFromHash", () => {
   it("accepts only a plausible token", () => {
@@ -26,6 +29,19 @@ describe("LinkAction", () => {
     expect(perform).toHaveBeenCalledExactlyOnceWith(TOKEN);
     expect(window.location.hash).toBe("");
     expect(window.location.href).not.toContain(TOKEN);
+  });
+
+  it("sends the token once even when the page mounts twice, as it does after hydration", async () => {
+    // AuthProvider renders the page without MsalProvider during hydration and inside it afterwards,
+    // so React replaces the page right after it loaded: the first copy has already taken the token
+    // out of the address bar (found on dev, 2026-12-07).
+    window.history.replaceState(null, "", `/email/confirm#${TOKEN}`);
+    const perform = vi.fn().mockResolvedValue({ ok: true });
+    const first = renderWithIntl(<LinkAction action="confirm" perform={perform} />);
+    first.unmount();
+    renderWithIntl(<LinkAction action="confirm" perform={perform} />);
+    expect(await screen.findByText("Thank you: the address is confirmed.")).toBeInTheDocument();
+    expect(perform).toHaveBeenCalledExactlyOnceWith(TOKEN);
   });
 
   it("says when a link is no longer valid", async () => {

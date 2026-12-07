@@ -1,24 +1,51 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { type ActionOutcome, confirmEmail, createPublicClient, stopEmails, tokenFromHash } from "@/api/client";
 import { useAuthConfig } from "@/auth/AuthProvider";
 
 type State = "working" | "done" | "invalid" | "error";
 
-/** Reads the link's token from the fragment once, and removes it from the address bar. */
+// The page can mount twice: AuthProvider renders it without MsalProvider during hydration and inside
+// it afterwards, so React replaces it right after loading. The token and the request therefore live
+// outside the component, per page: read once, sent once (found on dev, 2026-12-07).
+const takenTokens = new Map<string, string | null>(); // path → token
+const sentRequests = new Map<string, Promise<unknown>>(); // action and token → the one request
+
+/** The link's token: taken from the fragment, which is then removed from the address bar. */
+function takeToken(): string | null {
+  const path = window.location.pathname;
+  if (window.location.hash) {
+    takenTokens.set(path, tokenFromHash(window.location.hash));
+    window.history.replaceState(null, "", path);
+  }
+  return takenTokens.get(path) ?? null;
+}
+
+/** Runs `call` once per key on this page; a second copy of the page gets the same result. */
+export function once<T>(key: string, call: () => Promise<T>): Promise<T> {
+  if (!sentRequests.has(key)) sentRequests.set(key, call());
+  return sentRequests.get(key) as Promise<T>;
+}
+
+/** Tests: forget tokens and requests from earlier renders. */
+export function forgetLinkTokens(): void {
+  takenTokens.clear();
+  sentRequests.clear();
+}
+
+const noSubscription = () => () => {};
+
+/** The link's token, read in the browser after hydration (the server has no address bar). */
 export function useLinkToken(): { token: string | null; read: boolean } {
-  const [result, setResult] = useState<{ token: string | null; read: boolean }>({ token: null, read: false });
-  const started = useRef(false);
-  useEffect(() => {
-    if (started.current) return; // React runs effects twice in development
-    started.current = true;
-    const token = tokenFromHash(window.location.hash);
-    window.history.replaceState(null, "", window.location.pathname);
-    setResult({ token, read: true });
-  }, []);
-  return result;
+  const read = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  const token = useSyncExternalStore(noSubscription, takeToken, () => null);
+  return { token, read };
 }
 
 /**
@@ -35,15 +62,17 @@ export function LinkAction({
   const t = useTranslations(`emailLink.${action}`);
   const { token, read } = useLinkToken();
   const [state, setState] = useState<State>("working");
-  const done = useRef(false);
 
   useEffect(() => {
-    if (!token || done.current) return;
-    done.current = true;
-    void perform(token).then((result) =>
-      setState(result.ok ? "done" : result.code.endsWith("invalid_link") ? "invalid" : "error"),
-    );
-  }, [token, perform]);
+    if (!token) return;
+    let active = true;
+    void once(`${action}:${token}`, () => perform(token)).then((result) => {
+      if (active) setState(result.ok ? "done" : result.code.endsWith("invalid_link") ? "invalid" : "error");
+    });
+    return () => {
+      active = false;
+    };
+  }, [action, token, perform]);
   const shown: State = read && !token ? "invalid" : state;
 
   return (
