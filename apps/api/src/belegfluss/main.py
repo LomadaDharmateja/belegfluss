@@ -10,7 +10,7 @@ from belegfluss.auth import JwksKeySource, TokenVerifier
 from belegfluss.db import make_session_factory
 from belegfluss.errors import AppError, handle_app_error
 from belegfluss.queue import DocumentQueue
-from belegfluss.routes import documents, export, me
+from belegfluss.routes import automation, documents, export, inbound, me
 from belegfluss.schemas import HealthOut
 from belegfluss.settings import Settings
 from belegfluss.storage import BlobStore
@@ -57,4 +57,6 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
     app.include_router(me.router)
     app.include_router(documents.router)
     app.include_router(export.router)
+    app.include_router(inbound.router)
+    app.include_router(automation.router)
     return app

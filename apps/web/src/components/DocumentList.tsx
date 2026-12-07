@@ -50,6 +50,7 @@ export function DocumentList({ documents }: { documents: DocumentOut[] }) {
                 </Link>
                 <span className="text-xs text-slate-500">
                   {t(`types.${TYPE_KEYS[doc.media_type] ?? "other"}`)}
+                  {doc.source === "email" && ` · ${t("fromEmail")}`}
                 </span>
               </td>
               <td className="max-w-48 truncate py-2 pr-4">{summary?.seller_name ?? "–"}</td>

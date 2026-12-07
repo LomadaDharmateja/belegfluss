@@ -1,0 +1,36 @@
+# n8n next to the local stack (M6a, ADR-0030), WITH its editor, for building workflows:
+#   docker compose -f compose.yaml -f compose.automation.yaml up --build
+# Editor: http://localhost:5678 (create a local owner account on first start; it stays in the volume).
+# Edit a workflow there, then write it back to git:  scripts/n8n/export-workflows.sh
+# Send a simulated email:  python scripts/automation/send-test-email.py --address <token>@in.localhost
+#
+# The cloud image (automation/n8n/Dockerfile) has no editor and imports the workflows from git at
+# build time. Here the same image runs with the editor switched on and a volume, so edits survive.
+# The volume starts as a copy of the image's workflows; after a pull with workflow changes, reset it:
+#   docker compose -f compose.yaml -f compose.automation.yaml down -v
+x-local-keys: &local-keys
+  BELEGFLUSS_AUTOMATION_API_KEY: ${BELEGFLUSS_AUTOMATION_API_KEY:-local-automation-key-not-a-secret}
+
+services:
+  api:
+    environment:
+      <<: *local-keys
+      BELEGFLUSS_INBOUND_MAIL_DOMAIN: ${BELEGFLUSS_INBOUND_MAIL_DOMAIN:-in.localhost}
+      BELEGFLUSS_MAILGUN_SIGNING_KEY: ${BELEGFLUSS_MAILGUN_SIGNING_KEY:-local-signing-key-not-a-secret}
+
+  automation:
+    build: { context: automation/n8n }
+    environment:
+      <<: *local-keys
+      BELEGFLUSS_API_URL: http://api:8000
+      N8N_DISABLE_UI: "false"
+      N8N_SECURE_COOKIE: "false" # plain http on localhost
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all # see runs while building; never with real invoices
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+    volumes: ["n8n-local:/home/node/.n8n"]
+    ports: ["127.0.0.1:5678:5678"]
+    depends_on:
+      api: { condition: service_started }
+
+volumes:
+  n8n-local:

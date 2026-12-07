@@ -109,6 +109,21 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO: Die KI schlägt Werte vor,
         Sie prüfen und geben frei.
       </p>
+      <h3>Belege per E-Mail</h3>
+      <p>
+        Nur wenn Sie in den Einstellungen das E-Mail-Postfach einschalten, erhalten Sie eine eigene
+        Belegfluss-Adresse. E-Mails an diese Adresse nimmt Mailgun für uns entgegen (Abschnitt 9) und leitet
+        sie an Belegfluss weiter:
+      </p>
+      <ul>
+        <li>Wir übernehmen nur die Anhänge als Belege (PDF, XML, Bilder), wie bei einem Upload.</li>
+        <li>
+          Absender, Betreff und Text der E-Mail speichern wir nicht. Wir speichern je E-Mail nur den Zeitpunkt,
+          wie viele Anhänge übernommen wurden, und einen Prüfwert der Nachrichtenkennung, damit dieselbe
+          E-Mail keine doppelten Belege erzeugt.
+        </li>
+        <li>Ihre Adresse speichern wir nur als Prüfwert. Sie können sie jederzeit ersetzen oder abschalten.</li>
+      </ul>
 
       <h2>6. Auslesen mit KI (Azure OpenAI)</h2>
       <p>
@@ -177,6 +192,12 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
           statt.
         </li>
         <li>
+          <strong>Mailgun</strong> (eine Marke des Sinch-Konzerns) als Auftragsverarbeiter, nur wenn Sie das
+          E-Mail-Postfach einschalten: Empfang der E-Mails an Ihre Belegfluss-Adresse. Region EU,
+          Rechenzentrum in Belgien. Wir nutzen nur die Weiterleitung, nicht die Speicherfunktion von Mailgun.
+          Mailgun bewahrt Zustellprotokolle 1 Tag auf.
+        </li>
+        <li>
           <strong>Unser E-Mail-Anbieter,</strong> für E-Mails an uns.
         </li>
       </ul>
@@ -184,6 +205,11 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         Microsoft gehört zu einem Konzern mit Sitz in den USA. Einen Zugriff aus Ländern außerhalb der EU,
         etwa im Rahmen von Support, können wir nicht völlig ausschließen. Microsoft sichert solche
         Übermittlungen nach seinem Datenschutznachtrag durch geeignete Garantien ab (Art. 46 DSGVO).
+      </p>
+      <p>
+        Zu Mailgun gehört eine Gesellschaft in den USA (Mailgun Technologies, Inc.). Sie ist nach eigener
+        Angabe nach dem EU-U.S. Data Privacy Framework zertifiziert (Art. 45 DSGVO); der Datenschutzvertrag
+        von Sinch sieht zusätzlich die Standardvertragsklauseln der EU-Kommission vor (Art. 46 DSGVO).
       </p>
 
       <h2>10. Speicherdauer im Überblick</h2>
@@ -199,6 +225,10 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         </li>
         <li>Betriebsdaten ohne Inhalte: 30 Tage. Anmeldeprotokolle bei Microsoft: 7 Tage.</li>
         <li>E-Mails an uns: bis die Anfrage erledigt ist, höchstens 12 Monate.</li>
+        <li>
+          E-Mail-Postfach: Zeitpunkt und Zahl der Anhänge je E-Mail 90 Tage; Prüfwerte gegen das
+          Wiedereinspielen von Zustellungen 2 Tage; Zustellprotokolle bei Mailgun 1 Tag.
+        </li>
         <li>Es bleibt nur ein Löschvermerk mit einer zufälligen Kennung.</li>
       </ul>
 

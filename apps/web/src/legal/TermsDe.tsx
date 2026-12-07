@@ -148,6 +148,10 @@ export function TermsDe() {
           OpenAI, und Microsoft Entra External ID. Standorte: EU.
         </li>
         <li>
+          Nur wenn Sie das E-Mail-Postfach einschalten, zusätzlich Mailgun (Sinch-Konzern) für den Empfang
+          der E-Mails an Ihre Belegfluss-Adresse. Standort: EU (Belgien).
+        </li>
+        <li>
           Über geplante Änderungen informiert der Auftragsverarbeiter vorab. Sie können widersprechen und
           Ihr Konto löschen.
         </li>
@@ -196,9 +200,10 @@ export function TermsDe() {
           </ul>
         </li>
         <li>
-          <strong>Keine Schlüssel:</strong> Die Dienste melden sich untereinander mit verwalteten
-          Identitäten an, ohne gespeicherte Passwörter oder Schlüssel. Jede Identität hat nur die Rechte,
-          die sie braucht.
+          <strong>Kaum Schlüssel:</strong> Die Dienste melden sich untereinander mit verwalteten
+          Identitäten an, ohne gespeicherte Passwörter. Jede Identität hat nur die Rechte, die sie braucht.
+          Die zwei Schlüssel für den E-Mail-Empfang liegen in Azure Key Vault und werden nur über verwaltete
+          Identitäten gelesen.
         </li>
         <li>
           <strong>Verschlüsselung:</strong> Übertragung mit TLS 1.2 oder höher; Speicherung verschlüsselt.

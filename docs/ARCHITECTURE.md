@@ -53,7 +53,7 @@ flowchart TB
         api["API<br/>FastAPI"]
         worker["Worker<br/>same Python package"]
         validator["Validator<br/>KoSIT daemon (Java)<br/>internal only"]
-        n8n["n8n workflows<br/>(M6)"]
+        n8n["Automation: n8n<br/>headless, workflows from git (M6a)"]
         llmsrv["Self-hosted model<br/>vLLM (M7)"]
     end
     subgraph data["Data (EU region)"]
@@ -64,6 +64,8 @@ flowchart TB
     subgraph ext["External services"]
         idp["Entra External ID<br/>(sign-in)"]
         aoai["Azure OpenAI<br/>(EU Data Zone)"]
+        mailgun["Mailgun, EU region<br/>(receives forwarded invoices)"]
+        kv["Key Vault<br/>(two keys, M6a)"]
     end
 
     web -- "HTTPS + access token" --> api
@@ -77,7 +79,10 @@ flowchart TB
     worker -- "POST XML" --> validator
     worker -- "LLM extraction" --> aoai
     worker -. "M7 alternative" .-> llmsrv
-    n8n -- "upload via API" --> api
+    mailgun -- "signed POST per email" --> n8n
+    n8n -- "one call per attachment<br/>(automation key)" --> api
+    n8n -. "reads its key" .-> kv
+    api -. "reads keys" .-> kv
 ```
 
 | Component | One job | Technology | From | Azure service (M4+) | AKS (M8) |
@@ -91,9 +96,9 @@ flowchart TB
 | Queue | "Process document X" jobs | Azurite locally | M2 | Storage Account (Queue) | same |
 | Identity | Sign-in, user accounts | Entra External ID (OIDC) | M1 | Entra External ID tenant | same |
 | LLM | Extract fields from unstructured PDFs/images | Azure OpenAI, structured output | M2 | Azure OpenAI (Data Zone Standard, EU) | same |
-| Secrets | The few secrets that Managed Identity can't replace | — | M4 | Key Vault | Key Vault + CSI driver |
+| Secrets | The few secrets that Managed Identity can't replace: the automation key and Mailgun's signing key | — | M6a | Key Vault (RBAC), read through Container Apps secret references with managed identity | Key Vault + CSI driver |
 | Telemetry | Traces, metrics, logs (no invoice content) | OpenTelemetry | M4/M5 | Application Insights / Azure Monitor | same |
-| Automation | Email ingestion, scheduled exports, notifications | n8n (licence caveat, §10.9) | M6 | Container Apps | Deployment |
+| Automation | Email ingestion (M6a); reminders and scheduled exports (M6b) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | Deployment |
 | Self-hosted model | Fine-tuned small model for extraction | vLLM (OpenAI-compatible API) | M7 | GPU VM or external GPU (cost decision) | GPU node pool (optional) |
 
 ## 4. Processing pipeline (one document)
@@ -337,6 +342,21 @@ Every arrow into the data and AI zones uses Managed Identity (no keys).
 - As built in M4a there is no secret at all: storage keys, database passwords, the registry admin user and the
   OpenAI keys are switched off. M5a adds telemetry without one: it signs in with Entra ID, and key ingestion is
   off. So there is no Key Vault yet; it comes with the first real secret (ADR-0025, expected in M6).
+- **M6a adds two secrets, the first ones** (ADR-0030):
+  - the automation key, between n8n and the API
+  - Mailgun's webhook signing key, which the API checks
+  - **How they're held:** in a Key Vault per environment (RBAC), read by Container Apps through the apps' managed
+    identities. The values are written by the owner's script, never by Terraform or git.
+  - **A key shorter than 24 characters counts as unset,** so a placeholder can never work.
+- **n8n's webhook is public** (the mail service must reach it). Everything behind it is checked in the API:
+  - the automation key (401)
+  - Mailgun's HMAC signature and its age (403)
+  - replay binding of the signature token to one email (403)
+  - the hashed address (404)
+  - daily caps (429)
+  - type sniffing, size and dedupe, as for uploads
+
+  n8n has no editor in the cloud and keeps no run data.
 - The validator has internal ingress only. In Container Apps that means reachable inside the environment, not only
   by the worker; per-app network rules come with Kubernetes (M8).
 
@@ -345,14 +365,14 @@ Every arrow into the data and AI zones uses Managed Identity (no keys).
 | Data residency | All resources in EU regions. **As built (M4a):** apps, documents and database in North Europe (Ireland), because Germany West Central refused PostgreSQL for this subscription (ADR-0021). Identities, state and Azure OpenAI in Germany West Central, OpenAI processing in the EU Data Zone. Entra External ID: EU (§11) |
 | Authentication | Entra External ID (OIDC). API validates JWT signature, issuer, audience and expiry. No own password storage |
 | Authorisation / tenant isolation | Membership check on every request; `org_id` required in the data-access layer; tests for cross-tenant access |
-| Secrets | **As built (M4a): none exist.** Managed Identity for DB (Entra token as password), Blob, Queue, the queue scaler, image pulls and OpenAI; GitHub Actions via OIDC. Telemetry needs no secret either: it signs in with Entra ID (M5a, ADR-0025). Key Vault comes with the first real secret (expected in M6). Nothing in git (`.env` and `*.tfvars` ignored). Secret scanning in CI |
+| Secrets | **As built (M4a): none exist.** Managed Identity for DB (Entra token as password), Blob, Queue, the queue scaler, image pulls and OpenAI; GitHub Actions via OIDC. Telemetry needs no secret either: it signs in with Entra ID (M5a, ADR-0025). **M6a:** Key Vault (RBAC) holds the automation key and Mailgun's signing key, read with managed identity; the values come from the owner's script, never Terraform or git. Nothing in git (`.env` and `*.tfvars` ignored). Secret scanning in CI |
 | Untrusted files | Size/type limits; parse XML with a hardened parser (no external entities, no network); PDFs processed in the worker only; rendered invoice HTML is sandboxed (CSP, sandboxed iframe) because a JS-injection bug was found via attachment file names in the official visualisation (einvoicing §4.6) |
 | Validator | Never reachable from outside, because it has no authentication (F36). M4a: internal ingress, checked by the smoke test on every deploy; per-app rules (NetworkPolicy) in M8 |
 | Logging and telemetry | Structured logs with an allowlist of fields. **No invoice content, names, IBANs or file names** in logs or traces. **M5a:** Belegfluss adds only IDs, categories and AI token counts to spans, and never exception messages (types only). Library spans record URL paths, query strings (only the export's date range), SQL with placeholders, and HTTP status codes; no bodies and no headers. Checked by `tests/test_telemetry.py` with a marked document. Not traced: health checks and the worker's empty queue polls. FastAPI's own built-in telemetry is off (its logs include exception messages). Every remaining trace is kept (fixed-percentage sampler at 100 %; the daily log cap bounds the cost). Remaining risk: a library error message quoting a value (ADR-0025) |
 | Deletion & export (GDPR Art. 15/17/20) | **As built (M5b, ADR-0027):** Settings → Your data. **Export** (`GET /me/export`): a ZIP of every original, `data.json` (everything stored about the user and their organisations) and an explanation in German and English; up to 500 documents or 200 MB. **Delete my account** (`DELETE /me`, confirmed by a typed word): one transaction deletes every organisation where the user is the only member (the database cascades to everything in it), the user and their memberships, and writes `user.deleted` with IDs only. Then the blobs `orgs/<org_id>/` are deleted. **Delete one document** (M5c, ADR-0028, `DELETE /orgs/{org_id}/documents/{document_id}`, on the document's page): the file first, then the rows (cascade), audited with IDs; a failed file deletion deletes nothing (503), because the sweep doesn't look inside live organisations. The sweep removes leftover blob folders of deleted organisations, at most 10 per run. The sign-in account in the External ID tenant is deleted by the owner's script (`signin_deletions`, within 30 days). After deletion, data remains up to 7 days in backups and blob soft delete. Users are told that **they** must keep invoices 8 years (F18): Belegfluss is not their archive |
 | Encryption | TLS in transit (storage minimum TLS 1.2; PostgreSQL `require_secure_transport = on`). At rest with Microsoft-managed keys: storage `keySource = Microsoft.Storage`, PostgreSQL `dataEncryption = SystemManaged` (read back 2026-11-26) |
 | Processor role and consent | For pilot businesses, Belegfluss processes their business partners' data as a **processor**. **As built (M5b):** the AVV with the technical and organisational measures is an annex of the terms, accepted electronically (Art. 28 (9)). Organisation routes answer `403 terms.required` until the current version (`legal.TERMS_VERSION`) is accepted; `/me` routes (export, delete) never need it. The research consent is optional and unticked, and revocable in Settings; grants and withdrawals are in the audit log. Legal texts: `apps/web/src/legal/`, the Impressum at runtime from GitHub secrets ([docs/legal/](legal/README.md)). No browser telemetry, so no cookie banner (§ 25 (2) no. 2 TDDDG) |
-| Supply chain | Pinned dependencies and base-image digests, Dependabot. **M4a:** every release image is scanned by Trivy (fails on fixable HIGH/CRITICAL) with a CycloneDX SBOM; runtime images have no package managers; tools in CI are pinned binaries with checked SHA-256 |
+| Supply chain | Pinned dependencies and base-image digests, Dependabot. **M4a:** every release image is scanned by Trivy (fails on fixable HIGH/CRITICAL) with a CycloneDX SBOM; the third-party n8n image (M6a) is scanned report-only and fixed by n8n updates (ADR-0030); runtime images have no package managers; tools in CI are pinned binaries with checked SHA-256 |
 
 ## 8. Deployment views
 
@@ -559,7 +579,7 @@ numbers and Berater/Mandant numbers (F46). DATEV APIs not before real demand.
 | Live updates in UI | polling · server-sent events · WebSockets | **Built (M2a):** polling every 2 s while documents are processing; SSE later if needed | M2a |
 | Container registry | Azure Container Registry · GitHub Container Registry | **Decided:** ACR Standard (free for 12 months), pulls with the app identity; Basic or GHCR after the free year | [ADR-0021](decisions/0021-keyless-runtime-shared-free-tier-database.md) |
 | Terraform state | Azure Storage backend · Terraform Cloud | **Decided:** Azure Storage, Entra auth, one container per stack, versioning | [ADR-0020](decisions/0020-terraform-layout-state-and-who-applies.md) |
-| Email ingestion (M6) | n8n IMAP/webhook workflow · own small ingestion service · inbound-email provider webhook | **Open.** n8n's Sustainable Use License allows use "for your own internal business purposes" and free non-commercial distribution. Using it for a customer-facing feature is unclear if Belegfluss ever charges. Option: n8n for internal workflows (exports, notifications), own code for ingestion | M6 ADR |
+| Email ingestion (M6) | mailbox OAuth · shared free mailbox · `.eml` upload · secret forwarding address at an inbound-email provider | **Decided:** a secret, hashed, rotatable address per organisation; Mailgun EU → n8n → API. n8n's licence FAQ allows "behind the scenes" use that users trigger (checked 2026-12-07); ask license@n8n.io before charging | [ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md), [ADR-0031](decisions/0031-inbound-email-forwarding-address.md) |
 | Fine-tuned model (M7) | small open vision-language model + LoRA; served with vLLM | choose model by licence + size against the M3 eval set | M7 ADR |
 
 ### 10.10 AI extraction → [ADR-0016](decisions/0016-ai-extraction-azure-openai-verified-by-code.md) (M2b)

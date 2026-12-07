@@ -38,6 +38,7 @@ usually do.
 | 4 | § 5 DDG applies to "geschäftsmäßige, in der Regel gegen Entgelt angebotene" services; a free pilot may be outside it | The owner chose to publish an Impressum anyway: it is expected by users and costs nothing | decided (owner, 2026-12-03) |
 | 5 | Liability limited to intent and gross negligence for a free service | Standard for free services (by analogy to §§ 521, 599 BGB); for businesses only | professional check |
 | 6 | The IP masking claim ("IP addresses are masked when stored") | Application Insights masks client IPs by default | ✅ verified 2026-12-04: `ClientIP = 0.0.0.0` in every request row over 7 days, 896 on dev and 127 on prod ([M5b](../milestones/M5b.md#the-dev-walkthrough-2026-12-04)) |
+| 7 | Mailgun (M6a): the contracting Sinch entity isn't named in the current DPA; DPF certification is Mailgun's own statement (not checked on dataprivacyframework.gov); whether a `forward()`-only route keeps the message isn't stated | The texts say only what was confirmed: Sinch group, EU region in Belgium, no `store()` used, delivery logs 1 day on the free plan, DPF by Mailgun's statement plus SCCs in the DPA | open: check in the Mailgun account when it is created (end of M6a) |
 
 ## Facts the texts rely on (checked 2026-12-03)
 
@@ -49,3 +50,4 @@ usually do.
 | Entra External ID keeps logs 7 days (Basic plan) | [Microsoft Learn: data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention) |
 | PostgreSQL backups 7 days, blob soft delete 7 days, Log Analytics and Application Insights 30 days | `infra/shared/main.tf`, `infra/environment/main.tf`, `infra/environment/monitoring.tf` |
 | Invoices are kept 8 years | § 14b UStG, § 147 AO ([research F18](../research/einvoicing.md)) |
+| Mailgun: a brand of Sinch AB (publ); EU-region data in Google Cloud `europe-west1` (Belgium); free plan "1 day of log retention"; the DPA (version 8, 29 Oct 2025) names the EU SCCs and, "for Sinch Email", the EU-US DPF; Mailgun Technologies, Inc. states DPF certification (checked 2026-12-07) | [Mailgun privacy policy](https://www.mailgun.com/legal/privacy-policy/), [Sinch DPA](https://sinch.com/legal/terms-and-conditions/other-sinch-terms-conditions/data-protection-agreement/), [Sinch sub-processors](https://sinch.com/legal/data-protection-agreement-sub-processors/), [Mailgun pricing](https://www.mailgun.com/pricing/) |

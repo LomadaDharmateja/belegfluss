@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { EmailInboxSection } from "@/components/EmailInboxSection";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { YourDataSection } from "@/components/YourDataSection";
 
@@ -12,6 +13,7 @@ export default async function SettingsPage() {
         <p className="text-sm text-slate-600">{t("languageHint")}</p>
         <LanguageSwitch />
       </div>
+      <EmailInboxSection />
       <YourDataSection />
     </section>
   );

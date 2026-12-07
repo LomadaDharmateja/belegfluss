@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-04 (M5b done; M5c pilot tooling built: delete a document, sample invoices, pilot report; the owner recruits)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-07 (M5c paused: build first, recruit publicly later, ADR-0029; M6a email in started)**.
 
 ## Status
 
@@ -13,8 +13,8 @@
 | M2b | LLM extraction, review, export | Azure OpenAI (EU Data Zone) for plain PDFs/photos, review step, ZIP + CSV export | ✅ done ([PR #9](https://github.com/LomadaDharmateja/belegfluss/pull/9), approved 2026-11-25, [M2b.md](docs/milestones/M2b.md)). Model changed to gpt-5.4-mini (no EU quota for gpt-5-mini) |
 | M3 | Evaluation & quality gates | Labelled set, field-level accuracy report, CI gate | ✅ done ([PR #11](https://github.com/LomadaDharmateja/belegfluss/pull/11), approved 2026-11-25, [M3.md](docs/milestones/M3.md)): test 71.7 % document accuracy, gate blocks regressions (PR #10) |
 | M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | ✅ done: M4a ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)) dev; M4b ([M4b.md](docs/milestones/M4b.md)) repository public, budget alerts tested, **prod live since 2026-12-03** behind the owner's approval, after a 4-day quota wait ([incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
-| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **M5c in progress** ([ADR-0028](docs/decisions/0028-pilot-onboarding-and-measurement.md), [pilot kit](docs/pilot/README.md)): tooling live on prod (delete a document, sample invoices, a read-only pilot report; [baseline report](docs/pilot/reports/2026-12-04-baseline.md): 0 pilot users); **next: the owner invites 3–5 users** |
-| M6 | Automation | Email ingestion, scheduled accountant export, notifications (n8n, see licence note) | ⏳ |
+| M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **M5c** ([ADR-0028](docs/decisions/0028-pilot-onboarding-and-measurement.md), [pilot kit](docs/pilot/README.md)): tooling live on prod (delete a document, sample invoices, a read-only pilot report; [baseline report](docs/pilot/reports/2026-12-04-baseline.md): 0 pilot users); **⏸ paused (owner, 2026-12-07, [ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)):** no network to recruit from; finish M6–M9 first, recruit with public posts at M10. Prod stays live and open |
+| M6 | Automation | Split (2026-12-07): **M6a** email in (forwarding address, n8n, Key Vault) · **M6b** email out (reminders, monthly accountant export) | 🟡 M6a in progress (Mailgun Free EU; the domain is decided at the end of M6a) |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
 | M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ⏳ |
@@ -221,13 +221,26 @@ of gpt-5-mini ([ADR-0016](docs/decisions/0016-ai-extraction-azure-openai-verifie
     No invented numbers.
 
 ### M6 — Automation (n8n)
-- **Tasks:**
-  - ADR on n8n's Sustainable Use License vs. alternatives for customer-facing email ingestion
-    (ARCHITECTURE §10.9).
-  - Per-organisation inbound email address; idempotent ingestion (Message-ID), attachment limits.
-  - Scheduled export to the accountant (email/ZIP).
-  - Notifications ("3 invoices need your check").
-  - DATEV-Format only if accountants asked for it in interviews.
+Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
+
+- **M6a, email in** (ADR-0030, ADR-0031): built 2026-12-07.
+  - **Licence ADR:** n8n is used "behind the scenes" (licence FAQ checked); before any charging, ask
+    license@n8n.io.
+  - **A per-organisation inbound address:** secret, hashed, rotatable, opt-in. Ingestion is idempotent (Message-ID
+    hash plus SHA-256), at most 10 attachments, inline images skipped, small images rejected, daily caps.
+  - **n8n headless:** the workflows are baked into the image from git, the app scales to zero, and it has its own
+    identity.
+  - **Key Vault** holds the two keys. The API checks the Mailgun signature and binds each token to one email
+    against replay.
+  - **Tests:** the workflow is tested end to end in CI with simulated Mailgun posts (`automation.yml`).
+  - **Open:**
+    - the owner applies the shared and bootstrap stacks and runs `automation-secrets.ps1`
+    - the dev check
+    - **the domain decision (owner)** and the real forward on prod
+- **M6b, email out** (planned after M6a):
+  - Notifications ("3 invoices need your check"), opt-in, with the address confirmed by double opt-in.
+  - A scheduled export to the accountant, as an expiring download link.
+  - DATEV format only if accountants ask for it.
 - **Acceptance criteria:**
   - A forwarded email with an XRechnung attachment appears processed in the inbox.
   - Duplicate forwards don't create duplicates.
@@ -281,8 +294,8 @@ Likelihood/impact: L = low, M = medium, H = high.
 
 | ID | Risk | L | I | Mitigation | When |
 |---|---|---|---|---|---|
-| **U1** | Not enough pilot users | M | H | Interviews deferred (2026-11-24): recruit and interview pilot users before M5 onboarding; accountants as a channel (one accountant → many clients); free pilot. **2026-12-04:** the owner recruits 3–5 from their network with the pilot kit, without interviews (ADR-0028) | M5c |
-| **U2** | Problem not painful enough: free ELSTER viewer, DATEV Unternehmen online, lexoffice/sevDesk already cover it (F17, F49) | M | H | Interviews with explicit kill/pivot criteria, **deferred to before M5** (risk stays open until then); position on the workflow (mixed inbox, checks, handoff) and the bilingual niche, not on "viewing XML". **2026-12-04:** interviews skipped by the owner (ADR-0028); the substitute signals are week-2 return in the pilot report and a 2-week follow-up ([pilot feedback](docs/research/pilot-feedback.md)). Still open | M5c |
+| **U1** | Not enough pilot users | M | H | Interviews deferred (2026-11-24): recruit and interview pilot users before M5 onboarding; accountants as a channel (one accountant → many clients); free pilot. **2026-12-04:** the owner recruits 3–5 from their network with the pilot kit, without interviews (ADR-0028). **2026-12-07:** no network to recruit from; recruiting moves to M10 with public posts (ADR-0029) | M10 |
+| **U2** | Problem not painful enough: free ELSTER viewer, DATEV Unternehmen online, lexoffice/sevDesk already cover it (F17, F49) | M | H | Interviews with explicit kill/pivot criteria, **deferred to before M5** (risk stays open until then); position on the workflow (mixed inbox, checks, handoff) and the bilingual niche, not on "viewing XML". **2026-12-04:** interviews skipped by the owner (ADR-0028); the substitute signals are week-2 return in the pilot report and a 2-week follow-up ([pilot feedback](docs/research/pilot-feedback.md)). Still open, and open for longer: users come only at M10 (ADR-0029) | M10 |
 | U3 | Users won't upload financial documents to an unknown tool | M | H | EU hosting, transparent architecture, Impressum + privacy policy, start with people who know us, open-source repo (from M4) | M5 |
 | U4 | Few e-invoices before 2027/2028 | M | M | Value from day one through PDF extraction and checks. Volume grows sharply in 2027 (F9), so the timing works for us | M2 |
 | **T1** | LLM extraction accuracy too low on photos/scans | M | M | Verification-based confidence + human review; eval gate; start with PDFs; photos as beta | M2–M3 |
@@ -298,6 +311,7 @@ Likelihood/impact: L = low, M = medium, H = high.
 | L4 | Licences: FeRD samples, EUPL examples, n8n Sustainable Use License | M | M | ADR-0008; n8n ADR in M6 | M2, M6 |
 | L5 | Rules change (new BMF letters every October so far; reporting system planned, F21–F22) | H | M | Research doc dated; re-check BMF FAQ before M5 and after each October | ongoing |
 | L6 | EU AI Act obligations | L | M | Written assessment in M9; transparency labels for AI-extracted fields from M2 | M2, M9 |
+| L7 | The name: `belegfluss.de`, `.eu` and `.app` are registered by someone else (no site loads, checked 2026-12-07) | M | M | Check the DPMA trademark register before the public posts; rename if needed (ADR-0029) | M10 |
 | **C1** | Azure costs creep (always-on DB, registry, log ingestion, AKS nodes, GPUs) | M | M | Budget alerts from first deploy; scale-to-zero; estimates in COSTS.md shared before creating; free tiers first | M4+ |
 | C2 | LLM costs in CI evals | M | L | Recorded responses replayed on PRs (free); live eval on demand only, cost cap per run (M3: about $3.41 in total) | M3 ✅ |
 | C3 | GPU cost for M7 | H | M | Short rented sessions or spot capacity; estimate shared first; small model | M7 |

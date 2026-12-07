@@ -43,6 +43,7 @@ locals {
     storage_queue = "974c5e8b-45b9-4653-ba55-5f855dd0fb88" # Storage Queue Data Contributor
     openai_user   = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd" # Cognitive Services OpenAI User
     telemetry     = "3913510d-42f4-4e42-8a64-420c390055eb" # Monitoring Metrics Publisher (ADR-0025)
+    secrets_user  = "4633458b-17de-408a-b874-0445c86b69e6" # Key Vault Secrets User (ADR-0030)
   }
 }
 
@@ -144,6 +145,28 @@ resource "azurerm_role_assignment" "app_pulls_images" {
   }
 }
 
+# n8n (M6a, ADR-0030) runs as its own identity: it pulls its image and reads one key in Key Vault,
+# nothing else (no storage, queue or AI roles).
+resource "azurerm_user_assigned_identity" "automation" {
+  for_each            = toset(var.environments)
+  name                = "id-belegfluss-automation-${each.key}"
+  resource_group_name = data.azurerm_resource_group.shared.name
+  location            = var.location
+  tags                = merge(local.tags, { environment = each.key })
+}
+
+resource "azurerm_role_assignment" "automation_pulls_images" {
+  for_each             = toset(var.environments)
+  scope                = azurerm_container_registry.main.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.automation[each.key].principal_id
+  principal_type       = "ServicePrincipal"
+
+  lifecycle {
+    replace_triggered_by = [azurerm_container_registry.main]
+  }
+}
+
 # --- What each environment's pipeline identity may do beyond its own resource group ---
 
 # Only dev's pipeline pushes: images are built once, under dev, and prod deploys the same digests.
@@ -168,8 +191,17 @@ resource "azurerm_role_assignment" "deploy_attaches_app_identity" {
   principal_type       = "ServicePrincipal"
 }
 
+resource "azurerm_role_assignment" "deploy_attaches_automation_identity" {
+  for_each             = toset(var.environments)
+  scope                = azurerm_user_assigned_identity.automation[each.key].id
+  role_definition_name = "Managed Identity Operator"
+  principal_id         = data.azurerm_user_assigned_identity.deploy[each.key].principal_id
+  principal_type       = "ServicePrincipal"
+}
+
 # The pipeline may grant roles in its resource group, but only the data roles above and only to its
-# own app identity (an Azure ABAC condition on the role assignment).
+# own app and automation identities (an Azure ABAC condition on the role assignment). The pipeline
+# grants the automation identity only Key Vault Secrets User (infra/environment/automation.tf).
 resource "azurerm_role_assignment" "deploy_grants_data_roles" {
   for_each             = toset(var.environments)
   scope                = data.azurerm_resource_group.environment[each.key].id
@@ -178,8 +210,11 @@ resource "azurerm_role_assignment" "deploy_grants_data_roles" {
   principal_type       = "ServicePrincipal"
   condition_version    = "2.0"
   condition = templatefile("${path.module}/constrained-grants.tftpl", {
-    roles     = join(", ", values(local.data_roles))
-    principal = azurerm_user_assigned_identity.app[each.key].principal_id
+    roles = join(", ", values(local.data_roles))
+    principals = join(", ", [
+      azurerm_user_assigned_identity.app[each.key].principal_id,
+      azurerm_user_assigned_identity.automation[each.key].principal_id,
+    ])
   })
 }
 

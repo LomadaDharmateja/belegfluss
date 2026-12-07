@@ -1,0 +1,40 @@
+name: automation
+
+# The n8n workflows end to end (ADR-0030/0031): the automation image is built from automation/n8n
+# exactly as it is deployed, and simulated Mailgun posts go through n8n to the real API
+# (apps/api/tests/test_inbound_workflow.py). Pulls n8n (about 375 MB), so it runs only when the
+# workflow, its image or the API routes it calls change, and before every release.
+on:
+  pull_request:
+    paths:
+      - "automation/**"
+      - "apps/api/src/belegfluss/inbound.py"
+      - "apps/api/src/belegfluss/intake.py"
+      - "apps/api/src/belegfluss/routes/automation.py"
+      - "apps/api/tests/test_inbound_workflow.py"
+      - ".github/workflows/automation.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.12.1"
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - name: Install (Python version from .python-version)
+        run: uv sync --locked
+      - name: Workflow tests (n8n image, PostgreSQL and Azurite via testcontainers)
+        env:
+          BELEGFLUSS_WORKFLOW_TESTS: "1"
+        run: uv run pytest tests/test_inbound_workflow.py

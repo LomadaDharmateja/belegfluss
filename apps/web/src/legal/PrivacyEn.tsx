@@ -94,6 +94,20 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         There is no automated decision within the meaning of Art. 22 GDPR: the AI suggests values, you
         check and approve them.
       </p>
+      <h3>Documents by email</h3>
+      <p>
+        Only if you turn on the email inbox in the settings do you get your own Belegfluss address. Mailgun
+        receives emails to this address for us (section 9) and passes them on to Belegfluss:
+      </p>
+      <ul>
+        <li>We take over only the attachments as documents (PDF, XML, images), as with an upload.</li>
+        <li>
+          We don’t store the sender, subject or text of the email. For each email we store only the time,
+          how many attachments were taken over, and a hash of the message ID, so the same email never
+          creates duplicate documents.
+        </li>
+        <li>We store your address only as a hash. You can replace it or turn it off at any time.</li>
+      </ul>
 
       <h2>6. Reading with AI (Azure OpenAI)</h2>
       <p>
@@ -157,6 +171,11 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
           Locations: Ireland (North Europe region) and Germany. AI processing takes place in the EU.
         </li>
         <li>
+          <strong>Mailgun</strong> (a brand of the Sinch group) as processor, only if you turn on the email
+          inbox: receiving the emails to your Belegfluss address. EU region, data centre in Belgium. We use
+          only forwarding, not Mailgun’s storage. Mailgun keeps delivery logs for 1 day.
+        </li>
+        <li>
           <strong>Our email provider,</strong> for emails to us.
         </li>
       </ul>
@@ -164,6 +183,11 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         Microsoft belongs to a group based in the USA. We can’t rule out access from outside the EU
         completely, for example for support. Under its Data Protection Addendum, Microsoft protects such
         transfers with appropriate safeguards (Art. 46 GDPR).
+      </p>
+      <p>
+        Mailgun includes a company in the USA (Mailgun Technologies, Inc.). According to Mailgun, it is
+        certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR); Sinch’s data protection agreement
+        also provides for the European Commission’s standard contractual clauses (Art. 46 GDPR).
       </p>
 
       <h2>10. How long data is kept</h2>
@@ -179,6 +203,10 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         </li>
         <li>Operating data without content: 30 days. Sign-in logs at Microsoft: 7 days.</li>
         <li>Emails to us: until the request is settled, at most 12 months.</li>
+        <li>
+          Email inbox: the time and number of attachments of each email, 90 days; hashes that protect
+          against replayed deliveries, 2 days; delivery logs at Mailgun, 1 day.
+        </li>
         <li>Only a deletion record with a random ID remains.</li>
       </ul>
 

@@ -129,6 +129,10 @@ export function TermsEn() {
           You authorise Microsoft as sub-processor: Microsoft Azure including Azure OpenAI, and Microsoft
           Entra External ID. Locations: EU.
         </li>
+        <li>
+          Only if you turn on the email inbox, also Mailgun (Sinch group) for receiving the emails to your
+          Belegfluss address. Location: EU (Belgium).
+        </li>
         <li>The processor informs you of planned changes in advance. You can object and delete your account.</li>
       </ul>
 
@@ -169,8 +173,9 @@ export function TermsEn() {
           </ul>
         </li>
         <li>
-          <strong>No keys:</strong> the services sign in to each other with managed identities, without
-          stored passwords or keys. Each identity has only the rights it needs.
+          <strong>Hardly any keys:</strong> the services sign in to each other with managed identities,
+          without stored passwords. Each identity has only the rights it needs. The two keys for receiving
+          email are kept in Azure Key Vault and read only through managed identities.
         </li>
         <li>
           <strong>Encryption:</strong> in transit with TLS 1.2 or higher; encrypted at rest.

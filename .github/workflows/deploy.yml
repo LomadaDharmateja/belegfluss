@@ -31,10 +31,12 @@ jobs:
     uses: ./.github/workflows/secret-scan.yml
   infra:
     uses: ./.github/workflows/infra.yml
+  automation:
+    uses: ./.github/workflows/automation.yml
 
   # --- 2. Build once, scan, push ---
   build:
-    needs: [api, web, eval, compose-smoke, secret-scan, infra]
+    needs: [api, web, eval, compose-smoke, secret-scan, infra, automation]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: dev # its deploy identity may push to the registry
@@ -45,16 +47,18 @@ jobs:
       api: ${{ steps.push.outputs.api }}
       web: ${{ steps.push.outputs.web }}
       validator: ${{ steps.push.outputs.validator }}
+      automation: ${{ steps.push.outputs.automation }}
     env:
       REGISTRY: crbelegfluss${{ secrets.NAME_SUFFIX }}.azurecr.io
       TAG: ${{ github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build the three images
+      - name: Build the four images
         run: |
           docker build --tag "$REGISTRY/belegfluss-api:$TAG" apps/api
           docker build --tag "$REGISTRY/belegfluss-web:$TAG" --file apps/web/Dockerfile .
           docker build --tag "$REGISTRY/belegfluss-validator:$TAG" services/validator
+          docker build --tag "$REGISTRY/belegfluss-automation:$TAG" automation/n8n
       - name: Install trivy (pinned version, verified checksum)
         run: |
           curl -sSL -o trivy.tar.gz https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz
@@ -67,6 +71,10 @@ jobs:
             ./trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress "$REGISTRY/belegfluss-$name:$TAG" || status=1
             ./trivy image --format cyclonedx --output "sbom-$name.cdx.json" --no-progress "$REGISTRY/belegfluss-$name:$TAG"
           done
+          # n8n is a third-party image we can't patch ourselves (ADR-0030): its findings are reported
+          # here and fixed by moving to a newer n8n release, not by blocking the release of our code.
+          ./trivy image --exit-code 0 --severity HIGH,CRITICAL --ignore-unfixed --no-progress "$REGISTRY/belegfluss-automation:$TAG"
+          ./trivy image --format cyclonedx --output "sbom-automation.cdx.json" --no-progress "$REGISTRY/belegfluss-automation:$TAG"
           exit $status
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -84,7 +92,7 @@ jobs:
           NAME_SUFFIX: ${{ secrets.NAME_SUFFIX }}
         run: |
           az acr login --name "crbelegfluss$NAME_SUFFIX"
-          for name in api web validator; do
+          for name in api web validator automation; do
             docker push --quiet "$REGISTRY/belegfluss-$name:$TAG"
             digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$REGISTRY/belegfluss-$name:$TAG")
             # Only the digest: GitHub drops job outputs that contain a secret (the registry name).
@@ -106,6 +114,7 @@ jobs:
       api-digest: ${{ needs.build.outputs.api }}
       web-digest: ${{ needs.build.outputs.web }}
       validator-digest: ${{ needs.build.outputs.validator }}
+      automation-digest: ${{ needs.build.outputs.automation }}
 
   deploy-prod:
     needs: [build, deploy-dev]
@@ -119,3 +128,4 @@ jobs:
       api-digest: ${{ needs.build.outputs.api }}
       web-digest: ${{ needs.build.outputs.web }}
       validator-digest: ${{ needs.build.outputs.validator }}
+      automation-digest: ${{ needs.build.outputs.automation }}

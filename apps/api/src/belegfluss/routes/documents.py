@@ -5,14 +5,12 @@ from typing import Annotated
 from azure.core.exceptions import AzureError
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
 from sqlalchemy import case, delete, func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from belegfluss import audit, review
+from belegfluss import audit, intake, review
 from belegfluss.db import get_session
 from belegfluss.errors import AppError, error_responses
 from belegfluss.models import Document, FieldReview, Finding, Invoice, Membership
-from belegfluss.queue import DocumentQueue
 from belegfluss.review import InvoiceCorrection
 from belegfluss.schemas import (
     ApproveIn,
@@ -28,7 +26,7 @@ from belegfluss.schemas import (
 from belegfluss.settings import Settings
 from belegfluss.storage import BlobStore
 from belegfluss.tenancy import require_membership
-from belegfluss.uploads import check_upload, safe_filename
+from belegfluss.uploads import check_upload
 
 router = APIRouter(prefix="/orgs/{org_id}/documents", tags=["documents"])
 logger = logging.getLogger(__name__)
@@ -140,54 +138,26 @@ def upload_document(
         raise AppError(413, "upload.too_large", "File is too large.")
 
     checked = check_upload(file.file, settings.max_upload_bytes)
-
-    existing = session.scalars(
-        select(Document).where(Document.org_id == org_id, Document.sha256 == checked.sha256)
-    ).one_or_none()
+    existing = intake.find_existing(session, org_id, checked.sha256)
     if existing is not None:
         response.status_code = status.HTTP_200_OK
         return UploadResult(document=_to_out(existing), duplicate=True)
 
-    store: BlobStore = request.app.state.blob_store
-    blob_name = store.put_original(org_id, checked.sha256, file.file, checked.media_type)
-    doc = Document(
-        org_id=org_id,
-        sha256=checked.sha256,
-        media_type=checked.media_type,
-        size_bytes=checked.size_bytes,
-        original_filename=safe_filename(file.filename),
-        blob_name=blob_name,
-        uploaded_by=membership.user_id,
-    )
-    session.add(doc)
-    try:
-        session.flush()
-    except IntegrityError:
-        # The same file was uploaded in parallel and won the race: report it as a duplicate.
-        session.rollback()
-        winner = session.scalars(
-            select(Document).where(Document.org_id == org_id, Document.sha256 == checked.sha256)
-        ).one()
-        response.status_code = status.HTTP_200_OK
-        return UploadResult(document=_to_out(winner), duplicate=True)
-    audit.record(
+    stored = intake.store_new(
         session,
-        "document.uploaded",
+        request.app.state.blob_store,
+        request.app.state.queue,
         org_id=org_id,
-        actor_user_id=membership.user_id,
-        target_id=doc.id,
+        checked=checked,
+        stream=file.file,
+        filename=file.filename,
+        source="upload",
+        uploaded_by=membership.user_id,
+        audit_action="document.uploaded",
     )
-    session.commit()
-    _enqueue(request.app.state.queue, doc.id)
-    return UploadResult(document=_to_out(doc), duplicate=False)
-
-
-def _enqueue(queue: DocumentQueue, document_id: uuid.UUID) -> None:
-    """Ask the worker to process the document. If this fails, the sweeper picks it up later."""
-    try:
-        queue.send(document_id)
-    except AzureError as exc:
-        logger.warning("document %s: enqueue failed (%s)", document_id, type(exc).__name__)
+    if stored.duplicate:
+        response.status_code = status.HTTP_200_OK
+    return UploadResult(document=_to_out(stored.document), duplicate=stored.duplicate)
 
 
 @router.delete("/{document_id}", status_code=204, responses=error_responses(401, 403, 404, 503))

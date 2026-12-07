@@ -31,6 +31,21 @@ variable "images" {
   }
 }
 
+variable "automation_enabled" {
+  description = <<-EOT
+    Invoices by email (ADR-0031): run n8n and give the API its keys. Set to true (GitHub variable
+    AUTOMATION_ENABLED) only after scripts/azure/automation-secrets.ps1 has written both keys to Key Vault.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "inbound_mail_domain" {
+  description = "Domain of the inbox addresses (<token>@<domain>). Empty = the email inbox is unavailable."
+  type        = string
+  default     = ""
+}
+
 variable "log_daily_quota_gb" {
   description = "Daily log cap. Two environments at 0.08 GB stay below the free 5 GB a month."
   type        = number

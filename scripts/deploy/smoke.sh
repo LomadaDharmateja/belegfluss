@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # After a deploy: the public parts answer, the private parts stay private.
 # Everything is scaled to zero, so the first request may wait for a cold start (retries below).
-# Usage: smoke.sh <api-url> <web-url> <resource-group>
+# Usage: smoke.sh <api-url> <web-url> <resource-group> [<automation-url>]
 set -euo pipefail
 api_url="$1"
 web_url="$2"
 rg="$3"
+automation_url="${4:-}"
 
 wait_for() { # url expected-status
   local code=""
@@ -61,4 +62,14 @@ test -n "$(az containerapp show --name worker --resource-group "$rg" \
   --query "$rule | azureQueue.identity || custom.identity" --output tsv)"
 test -z "$(az containerapp show --name worker --resource-group "$rg" \
   --query "$rule | azureQueue.auth || custom.auth" --output tsv)"
+# Invoices by email (ADR-0031), once switched on: n8n wakes, its editor is off, and an unsigned post
+# goes through n8n to the API and is refused without a retry (406). A 500 would mean n8n can't
+# reach the API. (A correctly signed test email is the manual check: scripts/automation/.)
+if [ -n "$automation_url" ]; then
+  start=$(date +%s)
+  wait_for "$automation_url/healthz" 200
+  echo "automation awake after $(($(date +%s) - start)) s"
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$automation_url/")" != "200"
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 120     --request POST --data "recipient=smoke@example.invalid" "$automation_url/webhook/inbound-email")" = "406"
+fi
 echo "smoke test passed"

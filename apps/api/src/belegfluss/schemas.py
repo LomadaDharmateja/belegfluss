@@ -61,7 +61,7 @@ class DocumentOut(BaseModel):
     media_type: str
     size_bytes: int
     sha256: str
-    source: Literal["upload"]
+    source: Literal["upload", "email"]
     status: DocumentStatus
     failure_reason: str | None = None
     created_at: datetime
@@ -123,6 +123,37 @@ class ApproveIn(BaseModel):
 class UploadResult(BaseModel):
     document: DocumentOut
     duplicate: bool
+
+
+class InboundEmailOut(BaseModel):
+    """One received email: when, and what became of its attachments. Nothing about its content."""
+
+    received_at: datetime
+    accepted: int
+    duplicates: int
+    rejected: int
+
+
+class InboundStatusOut(BaseModel):
+    """The organisation's email inbox. The address itself is shown only when it is issued."""
+
+    available: bool  # false until the mail domain is configured
+    enabled: bool
+    created_at: datetime | None
+    rotated_at: datetime | None
+    recent: list[InboundEmailOut]  # the last 10 emails, newest first
+
+
+class InboundAddressOut(BaseModel):
+    address: str  # <token>@<domain>; shown once, only a hash is stored
+
+
+class InboundResult(BaseModel):
+    """What became of one attachment that n8n handed over (ADR-0031)."""
+
+    result: Literal["accepted", "duplicate", "rejected", "recorded"]
+    reason: str | None = None  # the error code when rejected
+    document_id: uuid.UUID | None = None
 
 
 class HealthOut(BaseModel):

@@ -34,6 +34,7 @@ resource "azurerm_resource_provider_registration" "needed" {
     "Microsoft.App",
     "Microsoft.ContainerRegistry",
     "Microsoft.DBforPostgreSQL",
+    "Microsoft.KeyVault", # M6a: the email keys (ADR-0030)
     "Microsoft.OperationalInsights",
     "Microsoft.Storage",
   ])

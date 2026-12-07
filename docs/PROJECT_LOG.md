@@ -1024,3 +1024,126 @@ synthetic PDF only). Details and read-backs are in [M5b](milestones/M5b.md#the-d
   - **Baseline pilot report,** with the owner left out: 0 accounts and 0 documents
     ([report](pilot/reports/2026-12-04-baseline.md)).
 - **Next:** the owner invites 3–5 people with the kit in `docs/pilot/`. Then Claude runs the weekly report.
+
+## 2026-12-07 — M5c paused; M6a (email in) started
+
+**The pilot is paused** ([ADR-0029](decisions/0029-build-before-recruiting-pilot-paused.md), the owner's
+decision):
+- **Why:** the owner has no network to recruit from right now.
+- **What changes:** M6–M9 are built first. Recruiting moves to M10, as public posts (LinkedIn, communities) that
+  Claude helps draft.
+- **What stays:**
+  - prod is live and open for sign-up, at about €0
+  - the kit and report stay ready
+- **U1/U2 stay open for longer,** and no user numbers are claimed before the report shows them.
+- **New risk L7:** `belegfluss.de`, `.eu` and `.app` are registered by someone else, so check the DPMA register
+  before going public.
+
+**M6 is split** like M5:
+- **M6a, email in:** a secret forwarding address per organisation, Mailgun (EU) → n8n → API.
+- **M6b, email out:** reminders and the monthly accountant export.
+
+**Owner decisions for M6a:**
+- **Mail service:** Mailgun Free, EU region. The owner creates the account.
+- **The domain** (€4.71 the first year at INWX) is decided at the end of M6a. Until then everything is built and
+  tested with **simulated emails**: posts signed exactly like Mailgun's.
+
+**What was checked before planning** (cited in the coming ADRs):
+- **n8n's licence FAQ:** it allows "behind the scenes" use that users trigger, and webhooks.
+- **n8n 3.4.4** is the current stable release.
+- **Mailgun:**
+  - free plan: 1 inbound route
+  - signature: HMAC-SHA256 over the timestamp plus the token
+  - retries: 406 is not retried; other errors are retried for 8 hours
+  - timeout: not published
+- **Container Apps idle prices:** an always-on n8n would cost about €4–6 a month per environment, so it scales to
+  zero.
+- **Azure's managed email domain:** 10 emails an hour, with no increase possible.
+
+**Explained to the owner along the way:**
+- why a mail domain is needed at all: MX records
+- why mailbox OAuth isn't an option: n8n's licence forbids collecting users' credentials, and it is intrusive
+- why a shared Gmail isn't either: US, no data processing agreement
+- what `.eml` upload would and wouldn't give
+
+## 2026-12-07 — M6a built: invoices by email (Mailgun → n8n → API)
+
+**Decisions** ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md),
+[ADR-0031](decisions/0031-inbound-email-forwarding-address.md)):
+
+**n8n runs behind the scenes and headless.**
+- **Licence:** the FAQ was checked. It allows pre-built workflows that users trigger, and webhooks. Before any paid
+  plan, ask license@n8n.io.
+- **Workflows from git, baked in:** they are imported and published at `docker build`. The image carries a ready
+  SQLite database, so no database password exists.
+- **Settings:** no editor, no run data, no telemetry. The app scales to zero with a 15-minute cooldown.
+
+**A spike (local Docker, n8n 3.4.4) decided the details:**
+- Baking the workflows into the image works.
+- Importing a credential at build time fails ("No active encryption key found"), so n8n reads its one key from an
+  env var.
+- **Cold start:** 15.5 s to the first webhook answer.
+- **Memory when idle:** about 750 MiB, so the app gets 0.75 vCPU and 1.5 GiB.
+
+**The checks sit in the API, because n8n has no state:**
+- the automation key
+- Mailgun's HMAC signature and its age (24 h)
+- **replay binding:** Mailgun signs only timestamp + token, not the body, so each token is bound to one email
+- the hashed address
+- daily caps of 30 per organisation and 100 overall
+- the same intake as an upload (`intake.py`, refactored out of the upload route)
+- **Activity:** counts only. The sender, subject and body are never stored.
+
+**Key Vault arrives:** the first two secrets. Their values come from the owner's script, never from Terraform or
+git. A key shorter than 24 characters counts as unset.
+
+**Edge cases found while designing:**
+- **Logos inside an email** come as attachments: n8n skips Mailgun's `content-id-map` entries, and the API rejects
+  images under 20 KiB from email.
+- **No Message-Id?** The token stands in for it.
+- **An email without attachments** is still shown in the activity.
+
+**Legal:**
+- Mailgun is a conditional sub-processor. The terms are dated 2026-12-07, and the owner's accounts accept them
+  again.
+- **Facts checked in Mailgun's and Sinch's own documents:**
+  - EU region in Belgium
+  - free plan: logs kept 1 day
+  - Sinch's DPA has the SCCs, and Mailgun says it is DPF-certified
+- **What isn't confirmed** stays an open point in `docs/legal/README.md`.
+- **The TOMs now say "hardly any keys"** instead of "no keys".
+
+**Tests:**
+- **API:** 31 new in `test_inbound.py` (330 passed in the whole suite), covering:
+  - the address is shown once and stored as a hash
+  - rotation and turning it off
+  - keys and placeholders
+  - stale or forged signatures
+  - replay
+  - duplicates
+  - rejects and caps
+  - the export
+  - account deletion
+  - the 90-day purge
+  - logs and audit free of identifiers
+- **Workflow end to end:** 6 tests in `test_inbound_workflow.py`. The real image, a real API, and simulated Mailgun
+  posts.
+  - **A planted bug** (n8n always answering 200) made exactly the three "refused without retry" tests fail.
+- **Web:** 7 new tests (75 in total), and 8 Playwright tests passed.
+
+**Broke and fixed:**
+- **On this machine `localhost` now resolves to `::1` first,** and Docker Desktop's mapped ports reset IPv6
+  connections. Azurite and validator test containers then failed with 10054 resets (21 tests).
+  - **Fix:** the test fixtures connect over `127.0.0.1`.
+- **A readiness check edit** didn't apply (an indentation mismatch in a scripted replace), which hid the planted-bug
+  result at first. It was found by reading the file back.
+
+**Next:**
+1. **The owner applies the shared and bootstrap stacks:**
+   - the automation identity
+   - its image pull
+   - the Key Vault role in the allowlist
+   - Key Vault registration
+2. PR, CI, merge, then the dev release. Then `automation-secrets.ps1`, `AUTOMATION_ENABLED` on dev, the dev check
+   with a simulated email, and the cold start measured in Azure.
+3. **The domain decision (owner),** then the real forward on prod.

@@ -104,7 +104,9 @@ def azurite_connection_string() -> Iterator[str]:
         " --skipApiVersionCheck",
     )
     with azurite:
-        yield azurite.get_connection_string()
+        # IPv4 on purpose: where "localhost" resolves to ::1 first (Windows, Docker Desktop 29),
+        # the mapped port accepts the connection and then resets it (found 2026-12-07).
+        yield azurite.get_connection_string().replace("localhost", "127.0.0.1")
 
 
 VALIDATOR_IMAGE = "belegfluss-validator:test"
@@ -127,7 +129,8 @@ def validator_url() -> Iterator[str]:
         .waiting_for(LogMessageWaitStrategy("Daemon started").with_startup_timeout(120))
     )
     with container:
-        yield f"http://{container.get_container_host_ip()}:{container.get_exposed_port(8080)}"
+        host = container.get_container_host_ip().replace("localhost", "127.0.0.1")  # see Azurite
+        yield f"http://{host}:{container.get_exposed_port(8080)}"
 
 
 @pytest.fixture(scope="session")
@@ -164,7 +167,8 @@ def client(settings: Settings, signing_key: Any) -> Iterator[TestClient]:
         connection.execute(
             text(
                 "TRUNCATE field_reviews, findings, invoices, audit_events, documents, memberships,"
-                " users, organizations, signin_deletions"
+                " users, organizations, signin_deletions, inbound_addresses, inbound_emails,"
+                " inbound_deliveries"
             )
         )
     app.state.engine.dispose()

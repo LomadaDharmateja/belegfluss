@@ -52,6 +52,7 @@ describe("translations", () => {
       "document.delete_failed",
       "invoice.not_editable",
       "export.too_large",
+      "inbound.unavailable",
     ];
     for (const code of serverCodes) {
       expect(enKeys[`errors.${code}`], code).toBeTruthy();
