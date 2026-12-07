@@ -33,6 +33,12 @@ const checked: DocumentOut = {
 };
 
 describe("DocumentList", () => {
+  it("marks documents that came by email", () => {
+    renderWithIntl(<DocumentList documents={[{ ...received, source: "email" }, checked]} />, "de");
+    expect(screen.getByText("XML · per E-Mail")).toBeInTheDocument();
+    expect(screen.getAllByText(/per E-Mail/)).toHaveLength(1);
+  });
+
   it("shows an empty state", () => {
     renderWithIntl(<DocumentList documents={[]} />, "en");
     expect(screen.getByText("No documents yet. Add your first invoice above.")).toBeInTheDocument();

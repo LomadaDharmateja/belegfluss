@@ -2,3 +2,9 @@
 # Test of safe export file names: "../../etc/passwd" is a path-traversal example, not a secret. The test now uses
 # "../../etc/hosts"; this entry only covers the commit that added the old line.
 9b4fc367cab3c8f5003674083a53deaf9f0ba128:apps/api/tests/test_review_export.py:generic-api-key:307
+# M6a (PR #30): the public role definition ID of "Key Vault Secrets User" under a key named secrets_user (now
+# vault_reader), and a test loop variable named secret over sample strings (now private). Neither is a secret.
+65c58bd71746c61e845358ade640ceb0be4d1d18:infra/shared/main.tf:generic-api-key:46
+65c58bd71746c61e845358ade640ceb0be4d1d18:apps/api/tests/test_inbound.py:generic-api-key:426
+# The same test line in the next commit: the rule matched the word "token" before the sample strings (now local_part).
+bbfa2f4161a9902544670ace63d72e7b3f1a3600:apps/api/tests/test_inbound.py:generic-api-key:426

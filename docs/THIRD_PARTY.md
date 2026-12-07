@@ -19,6 +19,12 @@ this repository), **run** as a container, or **downloaded** for tests. Ordinary 
 | KoSIT validator | `services/validator/Dockerfile` | 1.6.3 | Apache-2.0 ([repository](https://github.com/itplr-kosit/validator)) |
 | XRechnung validator configuration | `services/validator/Dockerfile` | 2026-08-31 (XRechnung 3.0.2) | Apache-2.0 ([repository](https://github.com/itplr-kosit/validator-configuration-xrechnung)) |
 
+## Run as a container (third-party image, pinned by digest)
+
+| Component | Where | Version | Licence |
+|---|---|---|---|
+| n8n (workflow automation, headless: invoices by email) | `automation/n8n/Dockerfile` | 3.4.4 | [Sustainable Use License](https://docs.n8n.io/n8n-community-license/community-license/license-faq) (fair-code, not OSI open source). Used "behind the scenes": users trigger pre-built workflows by sending email and never see or configure n8n, which the licence FAQ names as allowed (checked 2026-12-07). Before Belegfluss charges money: ask license@n8n.io ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) |
+
 ## Evaluation only (`eval/`, never in the app)
 
 | Component | Used for | Licence |

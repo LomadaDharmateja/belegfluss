@@ -11,6 +11,7 @@ export type InvoiceCorrection = components["schemas"]["InvoiceCorrection"];
 export type UploadResult = components["schemas"]["UploadResult"];
 export type ErrorBody = components["schemas"]["ErrorBody"];
 export type MeOut = components["schemas"]["MeOut"];
+export type InboundStatusOut = components["schemas"]["InboundStatusOut"];
 export type ApiClient = ReturnType<typeof createClient<paths>>;
 
 export function createApiClient(baseUrl: string, getAccessToken: () => Promise<string>): ApiClient {
@@ -181,6 +182,39 @@ export function deleteDocument(client: ApiClient, orgId: string, documentId: str
       params: { path: { org_id: orgId, document_id: documentId } },
     }),
   );
+}
+
+/** The organisation's email inbox (M6a, ADR-0031): on or off, and the last emails' counts. */
+export async function fetchInbound(
+  client: ApiClient,
+  orgId: string,
+): Promise<{ ok: true; status: InboundStatusOut } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.GET("/orgs/{org_id}/inbound", { params: { path: { org_id: orgId } } });
+    return data ? { ok: true, status: data } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+/** Turns the inbox on with a new address, or replaces it. The address is returned only here. */
+export async function issueInboundAddress(
+  client: ApiClient,
+  orgId: string,
+): Promise<{ ok: true; address: string } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.POST("/orgs/{org_id}/inbound/address", {
+      params: { path: { org_id: orgId } },
+    });
+    return data ? { ok: true, address: data.address } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+/** Turns the inbox off: the address stops working at once. */
+export function turnOffInbound(client: ApiClient, orgId: string): Promise<ActionOutcome> {
+  return outcome(client.DELETE("/orgs/{org_id}/inbound/address", { params: { path: { org_id: orgId } } }));
 }
 
 /** The signed-in user's organisation, or that they must accept the current terms first (M5b). */

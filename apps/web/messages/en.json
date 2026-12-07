@@ -74,7 +74,8 @@
       "processing": {
         "gave_up": "Processing failed several times. Please upload the file again later."
       }
-    }
+    },
+    "fromEmail": "by email"
   },
   "detail": {
     "back": "Back to inbox",
@@ -304,6 +305,9 @@
     },
     "account_export": {
       "too_large": "Too much data for one download. Please write to us, and we'll send it in parts."
+    },
+    "inbound": {
+      "unavailable": "Receiving invoices by email isn't set up yet."
     }
   },
   "footer": {
@@ -352,5 +356,30 @@
     "deleteConfirm": "Type \"{word}\" to confirm:",
     "delete": "Delete account for good",
     "deleting": "Deleting …"
+  },
+  "emailInbox": {
+    "title": "Email inbox",
+    "intro": "Forward invoices you receive by email to your own Belegfluss address. PDF, XML and image attachments are added to your inbox and checked. The text of the email is not stored.",
+    "off": "The email inbox is off.",
+    "turnOn": "Turn on email inbox",
+    "onSince": "On since {date}.",
+    "addressTitle": "Your address",
+    "addressOnce": "Save this address now. For your safety it is shown only once. If you lose it, create a new one.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "addressHidden": "The address is shown only when it is created. Lost it? Create a new one; the old one stops working at once.",
+    "howTo": "Tip: in your email program, set up a rule that forwards emails from your suppliers to this address.",
+    "limits": "Up to 10 attachments per email, 20 MB each. Images shown inside an email, such as logos, are ignored. Invoices sent only as a link can't be fetched.",
+    "newAddress": "New address",
+    "turnOff": "Turn off",
+    "confirmNew": "Your current address stops working at once, including forwarding rules that use it. Create a new address?",
+    "confirmOff": "Your address stops working at once. Turn the email inbox off?",
+    "yes": "Yes",
+    "cancel": "Cancel",
+    "recentTitle": "Recent emails",
+    "recentEmpty": "No emails received yet.",
+    "recentAccepted": "{count, plural, =0 {no new invoice} one {# new invoice} other {# new invoices}}",
+    "recentDuplicates": "{count, plural, one {# already there} other {# already there}}",
+    "recentRejected": "{count, plural, one {# not an invoice} other {# not invoices}}"
   }
 }

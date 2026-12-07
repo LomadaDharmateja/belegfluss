@@ -229,3 +229,59 @@ class FieldReview(Base):
         ForeignKey("users.id", ondelete="SET NULL")
     )
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class InboundAddress(Base):
+    """An organisation's email inbox (M6a, ADR-0031); no row = the inbox is off.
+
+    Only the SHA-256 of the address's secret token is stored, so the address can't be read back: it
+    is shown once, when it is issued.
+    """
+
+    __tablename__ = "inbound_addresses"
+
+    org_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), primary_key=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class InboundEmail(Base):
+    """One email received for an organisation: when, and what became of its attachments.
+
+    Never the sender, subject, body or any header; the Message-Id only as a hash (for idempotency).
+    """
+
+    __tablename__ = "inbound_emails"
+    __table_args__ = (UniqueConstraint("org_id", "message_id_hash"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    org_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    message_id_hash: Mapped[str] = mapped_column(String(64))
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    accepted: Mapped[int] = mapped_column(Integer, default=0)
+    duplicates: Mapped[int] = mapped_column(Integer, default=0)
+    rejected: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class InboundDelivery(Base):
+    """Replay protection: each Mailgun signature token is bound to the first email it came with.
+
+    Mailgun signs only timestamp + token, not the body, so a captured signature must not carry other
+    content. Rows older than 2 days are purged (signatures older than 24 h are refused anyway).
+    """
+
+    __tablename__ = "inbound_deliveries"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    message_id_hash: Mapped[str] = mapped_column(String(64))
+    seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )

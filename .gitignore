@@ -71,3 +71,6 @@ ml/runs/
 __azurite_db_*.json
 __blobstorage__/
 __queuestorage__/
+
+# n8n export staging (scripts/n8n/export-workflows.sh removes it)
+.n8n-export/

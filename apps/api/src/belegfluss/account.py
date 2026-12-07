@@ -29,6 +29,8 @@ from belegfluss.models import (
     Document,
     FieldReview,
     Finding,
+    InboundAddress,
+    InboundEmail,
     Invoice,
     Membership,
     Organization,
@@ -52,6 +54,9 @@ data.json    Alles, was Belegfluss über Sie speichert, maschinenlesbar (JSON):
                zur Datei, die gelesenen Rechnungsdaten (invoice), die Hinweise der
                Prüfung (findings), Ihre Korrekturen (reviews) und der Pfad der Datei in
                originals/ (file); dazu das Protokoll der Organisation (audit_events)
+               und das E-Mail-Postfach (email_inbox: ob es an ist und je empfangener
+               E-Mail Zeitpunkt und Anzahl der Anhänge; die Adresse ist nur als
+               Prüfwert gespeichert und daher nicht enthalten)
              - audit_events: das Protokoll Ihrer eigenen Kontoaktionen
 
 E-Mail-Adresse und Anzeigename speichert nicht Belegfluss selbst, sondern der
@@ -73,7 +78,9 @@ data.json    Everything Belegfluss stores about you, machine-readable (JSON):
                document: details of the file, the invoice data that was read
                (invoice), the check results (findings), your corrections (reviews) and
                the path of the file in originals/ (file); plus the organisation's
-               activity log (audit_events)
+               activity log (audit_events) and email inbox (email_inbox: whether it
+               is on, and for each received email the time and the attachment
+               counts; the address is stored only as a hash, so it isn't included)
              - audit_events: the log of your own account actions
 
 Your email address and display name are not stored by Belegfluss itself but by the
@@ -216,6 +223,10 @@ def _organization(
     events = session.scalars(
         select(AuditEvent).where(AuditEvent.org_id == org.id).order_by(AuditEvent.at)
     ).all()
+    address = session.get(InboundAddress, org.id)
+    emails = session.scalars(
+        select(InboundEmail).where(InboundEmail.org_id == org.id).order_by(InboundEmail.received_at)
+    ).all()
     data = {
         "id": str(org.id),
         "name": org.name,
@@ -223,6 +234,20 @@ def _organization(
         "role": role,
         "documents": documents,
         "audit_events": _events(events, user),
+        "email_inbox": {
+            "enabled": address is not None,
+            "created_at": _text(address.created_at) if address else None,
+            "rotated_at": _text(address.rotated_at) if address else None,
+            "emails": [
+                {
+                    "received_at": _text(email.received_at),
+                    "accepted": email.accepted,
+                    "duplicates": email.duplicates,
+                    "rejected": email.rejected,
+                }
+                for email in emails
+            ],
+        },
     }
     return data, files, total
 

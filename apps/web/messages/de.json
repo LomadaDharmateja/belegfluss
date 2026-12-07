@@ -74,7 +74,8 @@
       "processing": {
         "gave_up": "Die Verarbeitung ist mehrmals fehlgeschlagen. Bitte lade die Datei später erneut hoch."
       }
-    }
+    },
+    "fromEmail": "per E-Mail"
   },
   "detail": {
     "back": "Zurück zum Posteingang",
@@ -304,6 +305,9 @@
     },
     "account_export": {
       "too_large": "Zu viele Daten für einen Download. Bitte schreib uns, wir schicken sie in Teilen."
+    },
+    "inbound": {
+      "unavailable": "Der Empfang per E-Mail ist noch nicht eingerichtet."
     }
   },
   "footer": {
@@ -352,5 +356,30 @@
     "deleteConfirm": "Zur Bestätigung „{word}“ eingeben:",
     "delete": "Konto endgültig löschen",
     "deleting": "Wird gelöscht …"
+  },
+  "emailInbox": {
+    "title": "E-Mail-Postfach",
+    "intro": "Leite Rechnungen, die du per E-Mail bekommst, an deine eigene Belegfluss-Adresse weiter. Anhänge als PDF, XML oder Bild landen in deinem Posteingang und werden geprüft. Der Text der E-Mail wird nicht gespeichert.",
+    "off": "Das E-Mail-Postfach ist aus.",
+    "turnOn": "E-Mail-Postfach einschalten",
+    "onSince": "An seit {date}.",
+    "addressTitle": "Deine Adresse",
+    "addressOnce": "Speichere diese Adresse jetzt. Zu deiner Sicherheit wird sie nur einmal angezeigt. Wenn du sie verlierst, erstelle eine neue.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "addressHidden": "Die Adresse wird nur beim Erstellen angezeigt. Verloren? Erstelle eine neue; die alte funktioniert dann sofort nicht mehr.",
+    "howTo": "Tipp: Richte in deinem E-Mail-Programm eine Regel ein, die E-Mails deiner Lieferanten an diese Adresse weiterleitet.",
+    "limits": "Bis zu 10 Anhänge je E-Mail, je 20 MB. Bilder im Text der E-Mail, etwa Logos, werden ignoriert. Rechnungen, die nur als Link kommen, können nicht abgeholt werden.",
+    "newAddress": "Neue Adresse",
+    "turnOff": "Ausschalten",
+    "confirmNew": "Deine bisherige Adresse funktioniert dann sofort nicht mehr, auch nicht in Weiterleitungsregeln. Neue Adresse erstellen?",
+    "confirmOff": "Deine Adresse funktioniert dann sofort nicht mehr. E-Mail-Postfach ausschalten?",
+    "yes": "Ja",
+    "cancel": "Abbrechen",
+    "recentTitle": "Letzte E-Mails",
+    "recentEmpty": "Noch keine E-Mails empfangen.",
+    "recentAccepted": "{count, plural, =0 {keine neue Rechnung} one {# neue Rechnung} other {# neue Rechnungen}}",
+    "recentDuplicates": "{count, plural, one {# schon vorhanden} other {# schon vorhanden}}",
+    "recentRejected": "{count, plural, one {# keine Rechnung} other {# keine Rechnungen}}"
   }
 }

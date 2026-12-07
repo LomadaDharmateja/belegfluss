@@ -25,7 +25,7 @@ regions, and Cost Management lists it as unsupported (reasons in
 - **Choices that keep it there:**
   - M4: free-tier database and registry; everything scales to zero.
   - M5: no custom domain unless it is needed; monitoring within free amounts, uptime probe from GitHub (M5a).
-  - M6: n8n runs on a schedule, not always on.
+  - M6: n8n scales to zero and wakes on a webhook (ADR-0030), not always on.
   - M7: fine-tuning on free GPUs (Kaggle/Colab).
   - M8: AKS for about one day, then deleted.
   - M9: load test from GitHub.
@@ -49,6 +49,22 @@ Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/pr
 - **Compute:** the probe wakes web and API 4 times a day for about 5 minutes each (the cooldown). That is about
   27,000 vCPU-s and 54,000 GiB-s a month, roughly 15 % of the monthly free grant (180,000 vCPU-s, 360,000 GiB-s).
 - **If the daily log cap is reached,** telemetry pauses for the rest of the day. That loses data, not money.
+
+## Estimate for M6a: invoices by email (shared 2026-12-07, before anything is created)
+
+Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices), EUR, North Europe, read
+2026-12-07. Details in [ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md).
+
+| Resource | Price | Planned use | €/month |
+|---|---|---|---|
+| Container app `automation` (n8n), 0.75 vCPU / 1.5 GiB, min 0 | active vCPU €0.000022/s; idle vCPU and memory €0.000003/s; inside the free grant | wakes per email for about 15 minutes (the cooldown): about 700 vCPU-s and 1,350 GiB-s each | 0 within the free grant |
+| Key Vault (Standard) | €0.0273 per 10,000 operations, no fixed fee | Container Apps reads 2 secrets per app start and refresh | ≈ 0 |
+| Mailgun Free, EU region | $0 | 1 inbound route, up to 100 emails a day | 0 |
+| **The owner's decision at the end of M6a:** a mail domain | INWX .de: €4.71 in year 1, €3.60 a year after | needed only for real forwarding | ≈ 0.40 |
+| **Not chosen:** n8n always on, per environment | idle rates around the clock | 0.5–0.75 vCPU | ≈ 4–6 |
+| **Not chosen:** Azure Communication Services email with an Azure-managed domain | €0.0002 per email | outbound only, 10 emails an hour, no increase possible | — |
+
+**Total: about €0 a month for Azure.** The domain, if bought, adds about €4.71 once in the first year.
 
 ## M5b: data rights and legal pages (2026-12-04)
 

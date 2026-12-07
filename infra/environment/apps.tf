@@ -53,6 +53,19 @@ resource "azurerm_container_app" "api" {
     }
   }
 
+  # The keys for invoices by email (ADR-0031), from Key Vault once the owner has written them.
+  dynamic "secret" {
+    for_each = var.automation_enabled ? {
+      automation-api-key  = local.automation_key_secret
+      mailgun-signing-key = local.signing_key_secret
+    } : {}
+    content {
+      name                = secret.key
+      identity            = local.identity_id
+      key_vault_secret_id = secret.value
+    }
+  }
+
   template {
     min_replicas = 0
     max_replicas = 2
@@ -65,16 +78,27 @@ resource "azurerm_container_app" "api" {
 
       dynamic "env" {
         for_each = merge(local.backend_env, {
-          BELEGFLUSS_AUTH_ISSUER   = var.auth_issuer
-          BELEGFLUSS_AUTH_JWKS_URL = var.auth_jwks_url
-          BELEGFLUSS_AUTH_AUDIENCE = var.auth_audience
-          BELEGFLUSS_CORS_ORIGINS  = jsonencode([local.web_url])
-          FORWARDED_ALLOW_IPS      = "*"              # only the Container Apps proxy can reach the container
-          OTEL_SERVICE_NAME        = "belegfluss-api" # health checks aren't traced (telemetry.py)
+          BELEGFLUSS_AUTH_ISSUER         = var.auth_issuer
+          BELEGFLUSS_AUTH_JWKS_URL       = var.auth_jwks_url
+          BELEGFLUSS_AUTH_AUDIENCE       = var.auth_audience
+          BELEGFLUSS_CORS_ORIGINS        = jsonencode([local.web_url])
+          BELEGFLUSS_INBOUND_MAIL_DOMAIN = var.automation_enabled ? var.inbound_mail_domain : ""
+          FORWARDED_ALLOW_IPS            = "*"              # only the Container Apps proxy can reach the container
+          OTEL_SERVICE_NAME              = "belegfluss-api" # health checks aren't traced (telemetry.py)
         })
         content {
           name  = env.key
           value = env.value
+        }
+      }
+      dynamic "env" {
+        for_each = var.automation_enabled ? {
+          BELEGFLUSS_AUTOMATION_API_KEY  = "automation-api-key"
+          BELEGFLUSS_MAILGUN_SIGNING_KEY = "mailgun-signing-key"
+        } : {}
+        content {
+          name        = env.key
+          secret_name = env.value
         }
       }
 
@@ -97,6 +121,8 @@ resource "azurerm_container_app" "api" {
   lifecycle {
     ignore_changes = [template[0].container[0].image]
   }
+
+  depends_on = [azurerm_role_assignment.app_reads_secrets]
 }
 
 resource "azurerm_container_app" "web" {

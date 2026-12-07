@@ -1,0 +1,356 @@
+{
+  "id": "BfInboundEmail01",
+  "name": "inbound-email",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-email",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000001",
+      "name": "Mailgun posts an email",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a1b7c0de-0000-4000-8000-0000000000aa"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mailgun's form post (ADR-0031) → one item per attachment for the Belegfluss API.\n// Nothing here is logged or kept: n8n saves no execution data (ADR-0030).\nconst MAX_ATTACHMENTS = 10;\nconst item = $input.first();\nconst body = item.json.body || {};\n\nlet headers = [];\ntry { headers = JSON.parse(body['message-headers'] || '[]'); } catch (e) { headers = []; }\nconst header = (name) => {\n  const found = headers.find((h) => Array.isArray(h) && String(h[0]).toLowerCase() === name);\n  return found ? String(found[1]) : '';\n};\n\n// Mailgun's spam filter: drop without a retry.\nif (header('x-mailgun-sflag').toLowerCase() === 'yes') {\n  return [{ json: { route: 'drop', code: 406 } }];\n}\n\nconst fields = {\n  recipient: String(body.recipient || ''),\n  timestamp: String(body.timestamp || ''),\n  token: String(body.token || ''),\n  signature: String(body.signature || ''),\n  message_id: header('message-id'),\n};\n\n// Images shown inside the email (logos, signatures) are listed in content-id-map: not invoices.\nlet inline = new Set();\ntry { inline = new Set(Object.values(JSON.parse(body['content-id-map'] || '{}'))); } catch (e) {}\n\nconst number = (key) => Number(key.split('-')[1]) || 0;\nconst keys = Object.keys(item.binary || {})\n  .filter((key) => /^attachment-\\d+$/.test(key) && !inline.has(key))\n  .sort((a, b) => number(a) - number(b))\n  .slice(0, MAX_ATTACHMENTS);\n\nif (keys.length === 0) {\n  return [{ json: { route: 'record', ...fields } }];\n}\nreturn keys.map((key) => ({ json: { route: 'attachment', ...fields }, binary: { file: item.binary[key] } }));\n"
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000002",
+      "name": "One item per attachment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "route-is-attachment",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "attachment",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000003",
+      "name": "Has attachments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "route-is-record",
+              "leftValue": "={{ $json.route }}",
+              "rightValue": "record",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000004",
+      "name": "No attachments?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BELEGFLUSS_API_URL }}/automation/inbound/documents",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BELEGFLUSS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "recipient",
+              "value": "={{ $json.recipient }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "token",
+              "value": "={{ $json.token }}"
+            },
+            {
+              "name": "signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $json.message_id }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000005",
+      "name": "Send attachment to Belegfluss",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BELEGFLUSS_API_URL }}/automation/inbound/documents",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.BELEGFLUSS_AUTOMATION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "recipient",
+              "value": "={{ $json.recipient }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "name": "token",
+              "value": "={{ $json.token }}"
+            },
+            {
+              "name": "signature",
+              "value": "={{ $json.signature }}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{ $json.message_id }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000006",
+      "name": "Record email in Belegfluss",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The answer to Mailgun: 200 done, 406 rejected (no retry), 500 try again later.\nconst results = $input.all().map((item) => item.json);\nlet code = 200;\nfor (const result of results) {\n  const status = Number(result.code || result.statusCode || 0);\n  if (!status || status >= 500) { code = 500; break; }\n  if (status >= 400) code = 406;\n}\nreturn [{ json: { code } }];\n"
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000007",
+      "name": "Answer for Mailgun",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      },
+      "id": "a1b7c0de-0000-4000-8000-000000000008",
+      "name": "Respond to Mailgun",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Mailgun posts an email": {
+      "main": [
+        [
+          {
+            "node": "One item per attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per attachment": {
+      "main": [
+        [
+          {
+            "node": "Has attachments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has attachments?": {
+      "main": [
+        [
+          {
+            "node": "Send attachment to Belegfluss",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No attachments?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No attachments?": {
+      "main": [
+        [
+          {
+            "node": "Record email in Belegfluss",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer for Mailgun",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send attachment to Belegfluss": {
+      "main": [
+        [
+          {
+            "node": "Answer for Mailgun",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record email in Belegfluss": {
+      "main": [
+        [
+          {
+            "node": "Answer for Mailgun",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer for Mailgun": {
+      "main": [
+        [
+          {
+            "node": "Respond to Mailgun",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}

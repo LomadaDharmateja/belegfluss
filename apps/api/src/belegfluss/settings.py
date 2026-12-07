@@ -41,3 +41,11 @@ class Settings(BaseSettings):
     openai_deployment: str = "gpt-5.4-mini"
     ai_max_pages: int = 3
     ai_reasoning_effort: str = "low"
+
+    # Invoices by email (M6a, ADR-0031). Empty domain = the feature is unavailable (no address can
+    # be issued). The two keys come from Key Vault in Azure; empty = every request is refused.
+    inbound_mail_domain: str = ""  # e.g. in.example.de: addresses are <token>@<domain>
+    automation_api_key: str = ""  # bearer key of the n8n workflows, only for /automation/*
+    mailgun_signing_key: str = ""  # Mailgun's account-wide "HTTP webhook signing key"
+    inbound_daily_limit_per_org: int = 30  # new documents by email per organisation per 24 h
+    inbound_daily_limit_total: int = 100  # and across all organisations (AI cost guard)
