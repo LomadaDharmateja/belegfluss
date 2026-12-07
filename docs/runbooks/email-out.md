@@ -39,10 +39,14 @@ accountant → /download#<token> → POST /public/exports/download → ZIP (buil
    - It comes once a day.
 3. **The accountant:** enter a second address of yours, and confirm it.
    - Approve a document dated in the previous month.
-   - The next sweep sends last month's link.
+   - The next sweep sends last month's link. **The rule:** the first sweep from 07:00 on or after the 1st sends it, if
+     none was sent for that month yet. So an accountant confirmed mid-month gets last month's link at once.
    - The download page shows the month and the count; the ZIP matches the Settings export for that month.
    - "Turn off" ends the link at once (404).
-4. **Stop link:** the link at the bottom of a note ends the notes.
+4. **Stop link:** the link at the bottom of a note ends the notes; the one in a monthly link email ends the
+   accountant's links, and the open link with them. Each ends only its own kind, even when both use one address.
+   Confirmation emails have no stop link: nothing else is sent until the address is confirmed.
+5. **Done once on dev (2026-12-07):** [M6b.md](../milestones/M6b.md), "The dev check".
 
 ## 3. The custom domain (M10, with the domain for email in)
 
@@ -69,7 +73,11 @@ accountant → /download#<token> → POST /public/exports/download → ZIP (buil
      - **`ClientAuthenticationError` or 403:** the role assignment is missing, or still propagating.
      - **Rate limit:** the managed domain's 10 an hour.
   2. **Is the address confirmed?** Settings shows "Waiting for confirmation" until it is.
-  3. **Look in spam.** It's common with the managed domain.
+  3. **Look in spam.** With the managed domain, every email of the dev check landed in Gmail's spam folder
+     (2026-12-07).
+  4. **Did the sweep run?** `az containerapp job execution list -n sweep -g rg-belegfluss-<env> -o table`. The note
+     goes out only from 07:00 Berlin, once a day, and only for documents that newly need a check since the last
+     note (or since the address was confirmed).
 - **A monthly link failed:** it is retried by the next sweeps with a new token, at most 3 times. Settings shows "Not
   sent yet". After 3 failures, turning the accountant off and on again starts over the next month.
 - **Logs never contain** addresses, tokens or business names. Search by substring to check (see

@@ -89,7 +89,8 @@
    - **The pages** read the fragment, remove it from the address bar, and POST it to `/public/…` in the body.
    - **The answer:** unknown, used, expired and revoked tokens all get the same 404.
    - **Storage:** confirmation and download tokens only as SHA-256. The stop token is stored as is: every email must
-     carry it, and it can only stop emails.
+     carry it, and it can only stop emails. *(Corrected 2026-12-07: every note and every monthly link carries it.
+     Confirmation emails have none, because nothing else is sent until the address is confirmed.)*
 
 ## Consequences
 
@@ -108,3 +109,17 @@
     instruction
   - how long things are kept
 - **Not built:** DATEV export, a quarterly option, escalating reminders.
+
+## Update (2026-12-07): what the dev check showed
+
+Details in [M6b.md](../milestones/M6b.md).
+- **The three permissions are enough for the SDK too.** The app identity sends with only the custom role.
+- **Every email landed in Gmail's spam folder,** as expected for the managed domain. This is why prod waits for the
+  custom domain.
+- **A stop link ends only its own kind of email.** The note's link ends the notes; the accountant's link ends the
+  monthly links and the open one. One address can be both, so the stop page now says "these emails", not "this
+  address" (#41).
+- **The ZIP from a link has the same files and contents as the Settings export,** but not the same bytes: each ZIP
+  stores the time it was built.
+- **"From the 1st" means the first sweep on or after the 1st,** so an accountant confirmed mid-month gets last
+  month's link at once.

@@ -1295,3 +1295,109 @@ this fix creates the n8n app, then comes the dev check with a simulated email.
 **Next:** M6b, email out (reminders, the accountant export). Sending also needs a domain, so the first M6b decision
 is how to build and test it before M10.
 
+
+## 2026-12-07 — M6b built: emails out with Azure Communication Services, keyless
+
+**Owner decisions (plan approved):**
+- **The API sends,** with Azure Communication Services (ACS) and the app's managed identity. n8n stays for email in
+  only: sending through it would add a hop and its 90 s cold start.
+- **The accountant gets a monthly link,** valid 14 days, not attachments.
+
+**Checked first (ADR-0032):**
+- **Limits:** the managed domain allows 10 emails an hour per subscription, not raisable; a custom domain 100,
+  raisable.
+- **Price:** €0.0002 per email, no fixed fee.
+- **The only built-in role** can list and regenerate the keys.
+- **A spike on dev** showed that a custom role with the three permissions Microsoft documents for SMTP
+  (`CommunicationServices/Read`, `…/Write`, `EmailServices/write`) is enough for the Python SDK (202). The throwaway
+  resources were removed.
+
+**Built (PR #38):**
+- **API:**
+  - `mail.py`: the sender and the DE/EN texts.
+  - `notify.py`: what is due, recorded before sending.
+  - the routes for Settings and the four public routes
+  - `EmailRecipient` and `ExportLink`, with a migration
+  - `export.collect`, shared with the Settings export
+  - caps, the 30-day purge, audit events with IDs only
+  - the account export and deletion
+  - 22 test functions, written first
+- **Web:**
+  - the Settings section "Emails from Belegfluss"
+  - three public pages (confirm, stop, download) that read the token from the fragment and POST it
+  - DE/EN texts and the privacy policy section
+- **Infrastructure:**
+  - the provider registration (bootstrap) and the custom role (shared), applied from plan files with the owner's
+    go-ahead
+  - the Communication Service, the Email service and its managed domain, in data location Europe
+  - `EMAIL_OUT_ENABLED`
+- **CI findings:**
+  - gitleaks flagged the made-up test tokens: now `"x".repeat(22)`, plus fingerprints in `.gitleaksignore`
+  - the eval project's lockfile needed relocking, because it depends on the API package
+
+**Released:**
+- **Dev:** on (`EMAIL_OUT_ENABLED=true`).
+- **Prod:** approved by the owner. The resources exist, and sending is off until M10.
+
+## 2026-12-07 — M6b checked on dev with real emails; three bugs fixed
+
+**The first real email:** the confirmation for the owner's address arrived, in Gmail's spam folder.
+
+**Bug 1: the link pages threw away their token (PR #39).**
+- **Symptom:** the confirm page said "no longer valid" and never called the API.
+- **Cause:** `AuthProvider` renders the page without `MsalProvider` during hydration and inside it afterwards, so
+  React mounts the page twice. The first copy took the token out of the address bar, and the second found none.
+- **Regression test first:** mount twice, expect one call. It failed for the right reason.
+- **Fix:** the token is taken once per page load and kept in a module-level map, and each action runs once per
+  token.
+
+**Bug 2: the release for #39 stopped at `automation / workflows` (PR #40).**
+- **Symptom:** all 8 n8n tests got "Cannot POST /webhook/inbound-email" (404). The job had passed on the run before.
+- **Cause:** the fixture's wait ended on n8n's first answer that wasn't 404, which can come while n8n is still
+  starting.
+- **Fix:** wait for the workflow's own refusal of an unsigned post (406).
+- **Regression test first:** answers 503, 404, 406 must take 3 tries. It failed with 1. Then 9 passed with the real
+  n8n.
+- **Background:** the background watcher for this release was stopped by Claude Code because the machine was low on
+  memory. The checks were then watched in the foreground.
+
+**The dev check** (details in [M6b.md](milestones/M6b.md)):
+1. The notes address, confirmed with the same, still unused link after the fix.
+2. The accountant, the same address, confirmed: one `POST /public/email/confirm`, 204.
+3. `official-002.pdf` uploaded (it needs a check, ADR-0006), and the sweep started by hand. The note said "1 new …
+   6 in total", which matched the inbox.
+4. The same sweep sent November's link. The ZIP held the approved invoice and `summary.csv`, with the same files and
+   contents as the Settings export for November (the bytes differ by the ZIP's build time). Settings: "downloaded
+   once".
+5. A second sweep sent nothing.
+6. The note's stop link ended the notes.
+7. Turning the accountant off ended the link: 404 and "no longer valid".
+8. Logs, all tables, 6 hours: no address, no business name, no link token. Public requests were logged by path only.
+
+**Bug 3: the stop page promised more than the stop link does (PR #41).**
+- **What happened:** with one address for both parts, the page said "this address gets no more emails from
+  Belegfluss", but the accountant (correctly) stayed on.
+- **Fix:** "you'll get no more of these emails". The privacy policy no longer says every email has a stop link
+  (confirmations have none by design).
+- **Tests:** a web regression test (it failed on the old text), and an API test pinning stops per kind.
+
+**Claims audit:** 26 claims in [M6b.md](milestones/M6b.md).
+- **One was wrong and fixed:** the stop wording.
+- **One test was added during the audit:** the accountant's stop link also ends the open link.
+- **Caveats:**
+  - the ZIP is the same in content, not in bytes
+  - "from the 1st" means the first sweep on or after the 1st
+  - the daylight-saving changeover days aren't tested separately
+- **Still open (M10):** sending from the custom domain.
+
+**Cost:** about €3.11 for the whole project so far (Cost Management, from 2026-11-01). Email: €0.0002.
+
+**Learned:**
+- **A page that takes something out of the URL must survive being mounted twice.** Unit tests that render once
+  don't show it.
+- **A readiness wait must wait for the thing itself,** not for "anything but not-found".
+- **Checking with one address for two roles found a wording bug** that each role alone wouldn't have.
+
+**Next:**
+1. **M7: fine-tuning and serving** (the GPU cost estimate first).
+2. **The owner:** approve the prod release of #41 (wording only; prod doesn't send yet).

@@ -66,6 +66,7 @@ flowchart TB
         aoai["Azure OpenAI<br/>(EU Data Zone)"]
         mailgun["Mailgun, EU region<br/>(receives forwarded invoices)"]
         kv["Key Vault<br/>(two keys, M6a)"]
+        acs["Azure Communication Services<br/>Email, data location Europe (M6b)"]
     end
 
     web -- "HTTPS + access token" --> api
@@ -83,6 +84,7 @@ flowchart TB
     n8n -- "one call per attachment<br/>(automation key)" --> api
     n8n -. "reads its key" .-> kv
     api -. "reads keys" .-> kv
+    api -- "confirmations, daily notes,<br/>monthly links (managed identity)" --> acs
 ```
 
 | Component | One job | Technology | From | Azure service (M4+) | AKS (M8) |
@@ -98,7 +100,8 @@ flowchart TB
 | LLM | Extract fields from unstructured PDFs/images | Azure OpenAI, structured output | M2 | Azure OpenAI (Data Zone Standard, EU) | same |
 | Secrets | The few secrets that Managed Identity can't replace: the automation key and Mailgun's signing key | — | M6a | Key Vault (RBAC), read through Container Apps secret references with managed identity | Key Vault + CSI driver |
 | Telemetry | Traces, metrics, logs (no invoice content) | OpenTelemetry | M4/M5 | Application Insights / Azure Monitor | same |
-| Automation | Email ingestion (M6a); reminders and scheduled exports (M6b) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | Deployment |
+| Automation | Email ingestion (M6a) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | Deployment |
+| Email out | Confirmation emails (double opt-in), a daily "needs your check" note, the accountant's monthly download link. Sent by the API and the sweep job, not n8n ([ADR-0032](decisions/0032-email-out-azure-communication-services.md)) | `azure-communication-email`, the app's managed identity, a custom role that can only send | M6b | Azure Communication Services Email, Azure-managed domain until M10 | same |
 | Self-hosted model | Fine-tuned small model for extraction | vLLM (OpenAI-compatible API) | M7 | GPU VM or external GPU (cost decision) | GPU node pool (optional) |
 
 ## 4. Processing pipeline (one document)
@@ -357,6 +360,13 @@ Every arrow into the data and AI zones uses Managed Identity (no keys).
   - type sniffing, size and dedupe, as for uploads
 
   n8n has no editor in the cloud and keeps no run data.
+- **M6b sends email without a key** (ADR-0032): the API and the sweep job use the app's managed identity, with a
+  custom role that can send but can't read or regenerate the Communication Service's access keys.
+- **M6b's public links** (confirm, stop, the accountant's download) carry their token in the URL fragment (`#`),
+  which browsers never send to the server. The page removes it from the address bar and POSTs it in the body to
+  `/public/...`, so no token reaches a request log. Confirmation and download tokens are stored as SHA-256 only.
+  Unknown, expired, used and revoked tokens all get the same 404. A download link lasts 14 days and ends at once when
+  the accountant is turned off.
 - The validator has internal ingress only. In Container Apps that means reachable inside the environment, not only
   by the worker; per-app network rules come with Kubernetes (M8).
 
@@ -417,7 +427,10 @@ flowchart TB
             worker["worker<br/>no ingress, KEDA queue rule, min 0"]
             validator["validator<br/>internal ingress, min 0"]
             jobs["jobs: migrate, sweep"]
+            automation["automation (n8n, M6a)<br/>external ingress, min 0"]
         end
+        kv["Key Vault, RBAC (M6a)"]
+        acs["Communication Service + Email service<br/>data location Europe (M6b)"]
         st[("Storage account<br/>blob + queue, keys off")]
         logs["Log Analytics<br/>daily cap"]
         appi["Application Insights<br/>key ingestion off (M5a)"]
@@ -436,6 +449,9 @@ flowchart TB
     gh -. "uptime probe every 6 h" .-> cae
     cae --> pg
     worker --> aoai
+    automation -. "secret references" .-> kv
+    api -- "send (managed identity)" --> acs
+    jobs -- "notes, monthly links" --> acs
     cae -- "OpenTelemetry, Entra token" --> appi
     appi --> logs
     alerts --> ag
@@ -456,6 +472,9 @@ flowchart TB
     zero replicas when idle
   - the `migrate` job (started by the pipeline) and the `sweep` job (every 15 minutes)
 - **Region:** North Europe, see ADR-0021.
+- **Added in M6:** the `automation` app and a Key Vault (M6a, ADR-0030); the Communication Service with its Email
+  service and Azure-managed domain, in data location Europe (M6b, ADR-0032). Sending is switched on per environment
+  by the GitHub variable `EMAIL_OUT_ENABLED` (dev: on; prod: off until M10).
 - **Releases:** `.github/workflows/deploy.yml` (ADR-0022).
 - **Cold starts:** measured in [M4a.md](milestones/M4a.md).
 
@@ -580,6 +599,7 @@ numbers and Berater/Mandant numbers (F46). DATEV APIs not before real demand.
 | Container registry | Azure Container Registry · GitHub Container Registry | **Decided:** ACR Standard (free for 12 months), pulls with the app identity; Basic or GHCR after the free year | [ADR-0021](decisions/0021-keyless-runtime-shared-free-tier-database.md) |
 | Terraform state | Azure Storage backend · Terraform Cloud | **Decided:** Azure Storage, Entra auth, one container per stack, versioning | [ADR-0020](decisions/0020-terraform-layout-state-and-who-applies.md) |
 | Email ingestion (M6) | mailbox OAuth · shared free mailbox · `.eml` upload · secret forwarding address at an inbound-email provider | **Decided:** a secret, hashed, rotatable address per organisation; Mailgun EU → n8n → API. n8n's licence FAQ allows "behind the scenes" use that users trigger (checked 2026-12-07); ask license@n8n.io before charging | [ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md), [ADR-0031](decisions/0031-inbound-email-forwarding-address.md) |
+| Email out (M6b) | n8n sends · Mailgun sends · the API sends with Azure Communication Services; ZIP attachments · an expiring link | **Decided (owner):** the API sends with ACS, keyless; the accountant gets a monthly link (14 days), the ZIP built at download time. The Azure-managed sender until the domain is bound in M10 | [ADR-0032](decisions/0032-email-out-azure-communication-services.md) |
 | Fine-tuned model (M7) | small open vision-language model + LoRA; served with vLLM | choose model by licence + size against the M3 eval set | M7 ADR |
 
 ### 10.10 AI extraction → [ADR-0016](decisions/0016-ai-extraction-azure-openai-verified-by-code.md) (M2b)

@@ -7,7 +7,9 @@
 > Impressum, privacy policy, terms with a data processing agreement, and self-service export and deletion. M6a
 > (2026-12-07) added invoices by email: a secret forwarding address per inbox, a headless n8n that scales to zero,
 > and Key Vault. It is verified on dev with simulated emails, and it goes live with the mail domain before the public
-> launch (M10). The pilot is paused until then ([ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)).
+> launch (M10). M6b (2026-12-07) added emails from Belegfluss through Azure Communication Services, keyless: a
+> daily "needs your check" note and a monthly download link for the accountant, each address confirmed first. It
+> was checked on dev with real emails and goes on in prod with the domain. The pilot is paused until then ([ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)).
 > Dev and prod run on Azure (Container Apps, North Europe), created with
 > Terraform and released by GitHub Actions without any secret; prod gets the images dev tested, after an approval.
 > Traces, alerts and a dashboard in Application Insights (M5a). XRechnung and ZUGFeRD invoices are read exactly and
@@ -16,7 +18,7 @@
 > accountant. AI reading is measured on 206 labelled documents, and a CI gate blocks changes that make it worse.
 > See [PLAN.md](PLAN.md) and the milestones [M1](docs/milestones/M1.md), [M2a](docs/milestones/M2a.md),
 > [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md), [M4b](docs/milestones/M4b.md),
-> [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md).
+> [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md), [M6b](docs/milestones/M6b.md).
 
 ## The problem
 
@@ -39,7 +41,8 @@ an invoice is correct.
 4. Validate with the **official KoSIT validator** plus plain business checks (VAT maths, duplicates, missing
    fields, PDF-vs-XML mismatch), and explain problems in simple German or English.
 5. Show a readable view of each invoice.
-6. Export approved invoices for the accountant: originals + CSV first, more formats if accountants need them.
+6. Export approved invoices for the accountant: originals + CSV first, more formats if accountants need them. A
+   monthly download link by email (built in M6b; live in prod with the mail domain in M10).
 7. Dashboard: totals, VAT, open items, problems found.
 
 Not in scope: sending invoices, payments, bookkeeping, tax advice.
