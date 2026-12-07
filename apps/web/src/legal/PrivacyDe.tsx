@@ -139,7 +139,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         </li>
         <li>
           Jede Adresse erhält zuerst einen Bestätigungslink (Double-Opt-in). Bis zur Bestätigung senden wir
-          ihr nichts weiter. Jede E-Mail enthält einen Link, um weitere E-Mails abzubestellen.
+          ihr nichts weiter. Jeder Hinweis und jeder Monatslink enthält einen Link zum Abbestellen.
         </li>
         <li>
           Wir speichern die Adresse, ihre Sprache und den Zeitpunkt der Bestätigung. Für Ihre eigenen

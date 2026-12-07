@@ -123,7 +123,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         </li>
         <li>
           Every address first gets a confirmation link (double opt-in). Until it is confirmed, we send it
-          nothing else. Every email has a link to stop further emails.
+          nothing else. Every note and every monthly link has a link to stop them.
         </li>
         <li>
           We store the address, its language and when it was confirmed. For your own notes the legal basis is
