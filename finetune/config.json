@@ -1,0 +1,13 @@
+{
+ "base_model": "Qwen/Qwen3-VL-2B-Instruct",
+ "base_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+ "four_bit": false,
+ "lora_r": 16,
+ "lora_alpha": 32,
+ "lora_dropout": 0.05,
+ "learning_rate": 0.0002,
+ "epochs": 2,
+ "gradient_accumulation": 8,
+ "max_length": 16384,
+ "seed": 20261207
+}
