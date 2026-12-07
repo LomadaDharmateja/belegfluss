@@ -35,3 +35,4 @@ Format and rules: [ADR-0001](0001-record-architecture-decisions.md).
 | [0029](0029-build-before-recruiting-pilot-paused.md) | Finish the build milestones first; the pilot is paused and recruited later with public posts (owner; amends the timeline of 0028) | Accepted |
 | [0030](0030-n8n-headless-workflows-from-git-key-vault.md) | n8n behind the scenes (licence checked): headless, workflows baked from git into the image, scale to zero, one secret from Key Vault | Accepted |
 | [0031](0031-inbound-email-forwarding-address.md) | Invoices by email: a secret, hashed, rotatable forwarding address per organisation; Mailgun EU → n8n → API; signature, replay binding, caps and dedupe in the API | Accepted |
+| [0032](0032-email-out-azure-communication-services.md) | Email out: the API sends with Azure Communication Services (keyless, a narrow custom role); double opt-in; a daily note and the accountant's monthly link; tokens only in URL fragments | Accepted |
