@@ -8,13 +8,18 @@ spreadsheet can't run it as a formula (CSV injection).
 import csv
 import io
 import re
+import uuid
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 
-from belegfluss.models import Document, Invoice
+from sqlalchemy import Date, Select, cast, func, select
+from sqlalchemy.orm import Session
+
+from belegfluss.errors import AppError
+from belegfluss.models import Document, DocumentStatus, Finding, Invoice
 from belegfluss.reading import InvoiceModel
 
 MAX_DOCUMENTS = 500
@@ -167,3 +172,47 @@ def build_zip(
             writer.writerow(_row(item, name))
         archive.writestr("summary.csv", "﻿" + table.getvalue())
     return buffer.getvalue()
+
+
+def _approved(
+    org_id: uuid.UUID, from_date: date | None, to_date: date | None
+) -> Select[Document, Invoice]:
+    """Approved documents by invoice date, or upload date if nothing was read (ADR-0009)."""
+    day = func.coalesce(Invoice.issue_date, cast(Document.created_at, Date))
+    query = (
+        select(Document, Invoice)
+        .outerjoin(Invoice, Invoice.document_id == Document.id)
+        .where(Document.org_id == org_id, Document.status == DocumentStatus.APPROVED)
+        .order_by(day, Document.created_at)
+    )
+    if from_date:
+        query = query.where(day >= from_date)
+    if to_date:
+        query = query.where(day <= to_date)
+    return query
+
+
+def count_approved(session: Session, org_id: uuid.UUID, from_date: date, to_date: date) -> int:
+    query = _approved(org_id, from_date, to_date).order_by(None)
+    return session.scalar(select(func.count()).select_from(query.subquery())) or 0
+
+
+def collect(
+    session: Session, org_id: uuid.UUID, from_date: date | None, to_date: date | None
+) -> list[ExportItem]:
+    """The export's documents with their open findings: for Settings and the accountant's link."""
+    rows = session.execute(_approved(org_id, from_date, to_date).limit(MAX_DOCUMENTS + 1)).all()
+    total_bytes = sum(document.size_bytes for document, _ in rows)
+    if len(rows) > MAX_DOCUMENTS or total_bytes > MAX_BYTES:
+        raise AppError(413, "export.too_large", "Too many documents: choose a shorter period.")
+    open_findings: dict[uuid.UUID, list[str]] = {}
+    for document_id, code in session.execute(
+        select(Finding.document_id, Finding.code)
+        .where(
+            Finding.document_id.in_([document.id for document, _ in rows]),
+            Finding.severity.in_(["error", "warning"]),
+        )
+        .order_by(Finding.code)
+    ):
+        open_findings.setdefault(document_id, []).append(code)
+    return [ExportItem(doc, invoice, open_findings.get(doc.id, [])) for doc, invoice in rows]

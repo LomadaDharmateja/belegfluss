@@ -1,11 +1,12 @@
 """Response models (the API contract, exported to the web app as OpenAPI, see ADR-0011)."""
 
+import re
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from belegfluss.models import DocumentStatus, Role
 from belegfluss.reading import InvoiceModel
@@ -154,6 +155,66 @@ class InboundResult(BaseModel):
     result: Literal["accepted", "duplicate", "rejected", "recorded"]
     reason: str | None = None  # the error code when rejected
     document_id: uuid.UUID | None = None
+
+
+# An address as people type it: one @, a dot in the domain, no spaces. Deliverability is proven
+# by the confirmation link, not by stricter syntax rules.
+ADDRESS = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class EmailAddressIn(BaseModel):
+    """An address for emails from Belegfluss (M6b, ADR-0032); it gets a confirmation link."""
+
+    address: str = Field(max_length=254)
+    language: Literal["de", "en"] = "de"
+
+    @field_validator("address")
+    @classmethod
+    def plausible(cls, value: str) -> str:
+        value = value.strip()
+        if not ADDRESS.match(value):
+            raise ValueError("not an email address")
+        return value
+
+
+class EmailRecipientOut(BaseModel):
+    address: str
+    language: Literal["de", "en"]
+    confirmed: bool
+    requested_at: datetime
+    confirmed_at: datetime | None
+
+
+class ExportLinkOut(BaseModel):
+    period_start: date
+    period_end: date
+    sent_at: datetime | None
+    expires_at: datetime
+    downloads: int
+    revoked: bool
+
+
+class EmailStatusOut(BaseModel):
+    """Settings → Email notifications and Accountant. `notes` is the signed-in member's own."""
+
+    available: bool
+    notes: EmailRecipientOut | None
+    accountant: EmailRecipientOut | None
+    last_link: ExportLinkOut | None
+
+
+class TokenIn(BaseModel):
+    """A token from a link in an email: sent in the body, never in the URL."""
+
+    token: str = Field(min_length=16, max_length=64)
+
+
+class ExportLinkInfoOut(BaseModel):
+    organization: str
+    period_start: date
+    period_end: date
+    documents: int
+    expires_at: datetime
 
 
 class HealthOut(BaseModel):

@@ -168,7 +168,7 @@ def client(settings: Settings, signing_key: Any) -> Iterator[TestClient]:
             text(
                 "TRUNCATE field_reviews, findings, invoices, audit_events, documents, memberships,"
                 " users, organizations, signin_deletions, inbound_addresses, inbound_emails,"
-                " inbound_deliveries"
+                " inbound_deliveries, email_recipients, export_links"
             )
         )
     app.state.engine.dispose()

@@ -285,3 +285,59 @@ class InboundDelivery(Base):
     seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
+
+
+class EmailRecipient(Base):
+    """Who gets emails from Belegfluss (M6b, ADR-0032): a member's daily note ("notes", user_id
+    set), or the organisation's accountant ("accountant", user_id NULL: one per organisation).
+
+    Double opt-in: only the confirmation is sent until `confirmed_at` is set. The address is stored
+    as typed, because it is needed to send. The confirmation token is stored only as a hash. The
+    stop token is stored as is: every email carries it, and it can only stop emails.
+    """
+
+    __tablename__ = "email_recipients"
+    __table_args__ = (
+        UniqueConstraint("org_id", "kind", "user_id", postgresql_nulls_not_distinct=True),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    org_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(20))  # "notes" or "accountant"
+    address: Mapped[str] = mapped_column(String(254))
+    language: Mapped[str] = mapped_column(String(2))
+    confirm_token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    confirm_sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    stop_token: Mapped[str] = mapped_column(String(32), unique=True)
+    last_note_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExportLink(Base):
+    """The accountant's monthly download link (M6b, ADR-0032): one per organisation and month.
+
+    The token is stored only as a hash. A send that failed is retried with a new token (at most 3
+    attempts), so a link that never arrived can't be used either.
+    """
+
+    __tablename__ = "export_links"
+    __table_args__ = (UniqueConstraint("org_id", "period_start"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    org_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    period_start: Mapped[date] = mapped_column(Date)
+    period_end: Mapped[date] = mapped_column(Date)
+    language: Mapped[str] = mapped_column(String(2))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    downloads: Mapped[int] = mapped_column(Integer, default=0)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

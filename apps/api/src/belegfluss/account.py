@@ -19,7 +19,7 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from belegfluss import audit
@@ -27,6 +27,8 @@ from belegfluss.export import ExportItem, file_name
 from belegfluss.models import (
     AuditEvent,
     Document,
+    EmailRecipient,
+    ExportLink,
     FieldReview,
     Finding,
     InboundAddress,
@@ -56,11 +58,15 @@ data.json    Alles, was Belegfluss über Sie speichert, maschinenlesbar (JSON):
                originals/ (file); dazu das Protokoll der Organisation (audit_events)
                und das E-Mail-Postfach (email_inbox: ob es an ist und je empfangener
                E-Mail Zeitpunkt und Anzahl der Anhänge; die Adresse ist nur als
-               Prüfwert gespeichert und daher nicht enthalten)
+               Prüfwert gespeichert und daher nicht enthalten); dazu die Adressen für
+               E-Mails von Belegfluss (emails_from_belegfluss: Ihre Hinweise und die
+               Adresse Ihres Steuerberaters) und die monatlichen Links an ihn, ohne
+               die Links selbst
              - audit_events: das Protokoll Ihrer eigenen Kontoaktionen
 
-E-Mail-Adresse und Anzeigename speichert nicht Belegfluss selbst, sondern der
-Anmeldedienst (Microsoft Entra External ID). Auf Anfrage erhalten Sie auch diese.
+Die E-Mail-Adresse Ihrer Anmeldung und Ihren Anzeigenamen speichert nicht Belegfluss
+selbst, sondern der Anmeldedienst (Microsoft Entra External ID). Auf Anfrage erhalten
+Sie auch diese.
 
 Bitte denken Sie an Ihre Aufbewahrungspflicht: Rechnungen sind in der Regel 8 Jahre
 aufzubewahren (§ 14b UStG, § 147 AO). Belegfluss ist kein Archiv.
@@ -80,11 +86,15 @@ data.json    Everything Belegfluss stores about you, machine-readable (JSON):
                the path of the file in originals/ (file); plus the organisation's
                activity log (audit_events) and email inbox (email_inbox: whether it
                is on, and for each received email the time and the attachment
-               counts; the address is stored only as a hash, so it isn't included)
+               counts; the address is stored only as a hash, so it isn't included);
+               plus the addresses for emails from Belegfluss (emails_from_belegfluss:
+               your notes and your accountant's address) and the monthly links sent
+               to the accountant, without the links themselves
              - audit_events: the log of your own account actions
 
-Your email address and display name are not stored by Belegfluss itself but by the
-sign-in service (Microsoft Entra External ID). We send them on request.
+The email address you sign in with and your display name are not stored by Belegfluss
+itself but by the sign-in service (Microsoft Entra External ID). We send them on
+request.
 
 Please remember your retention duty: invoices usually have to be kept for 8 years
 (§ 14b UStG, § 147 AO). Belegfluss is not an archive.
@@ -223,6 +233,17 @@ def _organization(
     events = session.scalars(
         select(AuditEvent).where(AuditEvent.org_id == org.id).order_by(AuditEvent.at)
     ).all()
+    recipients = session.scalars(
+        select(EmailRecipient)
+        .where(
+            EmailRecipient.org_id == org.id,
+            or_(EmailRecipient.user_id.is_(None), EmailRecipient.user_id == user.id),
+        )
+        .order_by(EmailRecipient.created_at)
+    ).all()
+    links = session.scalars(
+        select(ExportLink).where(ExportLink.org_id == org.id).order_by(ExportLink.period_start)
+    ).all()
     address = session.get(InboundAddress, org.id)
     emails = session.scalars(
         select(InboundEmail).where(InboundEmail.org_id == org.id).order_by(InboundEmail.received_at)
@@ -246,6 +267,30 @@ def _organization(
                     "rejected": email.rejected,
                 }
                 for email in emails
+            ],
+        },
+        "emails_from_belegfluss": {
+            "recipients": [
+                {
+                    "kind": recipient.kind,
+                    "address": recipient.address,
+                    "language": recipient.language,
+                    "requested_at": _text(recipient.confirm_sent_at),
+                    "confirmed_at": _text(recipient.confirmed_at),
+                    "last_note_at": _text(recipient.last_note_at),
+                }
+                for recipient in recipients
+            ],
+            "accountant_links": [
+                {
+                    "period_start": link.period_start.isoformat(),
+                    "period_end": link.period_end.isoformat(),
+                    "sent_at": _text(link.emailed_at),
+                    "expires_at": _text(link.expires_at),
+                    "downloads": link.downloads,
+                    "revoked_at": _text(link.revoked_at),
+                }
+                for link in links
             ],
         },
     }

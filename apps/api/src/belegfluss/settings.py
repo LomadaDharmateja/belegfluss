@@ -49,3 +49,12 @@ class Settings(BaseSettings):
     mailgun_signing_key: str = ""  # Mailgun's account-wide "HTTP webhook signing key"
     inbound_daily_limit_per_org: int = 30  # new documents by email per organisation per 24 h
     inbound_daily_limit_total: int = 100  # and across all organisations (AI cost guard)
+
+    # Email out (M6b, ADR-0032). Empty kind = off: Settings hides the sections. "acs" sends with
+    # Azure Communication Services as the Managed Identity (keyless); "folder" writes .eml files
+    # to email_folder (local development).
+    email_sender_kind: str = ""
+    email_endpoint: str = ""  # https://<resource>.<geo>.communication.azure.com
+    email_sender_address: str = ""  # DoNotReply@<guid>.azurecomm.net until the domain (M10)
+    email_folder: str = ".local-mail"
+    web_url: str = "http://localhost:3000"  # the links in emails point here
