@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 from conftest import answer
 
@@ -7,7 +8,7 @@ from belegfluss_eval.finetune_score import score_predictions
 from belegfluss_eval.target import to_target
 
 
-def _write(folder: Path, records: list[dict], predictions: list[dict]) -> Path:
+def _write(folder: Path, records: list[dict[str, Any]], predictions: list[dict[str, Any]]) -> Path:
     (folder / "validation.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in records), encoding="utf-8"
     )
@@ -16,7 +17,7 @@ def _write(folder: Path, records: list[dict], predictions: list[dict]) -> Path:
     return path
 
 
-def _record(doc_id: str) -> dict:
+def _record(doc_id: str) -> dict[str, Any]:
     from belegfluss.extraction.schema import to_invoice_model
 
     target = to_target(to_invoice_model(answer())).model_dump(mode="json")
