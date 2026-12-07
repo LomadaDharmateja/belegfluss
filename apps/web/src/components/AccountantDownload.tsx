@@ -1,10 +1,10 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPublicClient, downloadByLink, type ExportLinkInfoOut, fetchExportLink } from "@/api/client";
 import { useAuthConfig } from "@/auth/AuthProvider";
-import { useLinkToken } from "./LinkAction";
+import { once, useLinkToken } from "./LinkAction";
 import { saveFile } from "./saveFile";
 
 type Loaded = { ok: true; info: ExportLinkInfoOut } | { ok: false; code: string };
@@ -29,17 +29,20 @@ export function AccountantDownload({
   const [info, setInfo] = useState<ExportLinkInfoOut | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "invalid" | "error">("loading");
   const [working, setWorking] = useState(false);
-  const started = useRef(false);
 
   useEffect(() => {
-    if (!token || started.current) return;
-    started.current = true;
-    void load(token).then((result) => {
+    if (!token) return;
+    let active = true;
+    void once(`download-info:${token}`, () => load(token)).then((result) => {
+      if (!active) return;
       if (result.ok) {
         setInfo(result.info);
         setState("ready");
       } else setState(result.code.endsWith("invalid_link") ? "invalid" : "error");
     });
+    return () => {
+      active = false;
+    };
   }, [token, load]);
   const shown = read && !token ? "invalid" : state;
 
