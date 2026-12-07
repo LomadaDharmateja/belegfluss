@@ -2,13 +2,15 @@
 from its Hugging Face revision exactly as Azure will serve it.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 VLLM = "vllm==0.34.0"
-MODEL = "HF_USER/belegfluss-qwen3-vl-2b-invoice"  # replaced at push time
-REVISION = "HF_REVISION"  # the commit printed by the training job, replaced at push time
+MODEL = "bjorndharma/belegfluss-qwen3-vl-2b-invoice"
+REVISION = "HF_REVISION"  # the commit printed by the training job
+os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # one T4, as on Azure
 
 
 def find(name: str) -> Path:
@@ -22,4 +24,5 @@ subprocess.run(
     [sys.executable, str(code / "predict.py"), "--model", MODEL, "--revision", REVISION,
      "--name", "finetuned", "--data", str(data)],
     check=True,
+    cwd="/kaggle/working",
 )  # fmt: skip

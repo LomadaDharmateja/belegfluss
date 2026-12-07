@@ -5,6 +5,7 @@ Kaggle runs this file as is (no arguments). Inputs: the datasets `belegfluss-fin
 `belegfluss-finetune-code` (predict.py, train.py, config.json). Outputs in /kaggle/working.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,8 @@ CANDIDATES = [
     ("qwen3-vl-4b", "Qwen/Qwen3-VL-4B-Instruct", "ebb281ec70b05090aa6165b016eac8ec08e71b17"),
     ("qwen3.5-2b", "Qwen/Qwen3.5-2B", "15852e8c16360a2fea060d615a32b45270f8a8fc"),
 ]
+WORKING = "/kaggle/working"
+os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # one T4, as on Azure (Kaggle gives two)
 
 
 def find(name: str) -> Path:
@@ -24,12 +27,19 @@ def find(name: str) -> Path:
 
 subprocess.run(["nvidia-smi"], check=False)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", VLLM], check=True)
+subprocess.run(
+    [sys.executable, "-c", "import torch, vllm; print('torch', torch.__version__, 'cuda', torch.version.cuda, "
+     "'available', torch.cuda.is_available(), 'vllm', vllm.__version__)"],
+    check=False,
+)  # fmt: skip
 data, code = find("train.jsonl"), find("predict.py")
+print("data", data, "images", (data / "images").is_dir(), flush=True)
 for name, model, revision in CANDIDATES:
     # Each model in its own server; a failure is recorded and the next one runs.
     result = subprocess.run(
         [sys.executable, str(code / "predict.py"), "--model", model, "--revision", revision,
          "--name", name, "--data", str(data), "--limit", LIMIT],
         check=False,
+        cwd=WORKING,
     )  # fmt: skip
     print(f"{name}: exit {result.returncode}", flush=True)

@@ -1,0 +1,7 @@
+# The M7 Kaggle scripts: plain files run on Kaggle, not a package. Linted on their own.
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF", "N"]
+ignore = ["S603", "S607"]  # the jobs start pip, nvidia-smi and vLLM on purpose

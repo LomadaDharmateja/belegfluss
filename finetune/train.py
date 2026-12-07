@@ -9,7 +9,7 @@ Runs on one Kaggle T4 (16 GB, no bfloat16), with Hugging Face Transformers and P
 - After training: the adapter and the merged model, saved and (with `--push`) uploaded to Hugging
   Face with the token from the Kaggle secret HF_TOKEN. The token is never printed.
 
-    python train.py --data /kaggle/input/<dataset> --config config.json --push <user>/<repo>
+    python train.py --data /kaggle/input/<dataset> --config config.json --card MODEL_CARD.md --push <user>/<repo>
 """
 
 import argparse
@@ -83,6 +83,7 @@ def main() -> None:
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--out", default=Path("out"), type=Path)
     parser.add_argument("--push", help="Hugging Face repo for the merged model, e.g. user/name")
+    parser.add_argument("--card", type=Path, help="model card, uploaded as the repo's README.md")
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding="utf-8"))
 
@@ -182,9 +183,8 @@ def main() -> None:
 
         api = HfApi(token=UserSecretsClient().get_secret("HF_TOKEN"))
         api.create_repo(args.push, exist_ok=True, private=False)
-        card = args.data.parent / "model-card.md"
-        if card.exists():
-            (merged_dir / "README.md").write_text(card.read_text(encoding="utf-8"), encoding="utf-8")
+        if args.card and args.card.exists():
+            (merged_dir / "README.md").write_text(args.card.read_text(encoding="utf-8"), encoding="utf-8")
         commit = api.upload_folder(repo_id=args.push, folder_path=str(merged_dir), commit_message="M7 fine-tune")
         api.upload_folder(
             repo_id=args.push, folder_path=str(adapter), path_in_repo="adapter", commit_message="LoRA adapter"

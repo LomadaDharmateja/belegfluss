@@ -135,7 +135,7 @@ def answer_all(client: Any, records: list[dict], instructions: str, schema: dict
                 "prompt_tokens": response.usage.prompt_tokens,
                 "completion_tokens": response.usage.completion_tokens,
             }
-        except Exception as exc:  # noqa: BLE001 (any server error is recorded)
+        except Exception as exc:  # any server error is recorded
             result["error"] = type(exc).__name__
         result["seconds"] = round(time.perf_counter() - started, 2)
         out.write(json.dumps(result) + "\n")

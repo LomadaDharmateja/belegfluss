@@ -1,0 +1,7 @@
+{
+  "title": "Belegfluss finetune v1",
+  "id": "bjorndharma/belegfluss-finetune-v1",
+  "subtitle": "Synthetic and KoSIT test invoices for an M7 LoRA fine-tune",
+  "description": "Training data for the Belegfluss M7 fine-tune: rendered KoSIT XRechnung test-suite invoices (Apache-2.0) and synthetic invoices from the Belegfluss generator. No real user data. Built by `belegfluss_eval build-training`.",
+  "licenses": [{"name": "other"}]
+}
