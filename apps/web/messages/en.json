@@ -424,7 +424,7 @@
     "stop": {
       "title": "Stop emails",
       "working": "Stopping…",
-      "done": "Done: this address gets no more emails from Belegfluss.",
+      "done": "Done: you'll get no more of these emails from Belegfluss.",
       "invalid": "This link is no longer valid. The emails may have been stopped already.",
       "error": "Something went wrong. Please try the link again later."
     },

@@ -376,8 +376,8 @@ export interface paths {
         put?: never;
         /**
          * Stop Emails
-         * @description The stop link in every email: no more emails to this address. For the accountant, open
-         *     download links end too.
+         * @description The stop link in a note or a monthly link: no more emails of that kind to this address
+         *     (the notes and the accountant are separate). For the accountant, open download links end too.
          */
         post: operations["stop_emails_public_email_stop_post"];
         delete?: never;

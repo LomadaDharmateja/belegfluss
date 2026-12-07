@@ -50,8 +50,8 @@ def confirm_address(body: TokenIn, session: Annotated[Session, Depends(get_sessi
 
 @router.post("/email/stop", status_code=204, responses=error_responses(404))
 def stop_emails(body: TokenIn, session: Annotated[Session, Depends(get_session)]) -> Response:
-    """The stop link in every email: no more emails to this address. For the accountant, open
-    download links end too."""
+    """The stop link in a note or a monthly link: no more emails of that kind to this address
+    (the notes and the accountant are separate). For the accountant, open download links end too."""
     recipient = session.scalar(
         select(EmailRecipient).where(EmailRecipient.stop_token == body.token)
     )

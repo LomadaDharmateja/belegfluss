@@ -3755,7 +3755,7 @@
     },
     "/public/email/stop": {
       "post": {
-        "description": "The stop link in every email: no more emails to this address. For the accountant, open\ndownload links end too.",
+        "description": "The stop link in a note or a monthly link: no more emails of that kind to this address\n(the notes and the accountant are separate). For the accountant, open download links end too.",
         "operationId": "stop_emails_public_email_stop_post",
         "requestBody": {
           "content": {

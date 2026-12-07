@@ -424,7 +424,7 @@
     "stop": {
       "title": "E-Mails abbestellen",
       "working": "Wird abbestellt …",
-      "done": "Erledigt: Diese Adresse erhält keine E-Mails von Belegfluss mehr.",
+      "done": "Erledigt: Sie erhalten diese E-Mails von Belegfluss nicht mehr.",
       "invalid": "Dieser Link ist nicht mehr gültig. Vielleicht sind die E-Mails schon abbestellt.",
       "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie den Link später noch einmal."
     },

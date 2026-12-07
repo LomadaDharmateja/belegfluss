@@ -424,6 +424,24 @@ def test_the_stop_link_in_a_note_works_without_signing_in(
     assert client.post("/public/email/stop", json={"token": stop}).status_code == 404
 
 
+def test_a_stop_link_ends_only_its_own_kind_of_email(
+    client: TestClient, user: SignedInUser, fake: FakeSender, worker: Worker
+) -> None:
+    # One address for both (seen on dev, 2026-12-07): the notes' stop link must not end the
+    # accountant's links, and the stop page says only "these emails" (LinkAction.test.tsx).
+    download = accountant_with_link(client, fake, worker, user)
+    confirm(client, fake, user, "notes", ACCOUNTANT)
+    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+        notes = session.scalar(select(EmailRecipient).where(EmailRecipient.kind == "notes"))
+        assert notes is not None
+        stop = notes.stop_token
+
+    assert client.post("/public/email/stop", json={"token": stop}).status_code == 204
+    assert status(client, user)["notes"] is None
+    assert status(client, user)["accountant"] is not None
+    assert client.post("/public/exports/info", json={"token": download}).status_code == 200
+
+
 # --- Privacy --------------------------------------------------------------------------------------
 
 
