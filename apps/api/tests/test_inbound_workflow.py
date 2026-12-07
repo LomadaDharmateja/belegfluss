@@ -274,6 +274,17 @@ def test_an_email_without_attachments_shows_in_the_activity(
         assert (email.accepted, email.duplicates, email.rejected) == (0, 0, 0)
 
 
+def test_at_most_ten_attachments_are_taken_from_one_email(
+    n8n: str, api: Any, address: tuple[str, uuid.UUID]
+) -> None:
+    recipient, org_id = address
+    pdfs = [(f"r{n}.pdf", PDF + str(n).encode(), "application/pdf") for n in range(1, 13)]
+    response = mailgun_post(n8n, recipient, pdfs, message_id="<twelve@supplier.example>")
+    assert response.status_code == 200, response.text
+    names = sorted(d.original_filename for d in _documents(api, org_id))
+    assert names == sorted(f"r{n}.pdf" for n in range(1, 11))
+
+
 def _stored_runs_and_files(container: DockerContainer) -> tuple[int, int]:
     """n8n's runs in its database (soft-deleted ones included) and its run files (attachments)."""
     stream, _ = container.get_wrapped_container().get_archive("/home/node/.n8n")
