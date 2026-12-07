@@ -8,7 +8,8 @@ and on dev. Standard library only.
 The signing key is read from BELEGFLUSS_MAILGUN_SIGNING_KEY, or asked for without echo. For dev it is
 the generated test key in dev's Key Vault (scripts/azure/automation-secrets.ps1 can print nothing
 else, so read it with `az keyvault secret show` into the variable; never paste it into chat or git).
-Prints only the HTTP status: 200 stored or duplicate, 406 refused (no retry), 500 retry later.
+Prints only the HTTP status: 200 stored or duplicate, 406 refused (no retry), 500 retry later,
+or "no answer" after --timeout seconds (what a mail service that gives up sees).
 """
 
 import argparse
@@ -53,6 +54,9 @@ def main() -> None:
     parser.add_argument("--url", default="http://localhost:5678/webhook/inbound-email")
     parser.add_argument("--file", type=Path, action="append", help="attachment (repeatable)")
     parser.add_argument("--message-id", default=f"<test-{uuid.uuid4().hex[:12]}@belegfluss.test>")
+    parser.add_argument(
+        "--timeout", type=float, default=180, help="seconds to wait, like the mail service would"
+    )
     args = parser.parse_args()
 
     key = os.environ.get("BELEGFLUSS_MAILGUN_SIGNING_KEY") or getpass.getpass("Signing key: ")
@@ -76,11 +80,14 @@ def main() -> None:
     )
     started = time.monotonic()
     try:
-        with urllib.request.urlopen(request, timeout=180) as response:  # noqa: S310
-            status = response.status
+        with urllib.request.urlopen(request, timeout=args.timeout) as response:  # noqa: S310
+            result = f"HTTP {response.status}"
     except urllib.error.HTTPError as error:
-        status = error.code
-    print(f"HTTP {status} after {time.monotonic() - started:.1f} s (message id {args.message_id})")
+        result = f"HTTP {error.code}"
+    except (TimeoutError, urllib.error.URLError) as error:
+        # What the mail service sees when it gives up: it retries later (ADR-0030).
+        result = f"no answer ({type(getattr(error, 'reason', error)).__name__})"
+    print(f"{result} after {time.monotonic() - started:.1f} s (message id {args.message_id})")
 
 
 if __name__ == "__main__":
