@@ -422,14 +422,14 @@ def test_nothing_identifying_is_logged_or_audited(
     deliver(client, f"{'b' * 26}@{DOMAIN}")
     deliver(client, address, signature=signed(key="wrong"))
 
-    token = address.split("@")[0]
-    for private in (token, "Rechnung-Mueller-4711", "invoice-1@supplier.example", SIGNING_KEY):
+    local_part = address.split("@")[0]
+    for private in (local_part, "Rechnung-Mueller-4711", "invoice-1@supplier.example", SIGNING_KEY):
         assert private not in caplog.text
     with _session(client) as session:
         rows = session.execute(text("SELECT * FROM audit_events")).all()
         rows += session.execute(text("SELECT * FROM inbound_emails")).all()
         rows += session.execute(text("SELECT * FROM inbound_deliveries")).all()
-    for private in (token, "Rechnung-Mueller", "invoice-1@supplier.example"):
+    for private in (local_part, "Rechnung-Mueller", "invoice-1@supplier.example"):
         assert private not in str(rows)
 
 
