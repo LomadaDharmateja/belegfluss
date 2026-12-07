@@ -28,6 +28,10 @@ resource "azurerm_key_vault" "main" {
   # token of an identity with a role below.
   public_network_access_enabled = true
   tags                          = local.tags
+
+  lifecycle {
+    prevent_destroy = true # holds the keys: removing it needs a deliberate code change
+  }
 }
 
 # Both identities read secrets; neither can write or list them beyond what the role allows.

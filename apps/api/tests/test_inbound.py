@@ -423,14 +423,14 @@ def test_nothing_identifying_is_logged_or_audited(
     deliver(client, address, signature=signed(key="wrong"))
 
     token = address.split("@")[0]
-    for secret in (token, "Rechnung-Mueller-4711", "invoice-1@supplier.example", SIGNING_KEY):
-        assert secret not in caplog.text
+    for private in (token, "Rechnung-Mueller-4711", "invoice-1@supplier.example", SIGNING_KEY):
+        assert private not in caplog.text
     with _session(client) as session:
         rows = session.execute(text("SELECT * FROM audit_events")).all()
         rows += session.execute(text("SELECT * FROM inbound_emails")).all()
         rows += session.execute(text("SELECT * FROM inbound_deliveries")).all()
-    for secret in (token, "Rechnung-Mueller", "invoice-1@supplier.example"):
-        assert secret not in str(rows)
+    for private in (token, "Rechnung-Mueller", "invoice-1@supplier.example"):
+        assert private not in str(rows)
 
 
 def test_old_rows_are_purged(client: TestClient, sign_in: Callable[[], SignedInUser]) -> None:

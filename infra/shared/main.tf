@@ -43,7 +43,7 @@ locals {
     storage_queue = "974c5e8b-45b9-4653-ba55-5f855dd0fb88" # Storage Queue Data Contributor
     openai_user   = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd" # Cognitive Services OpenAI User
     telemetry     = "3913510d-42f4-4e42-8a64-420c390055eb" # Monitoring Metrics Publisher (ADR-0025)
-    secrets_user  = "4633458b-17de-408a-b874-0445c86b69e6" # Key Vault Secrets User (ADR-0030)
+    vault_reader  = "4633458b-17de-408a-b874-0445c86b69e6" # Key Vault Secrets User (ADR-0030)
   }
 }
 
