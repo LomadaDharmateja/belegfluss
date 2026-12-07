@@ -66,6 +66,39 @@ Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/pr
 
 **Total: about €0 a month for Azure.** The domain, if bought, adds about €4.71 once in the first year.
 
+## Estimate for M6b: emails out (shared 2026-12-07 in the plan, before anything was created)
+
+Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/prices), service "Email", EUR, read
+2026-12-07. Details in [ADR-0032](decisions/0032-email-out-azure-communication-services.md).
+
+| Resource | Price | Planned use | €/month |
+|---|---|---|---|
+| Communication Service + Email Communication Service, Azure-managed domain | no fixed fee | 1 each per environment | 0 |
+| Emails sent | €0.0002 per email, plus €0.0001 per MB | confirmations, a note a day at most per member, a link a month per organisation | ≈ 0 |
+| The sweep job | already runs every 15 minutes (M4a) | sending adds a few seconds when something is due | 0 |
+| **Later (M10):** a custom sender domain | no Azure fee; the domain is the one bought for M6a | — | 0 |
+
+**Total: about €0 a month.** Even 1,000 emails a month would cost €0.20.
+
+## M6b: what was created and measured (2026-12-07)
+
+- **Created, per environment:** the Email Communication Service with its Azure-managed domain, the Communication
+  Service, and one role assignment. No fixed charge.
+- **Emails sent on dev:** one in the spike, then 4 in the dev check (2 confirmations, 1 note, 1 link).
+- **AI:** one official test PDF read on dev, about a cent.
+- **Cost Management, 2026-11-01 to 2026-12-07** (actual cost, by service; it lags 1–2 days):
+
+  | Service | € |
+  |---|---|
+  | Foundry Models (Azure OpenAI tokens, mostly M2b/M3) | 3.09 |
+  | Storage | 0.02 |
+  | Key Vault | 0.0005 |
+  | Email | 0.0002 |
+  | PostgreSQL, registry, Container Apps, Log Analytics, Monitor, Entra, bandwidth | 0.00 (free offers) |
+  | **Total** | **≈ 3.11** |
+
+- **The project so far is about €3.11** of the €12–15 careful-path budget.
+
 ## M6a: what was created and measured (2026-12-07)
 
 - **Created:**

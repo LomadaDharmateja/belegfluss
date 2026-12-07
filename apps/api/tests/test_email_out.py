@@ -442,6 +442,18 @@ def test_a_stop_link_ends_only_its_own_kind_of_email(
     assert client.post("/public/exports/info", json={"token": download}).status_code == 200
 
 
+def test_the_accountants_stop_link_also_ends_the_open_link(
+    client: TestClient, user: SignedInUser, fake: FakeSender, worker: Worker
+) -> None:
+    download = accountant_with_link(client, fake, worker, user)
+    stop = token_in(fake.sent[-1], "email/stop")
+
+    assert client.post("/public/email/stop", json={"token": stop}).status_code == 204
+    assert status(client, user)["accountant"] is None
+    response = client.post("/public/exports/info", json={"token": download})
+    assert (response.status_code, response.json()["code"]) == (404, "export.invalid_link")
+
+
 # --- Privacy --------------------------------------------------------------------------------------
 
 
