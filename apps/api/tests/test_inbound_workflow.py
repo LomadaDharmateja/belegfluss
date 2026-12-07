@@ -123,11 +123,15 @@ def n8n(n8n_container: DockerContainer) -> str:
 
 
 def _wait_until_registered(url: str) -> None:
-    """Until the workflow is registered: n8n answers 404 for a webhook it doesn't know yet."""
+    """Until the workflow answers itself: an unsigned post is refused with 406.
+
+    Before that, n8n answers other things while it starts (503, or "Cannot POST" 404 before /webhook
+    is mounted, or its own 404 until the workflow is registered), so only the 406 counts.
+    """
     deadline = time.monotonic() + 180
     while time.monotonic() < deadline:
         try:
-            if requests.post(url, data={"recipient": "x"}, timeout=30).status_code != 404:
+            if requests.post(url, data={"recipient": "x"}, timeout=30).status_code == 406:
                 return
         except requests.RequestException:
             pass
@@ -200,6 +204,26 @@ def _documents(api: Any, org_id: uuid.UUID) -> list[Document]:
 
 def _emails(session: Session, org_id: uuid.UUID) -> list[InboundEmail]:
     return list(session.scalars(select(InboundEmail).where(InboundEmail.org_id == org_id)).all())
+
+
+def test_the_wait_ends_only_on_the_workflows_own_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Regression (CI, 2026-12-07): the wait ended on an answer from n8n while it was still
+    # starting, before /webhook was mounted; every test then got "Cannot POST /webhook/..." (404).
+    answers = iter([503, 404, 406])
+    calls: list[str] = []
+
+    def post(url: str, **_: Any) -> requests.Response:
+        calls.append(url)
+        response = requests.Response()
+        response.status_code = next(answers)
+        return response
+
+    monkeypatch.setattr(requests, "post", post)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+
+    _wait_until_registered("http://n8n.test/webhook/inbound-email")
+
+    assert len(calls) == 3
 
 
 def test_a_forwarded_xrechnung_arrives_once_however_often_it_is_sent(
