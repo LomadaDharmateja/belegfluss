@@ -160,4 +160,5 @@ The route is `POST /automation/inbound/documents`, in this order:
 - **Unknown addresses are dropped silently** (406, no bounce). A sender gets no error message, but no backscatter
   spam is created either.
 - **Without a published Mailgun timeout,** a cold start may cost one retry, a delay of about 10 minutes (ADR-0030).
+  Measured on dev on 2026-12-07 (ADR-0030, update): the retry is stored whatever the timeout.
 - **The free plan has one route,** so it belongs to prod. Dev is tested with simulated emails only.

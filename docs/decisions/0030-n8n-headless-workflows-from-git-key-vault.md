@@ -128,3 +128,29 @@
   time on dev is measured and recorded in M6a.md.
 - **Internal task-runner mode is deprecated.** Moving to an external runner, as a sidecar container, is a planned
   follow-up when n8n removes internal mode.
+
+## Update 2026-12-07: measured on dev
+
+**The cold start in Azure is 89.8 s** from the post to the first answer, with n8n and the API both at zero.
+- **From the system log:**
+  - the replica is scheduled after 3 s
+  - the image pull takes 14.6 s
+  - the container starts at +44 s
+  - n8n is ready at about +60 s
+  - then the API's own cold start takes about 30 s
+- **Warm:** 0.4 s.
+
+**A sender that gives up after 10 s:**
+1. **n8n and the API both cold: nothing is stored.** The Container Apps ingress drops the waiting request when the
+   client hangs up, so n8n never sees it. The request still woke n8n.
+2. **n8n warm, the API cold (the situation at the mail service's retry): stored (201).** n8n finishes the workflow
+   after the client hangs up.
+3. **The retry itself was answered** 200 after 32.7 s and stored the invoice.
+
+**So the cooldown design holds whatever the mail service's timeout is.** A cold first delivery may be lost, but it
+wakes n8n. The retry about 10 minutes later reaches a warm n8n and is stored, so at worst an invoice arrives about
+10 minutes late.
+- **The API is cold again at that retry:** its default cooldown is 5 minutes. So the retry's answer can still come
+  after a short timeout. Any further retry is answered "already there", so this is harmless.
+- **The mail service's real timeout** is checked in its logs on prod, once a domain exists.
+

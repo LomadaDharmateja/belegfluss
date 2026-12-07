@@ -1178,3 +1178,71 @@ was the real run on dev:
 
 **Next:** `AUTOMATION_ENABLED=true` and `INBOUND_MAIL_DOMAIN=in.belegfluss.invalid` are set for dev. The release of
 this fix creates the n8n app, then comes the dev check with a simulated email.
+
+## 2026-12-07 — M6a verified on dev; cold start measured; prod released
+
+**Released:**
+- PR #31 released n8n to dev, with `AUTOMATION_ENABLED=true` and the test domain `in.belegfluss.invalid`.
+- The owner approved prod. I cancelled the older waiting release, so one approval covered both.
+- **Prod now has its Key Vault and no n8n,** as intended: the variable stays unset until there is a domain.
+
+**Dev check with simulated, signed emails (`send-test-email.py`):**
+- **Before any address:**
+  - a correct signature to an unknown address → 406, which the API logged as 404 `inbound.unknown_address`
+  - a wrong key → 406, logged as 403 `inbound.bad_signature`
+  - **This proves** that n8n and the API share the automation key from Key Vault. A mismatch would show as 401.
+- **The address:** the owner signed in and turned the inbox on in their own tab. The sign-in is kept per tab
+  (sessionStorage), so I used "New address" in mine. Entra SSO signed my tab in without typing.
+- **With the address:**
+  1. A new invoice (`invoice_cii.xml`) → 200.
+     - It appears as "XML · by email".
+     - "Received" turned into "Checked" after about 2 minutes, because the worker and the validator start from zero.
+     - The KoSIT validator accepted it.
+     - The business check flagged BF-DUPLICATE: a synthetic PDF with the same supplier and number is already in the
+       dev inbox. Correct.
+  2. **The same email again** → 200. Settings counts it as "1 new invoice, 1 already there".
+  3. **Another email with two files that are already there** → 200, "no new invoice, 2 already there".
+  4. **A forged signature to the real address** → 406, and it isn't listed at all.
+- **Logs:** every table of the last hour was searched by substring for the address, sender, subject, Message-Ids and
+  file names.
+  - The only hits were the validator's startup lines containing "XRechnung", a false positive of the search word.
+  - A first search with `has_any` matched whole words only, so it could have missed parts of an address. The runbook
+    now says to search by substring.
+
+**Cold start (system log, App Insights):**
+- **89.8 s** with n8n and the API both at zero:
+  - scheduled after 3 s
+  - image pull 14.6 s
+  - container started at +44 s
+  - n8n ready at about +60 s
+  - then the API's cold start, about 30 s
+- **Warm:** 0.4 s.
+- **The test script** got `--timeout`, to act like a mail service that gives up.
+  1. **Fully cold, sender gone after 10 s:** nothing reached n8n (the ingress drops the waiting request), but n8n
+     woke. The retry 3 minutes later → 200 after 32.7 s, stored (201).
+  2. **n8n warm, API cold, sender gone after 10 s:** stored (201, 32 s after sending). n8n finishes after the client
+     hangs up.
+- **Result:** whatever Mailgun's timeout, a cold first delivery at worst costs one retry, about 10 minutes. ADR-0030
+  got a dated update instead of a rewrite.
+
+**Fixed in the docs:**
+- **The runbook had the order wrong.** It said deploy first, then the owner stacks; it must be the owner stacks
+  first.
+- The runbook now also covers:
+  - the per-tab address
+  - the sample that is already in the inbox
+  - how to read a 406 in App Insights
+  - n8n 3.4.4's two start-up warnings (no Python runner; the internal task-runner mode is deprecated)
+
+**Tools:**
+- `az monitor log-analytics query` needs an extension, so a prompt-driven install. Used `az rest` against
+  `api.loganalytics.io` instead.
+- Planned and applied the owner stacks with `plan -out` / `apply <file>`.
+
+**Next:**
+1. **The domain decision (owner).**
+   - If bought: Mailgun EU, DNS, the route, `-SetMailgunKey`, `INBOUND_MAIL_DOMAIN` for prod, then the real forward,
+     and Mailgun's timeout read from its logs.
+   - If not: M6a closes with the real forward marked as not done.
+2. `M6a.md` (three parts plus the claims audit) and COSTS, then M6b.
+

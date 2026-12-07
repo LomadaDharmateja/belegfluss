@@ -12,11 +12,14 @@ mail → Mailgun EU (MX of the mail domain, one route) → n8n "automation" (/we
 
 ## 1. Switch it on for an environment (once)
 
-1. **Deploy once with this code.** The vault `kv-belegfluss-<env>-<sfx>` exists after that; n8n doesn't yet.
-2. **Prerequisites, applied by the owner** (ADR-0020):
+1. **Prerequisites, applied by the owner before the first deploy with this code** (ADR-0020). Without them, the
+   environment stack fails: it reads the automation identity and creates a Key Vault.
+   - **The bootstrap stack:** registers `Microsoft.KeyVault` (about 3 minutes).
    - **The shared stack:** the identity `id-belegfluss-automation-<env>`, its image pull, and the Key Vault role in
      the pipeline's allowlist.
-   - **The bootstrap stack:** registers `Microsoft.KeyVault`.
+   - **How (done this way on 2026-12-07):** `terraform -chdir=infra/<stack> plan -out=<file>`, read it, then `apply
+     <file>`. What runs is then exactly what you read.
+2. **Deploy once with this code.** The vault `kv-belegfluss-<env>-<sfx>` exists after that; n8n doesn't yet.
 3. **Write the keys:** `scripts/azure/automation-secrets.ps1 -Environment <env> -NameSuffix <sfx>`. It writes:
    - the automation key (generated)
    - a test signing key on dev, or a placeholder on prod
@@ -42,8 +45,20 @@ A simulated email is a post signed exactly like Mailgun's. It goes through n8n, 
 3. **Expected:**
    - HTTP 200.
    - The XRechnung sample appears in the inbox with "· by email", and is checked.
-   - **Sending again:** still HTTP 200, and no second document.
-   - **A wrong key:** HTTP 406.
+     - **If that inbox already has the sample** (from an upload), it only counts as "already there". To see a new
+       document, send another file: `--file apps/api/tests/fixtures/invoice_cii.xml`.
+     - **On dev, the worker and the validator start from zero,** so "Received" turns into "Checked" after about
+       1–2 minutes.
+   - **Sending again** with the same `--message-id`: still HTTP 200, and no second document.
+     - Settings → Recent emails counts it as "already there".
+   - **A wrong key:** HTTP 406, and nothing appears under Recent emails.
+   - **The reason behind a 406** is in App Insights (§4): 403 for the signature, 404 for the address, 401 for the
+     automation key.
+     - **Check this once after switching on.** A 404 for an unknown address proves that n8n and the API share the
+       same automation key.
+- **The address is shown once,** only in the browser tab that created it.
+  - The web app keeps the sign-in per tab (sessionStorage).
+  - In another tab, use "New address".
 4. **Locally:**
    - Start `docker compose -f compose.yaml -f compose.automation.yaml up --build`.
    - Then send the same email with the URL `http://localhost:5678/webhook/inbound-email` and the local key from
@@ -96,6 +111,16 @@ A simulated email is a post signed exactly like Mailgun's. It goes through n8n, 
   3. Release.
   - **Why it matters:** the release scan reports n8n's findings without blocking (ADR-0030), so updates are how they
     get fixed.
+  - **n8n 3.4.4 logs two warnings at start.** Both are harmless now:
+    - It has no Python task runner. Our Code nodes are JavaScript.
+    - The internal task-runner mode is deprecated.
+    - **Before an update,** check whether the new version still runs JavaScript Code nodes in internal mode. If not,
+      add n8n's task-runner launcher as a second container (n8n docs: "task runners, external mode").
+- **Checking the logs for identifiers:** search every table by substring, not with `has`/`has_any`.
+  - **Why:** those match whole words only, so they miss part of an address.
+  - **The query:** `union withsource=T * | where TimeGenerated > ago(1h) | extend s = tostring(pack_all()) | where s
+    contains '<part of the address>' | summarize count() by T`
+  - **Expect false hits on generic words.** "xrechnung", for example, appears in the validator's startup lines.
 - **Changing a workflow:**
   1. Edit it in the local editor (`compose.automation.yaml`).
   2. Run `scripts/n8n/export-workflows.sh` and review the diff.
