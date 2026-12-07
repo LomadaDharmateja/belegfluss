@@ -125,6 +125,35 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         <li>Ihre Adresse speichern wir nur als Prüfwert. Sie können sie jederzeit ersetzen oder abschalten.</li>
       </ul>
 
+      <h3>E-Mails von Belegfluss</h3>
+      <p>Nur wenn Sie in den Einstellungen eine Adresse eintragen:</p>
+      <ul>
+        <li>
+          Hinweise für Sie: höchstens einmal am Tag, wenn neue Belege Ihre Prüfung brauchen. Sie enthalten
+          Anzahlen und einen Link, keine Rechnungsdaten.
+        </li>
+        <li>
+          Ihr Steuerberater: einmal im Monat ein Link zu den freigegebenen Belegen des Vormonats. Wer den
+          Link hat, kann sie 14 Tage lang ohne Konto herunterladen. Wenn Sie den Steuerberater ausschalten,
+          endet der Link sofort.
+        </li>
+        <li>
+          Jede Adresse erhält zuerst einen Bestätigungslink (Double-Opt-in). Bis zur Bestätigung senden wir
+          ihr nichts weiter. Jede E-Mail enthält einen Link, um weitere E-Mails abzubestellen.
+        </li>
+        <li>
+          Wir speichern die Adresse, ihre Sprache und den Zeitpunkt der Bestätigung. Für Ihre eigenen
+          Hinweise ist die Rechtsgrundlage der Vertrag (Art. 6 Abs. 1 lit. b DSGVO). Die Adresse Ihres
+          Steuerberaters sind Daten eines Dritten: Wir nutzen sie in Ihrem Auftrag, um die Belege
+          weiterzugeben, die Sie teilen möchten (Art. 6 Abs. 1 lit. f DSGVO, Ihr berechtigtes Interesse an
+          Ihrer Buchhaltung).
+        </li>
+        <li>
+          Wir senden diese E-Mails mit Azure Communication Services von Microsoft (Abschnitt 9), das sie in
+          der EU verarbeitet.
+        </li>
+      </ul>
+
       <h2>6. Auslesen mit KI (Azure OpenAI)</h2>
       <p>
         PDFs und Fotos ohne eingebettete E-Rechnung lesen wir mit einem KI-Modell in Microsoft Azure
@@ -185,7 +214,10 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
           <strong>Microsoft</strong> als Auftragsverarbeiter, auf Grundlage des Datenschutznachtrags von
           Microsoft (Products and Services Data Protection Addendum):
           <ul>
-            <li>Microsoft Azure: Hosting, Datenbank, Dateispeicher und Azure OpenAI</li>
+            <li>
+              Microsoft Azure: Hosting, Datenbank, Dateispeicher, Azure OpenAI und Azure Communication Services
+              für E-Mails von Belegfluss
+            </li>
             <li>Microsoft Entra External ID: Anmeldung</li>
           </ul>
           Standorte: Irland (Region Nordeuropa) und Deutschland. Die KI-Verarbeitung findet in der EU
@@ -228,6 +260,10 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         <li>
           E-Mail-Postfach: Zeitpunkt und Zahl der Anhänge je E-Mail 90 Tage; Prüfwerte gegen das
           Wiedereinspielen von Zustellungen 2 Tage; Zustellprotokolle bei Mailgun 1 Tag.
+        </li>
+        <li>
+          Adressen für E-Mails von Belegfluss: bis Sie sie ausschalten, den Abbestell-Link nutzen oder Ihr
+          Konto löschen; nie bestätigte Adressen 30 Tage. Links an Ihren Steuerberater: 14 Tage gültig.
         </li>
         <li>Es bleibt nur ein Löschvermerk mit einer zufälligen Kennung.</li>
       </ul>

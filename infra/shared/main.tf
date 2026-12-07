@@ -39,12 +39,33 @@ locals {
   build_environment = "dev"
   # Roles an environment's pipeline may hand out, and only to its own app identity.
   data_roles = {
-    storage_blob  = "ba92f5b4-2d11-453d-a403-e96b0029c9fe" # Storage Blob Data Contributor
-    storage_queue = "974c5e8b-45b9-4653-ba55-5f855dd0fb88" # Storage Queue Data Contributor
-    openai_user   = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd" # Cognitive Services OpenAI User
-    telemetry     = "3913510d-42f4-4e42-8a64-420c390055eb" # Monitoring Metrics Publisher (ADR-0025)
-    vault_reader  = "4633458b-17de-408a-b874-0445c86b69e6" # Key Vault Secrets User (ADR-0030)
+    storage_blob  = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"                  # Storage Blob Data Contributor
+    storage_queue = "974c5e8b-45b9-4653-ba55-5f855dd0fb88"                  # Storage Queue Data Contributor
+    openai_user   = "5e0bd9bd-7b93-4f28-af87-19fc36ad61bd"                  # Cognitive Services OpenAI User
+    telemetry     = "3913510d-42f4-4e42-8a64-420c390055eb"                  # Monitoring Metrics Publisher (ADR-0025)
+    vault_reader  = "4633458b-17de-408a-b874-0445c86b69e6"                  # Key Vault Secrets User (ADR-0030)
+    email_sender  = azurerm_role_definition.email_sender.role_definition_id # ADR-0032
   }
+}
+
+# Sending email keylessly (M6b, ADR-0032). The only built-in role, "Communication and Email Service
+# Owner", may also read and regenerate the access keys and delete; this one has just the three
+# permissions Microsoft documents for sending with Entra ID (SMTP authentication article). Assignable
+# only in the environments' resource groups.
+resource "azurerm_role_definition" "email_sender" {
+  name        = "Belegfluss email sender"
+  scope       = "/subscriptions/${data.azurerm_client_config.owner.subscription_id}"
+  description = "Send email through an Azure Communication Services resource with Entra ID (Belegfluss, ADR-0032)."
+
+  permissions {
+    actions = [
+      "Microsoft.Communication/CommunicationServices/Read",
+      "Microsoft.Communication/CommunicationServices/Write",
+      "Microsoft.Communication/EmailServices/write",
+    ]
+  }
+
+  assignable_scopes = [for group in data.azurerm_resource_group.environment : group.id]
 }
 
 data "azurerm_resource_group" "shared" {

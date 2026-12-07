@@ -32,6 +32,7 @@ locals {
 resource "azurerm_resource_provider_registration" "needed" {
   for_each = toset([
     "Microsoft.App",
+    "Microsoft.Communication", # M6b: sending email (ADR-0032)
     "Microsoft.ContainerRegistry",
     "Microsoft.DBforPostgreSQL",
     "Microsoft.KeyVault", # M6a: the email keys (ADR-0030)

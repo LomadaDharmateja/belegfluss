@@ -31,6 +31,15 @@ variable "images" {
   }
 }
 
+variable "email_out_enabled" {
+  description = <<-EOT
+    Email out (ADR-0032): let the API and the sweep job send email through Azure Communication Services.
+    GitHub variable EMAIL_OUT_ENABLED. Prod stays off until the mail domain is bound (M10).
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "automation_enabled" {
   description = <<-EOT
     Invoices by email (ADR-0031): run n8n and give the API its keys. Set to true (GitHub variable

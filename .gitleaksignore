@@ -8,3 +8,6 @@
 65c58bd71746c61e845358ade640ceb0be4d1d18:apps/api/tests/test_inbound.py:generic-api-key:426
 # The same test line in the next commit: the rule matched the word "token" before the sample strings (now local_part).
 bbfa2f4161a9902544670ace63d72e7b3f1a3600:apps/api/tests/test_inbound.py:generic-api-key:426
+# M6b: made-up link tokens in two web tests (now "x".repeat(22)).
+be64a882e8893c59dcd8e6e7e00245abc3969c91:apps/web/src/components/AccountantDownload.test.tsx:generic-api-key:7
+be64a882e8893c59dcd8e6e7e00245abc3969c91:apps/web/src/components/LinkAction.test.tsx:generic-api-key:7

@@ -4,13 +4,15 @@ In Azure the worker scales to zero when the queue is empty, so the sweep built i
 run. A scheduled Container Apps job runs this instead. It re-enqueues documents that have waited too
 long; the worker (woken up by the queue) then processes them. It also removes the files of deleted
 organisations that an account deletion left behind (ADR-0027), and old email-inbox rows: replay
-protection after 2 days, activity after 90 days (ADR-0031).
+protection after 2 days, activity after 90 days (ADR-0031). Last, it sends the emails that are due:
+daily notes and the accountant's monthly link (ADR-0032).
 """
 
 import logging
 from datetime import UTC, datetime
 
-from belegfluss import inbound
+from belegfluss import inbound, mail, notify
+from belegfluss.db import make_session_factory
 from belegfluss.settings import Settings
 from belegfluss.telemetry import setup_telemetry, tracer
 from belegfluss.worker import build
@@ -25,7 +27,22 @@ def run(settings: Settings) -> int:
     worker.remove_orphan_blobs()
     with worker.services.session_factory.begin() as session:
         inbound.purge_old(session, now)
+        notify.purge_unconfirmed(session, now)
+    send_due_emails(settings, now)
     return requeued
+
+
+def send_due_emails(settings: Settings, now: datetime) -> None:
+    sender = mail.sender_from_settings(settings)
+    if sender is None:
+        return
+    engine, session_factory = make_session_factory(
+        settings.database_url, settings.database_entra_auth
+    )
+    try:
+        notify.run_due(session_factory, sender, settings, now)
+    finally:
+        engine.dispose()
 
 
 def main() -> None:

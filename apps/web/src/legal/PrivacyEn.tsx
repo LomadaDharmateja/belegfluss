@@ -109,6 +109,34 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         <li>We store your address only as a hash. You can replace it or turn it off at any time.</li>
       </ul>
 
+      <h3>Emails from Belegfluss</h3>
+      <p>Only if you enter an address in the settings:</p>
+      <ul>
+        <li>
+          Notes for you: at most once a day, when new documents need your check. They contain counts and a
+          link, no invoice details.
+        </li>
+        <li>
+          Your accountant: once a month, a link to the previous month’s approved documents. Whoever has the
+          link can download them for 14 days, without an account. Turning the accountant off ends the link
+          at once.
+        </li>
+        <li>
+          Every address first gets a confirmation link (double opt-in). Until it is confirmed, we send it
+          nothing else. Every email has a link to stop further emails.
+        </li>
+        <li>
+          We store the address, its language and when it was confirmed. For your own notes the legal basis is
+          the contract (Art. 6 (1) (b) GDPR). Your accountant’s address is a third party’s data: we use it on
+          your instruction, to pass on the documents you want to share (Art. 6 (1) (f) GDPR, your legitimate
+          interest in your bookkeeping).
+        </li>
+        <li>
+          We send these emails with Azure Communication Services from Microsoft (section 9), which processes
+          them in the EU.
+        </li>
+      </ul>
+
       <h2>6. Reading with AI (Azure OpenAI)</h2>
       <p>
         We read PDFs and photos without an embedded e-invoice with an AI model in Microsoft Azure OpenAI.
@@ -165,7 +193,10 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
           <strong>Microsoft</strong> as processor, under Microsoft’s Products and Services Data Protection
           Addendum:
           <ul>
-            <li>Microsoft Azure: hosting, database, file storage and Azure OpenAI</li>
+            <li>
+              Microsoft Azure: hosting, database, file storage, Azure OpenAI, and Azure Communication Services
+              for emails from Belegfluss
+            </li>
             <li>Microsoft Entra External ID: sign-in</li>
           </ul>
           Locations: Ireland (North Europe region) and Germany. AI processing takes place in the EU.
@@ -206,6 +237,10 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         <li>
           Email inbox: the time and number of attachments of each email, 90 days; hashes that protect
           against replayed deliveries, 2 days; delivery logs at Mailgun, 1 day.
+        </li>
+        <li>
+          Addresses for emails from Belegfluss: until you turn them off, use the stop link or delete your
+          account; addresses never confirmed, 30 days. Links to your accountant: valid for 14 days.
         </li>
         <li>Only a deletion record with a random ID remains.</li>
       </ul>

@@ -294,7 +294,8 @@
       "not_editable": "Only invoices read by AI can be corrected. For e-invoices the XML is leading."
     },
     "export": {
-      "too_large": "Too many documents. Please choose a shorter period."
+      "too_large": "Too many documents. Please choose a shorter period.",
+      "invalid_link": "This download link is no longer valid."
     },
     "terms": {
       "required": "Please accept the current terms first.",
@@ -308,6 +309,12 @@
     },
     "inbound": {
       "unavailable": "Receiving invoices by email isn't set up yet."
+    },
+    "email": {
+      "unavailable": "Sending email isn't set up yet.",
+      "limit_reached": "Too many confirmation emails today. Please try again tomorrow.",
+      "send_failed": "The confirmation email couldn't be sent. Please try again.",
+      "invalid_link": "This link is no longer valid."
     }
   },
   "footer": {
@@ -381,5 +388,55 @@
     "recentAccepted": "{count, plural, =0 {no new invoice} one {# new invoice} other {# new invoices}}",
     "recentDuplicates": "{count, plural, one {# already there} other {# already there}}",
     "recentRejected": "{count, plural, one {# not an invoice} other {# not invoices}}"
+  },
+  "emailOut": {
+    "title": "Emails from Belegfluss",
+    "notes": {
+      "title": "Notes for you",
+      "hint": "At most once a day, from 7 am: when new documents need your check. Only counts and a link, no invoice details."
+    },
+    "accountant": {
+      "title": "Your accountant",
+      "hint": "On the 1st of each month, your accountant gets a link to last month's approved documents (originals and summary.csv). The link is valid for 14 days and needs no account."
+    },
+    "addressLabel": "Email address",
+    "send": "Send confirmation link",
+    "sendAgain": "Send the link again",
+    "change": "Change address",
+    "cancel": "Cancel",
+    "turnOff": "Turn off",
+    "linkSent": "We sent a confirmation link to {address}. Nothing else is sent until it is confirmed.",
+    "pending": "Waiting for confirmation: {address}. The link in our email is valid for 7 days.",
+    "confirmed": "On: {address}",
+    "lastLink": "Last link to your accountant: {month}, {downloads, plural, =0 {not downloaded yet} one {downloaded once} other {downloaded # times}}.",
+    "lastLinkSent": "Sent on {sent}, valid until {expires}.",
+    "lastLinkNotSent": "Not sent yet; it is tried again.",
+    "lastLinkRevoked": "No longer valid."
+  },
+  "emailLink": {
+    "confirm": {
+      "title": "Confirm your email address",
+      "working": "Confirming…",
+      "done": "Thank you: the address is confirmed.",
+      "invalid": "This link is no longer valid. It may have been used already or be older than 7 days.",
+      "error": "Something went wrong. Please try the link again later."
+    },
+    "stop": {
+      "title": "Stop emails",
+      "working": "Stopping…",
+      "done": "Done: this address gets no more emails from Belegfluss.",
+      "invalid": "This link is no longer valid. The emails may have been stopped already.",
+      "error": "Something went wrong. Please try the link again later."
+    },
+    "download": {
+      "title": "Documents for your bookkeeping",
+      "loading": "Loading…",
+      "intro": "{organization} shares its approved documents for {month}: {documents, plural, one {# document} other {# documents}}.",
+      "expires": "The link is valid until {date}.",
+      "current": "The file shows the documents as they are now: documents approved later for this month are included.",
+      "button": "Download ZIP",
+      "invalid": "This link is no longer valid. Please ask the business for a new one.",
+      "error": "Something went wrong. Please try again later."
+    }
   }
 }

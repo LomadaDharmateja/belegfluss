@@ -5,12 +5,12 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from belegfluss import __version__
+from belegfluss import __version__, mail
 from belegfluss.auth import JwksKeySource, TokenVerifier
 from belegfluss.db import make_session_factory
 from belegfluss.errors import AppError, handle_app_error
 from belegfluss.queue import DocumentQueue
-from belegfluss.routes import automation, documents, export, inbound, me
+from belegfluss.routes import automation, documents, email, export, inbound, me, public
 from belegfluss.schemas import HealthOut
 from belegfluss.settings import Settings
 from belegfluss.storage import BlobStore
@@ -35,6 +35,7 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
     )
     app.state.blob_store = BlobStore.from_settings(settings)
     app.state.queue = DocumentQueue.from_settings(settings)
+    app.state.email_sender = mail.sender_from_settings(settings)  # None = email out is off
     app.state.verifier = verifier or TokenVerifier(
         JwksKeySource(settings.auth_jwks_url),
         issuer=settings.auth_issuer,
@@ -59,4 +60,6 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
     app.include_router(export.router)
     app.include_router(inbound.router)
     app.include_router(automation.router)
+    app.include_router(email.router)
+    app.include_router(public.router)
     return app

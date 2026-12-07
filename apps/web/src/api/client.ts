@@ -12,6 +12,9 @@ export type UploadResult = components["schemas"]["UploadResult"];
 export type ErrorBody = components["schemas"]["ErrorBody"];
 export type MeOut = components["schemas"]["MeOut"];
 export type InboundStatusOut = components["schemas"]["InboundStatusOut"];
+export type EmailStatusOut = components["schemas"]["EmailStatusOut"];
+export type ExportLinkInfoOut = components["schemas"]["ExportLinkInfoOut"];
+export type EmailKind = "notes" | "accountant";
 export type ApiClient = ReturnType<typeof createClient<paths>>;
 
 export function createApiClient(baseUrl: string, getAccessToken: () => Promise<string>): ApiClient {
@@ -215,6 +218,88 @@ export async function issueInboundAddress(
 /** Turns the inbox off: the address stops working at once. */
 export function turnOffInbound(client: ApiClient, orgId: string): Promise<ActionOutcome> {
   return outcome(client.DELETE("/orgs/{org_id}/inbound/address", { params: { path: { org_id: orgId } } }));
+}
+
+/** Settings → Email notifications and Accountant (M6b, ADR-0032). */
+export async function fetchEmailStatus(
+  client: ApiClient,
+  orgId: string,
+): Promise<{ ok: true; status: EmailStatusOut } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.GET("/orgs/{org_id}/email", { params: { path: { org_id: orgId } } });
+    return data ? { ok: true, status: data } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+/** Sets or changes an address; the server sends it a confirmation link (double opt-in). */
+export function setEmailAddress(
+  client: ApiClient,
+  orgId: string,
+  kind: EmailKind,
+  address: string,
+  language: "de" | "en",
+): Promise<ActionOutcome> {
+  return outcome(
+    client.PUT("/orgs/{org_id}/email/{kind}", {
+      params: { path: { org_id: orgId, kind } },
+      body: { address, language },
+    }),
+  );
+}
+
+/** Stops these emails; for the accountant, open download links stop working at once. */
+export function turnOffEmail(client: ApiClient, orgId: string, kind: EmailKind): Promise<ActionOutcome> {
+  return outcome(client.DELETE("/orgs/{org_id}/email/{kind}", { params: { path: { org_id: orgId, kind } } }));
+}
+
+// --- Pages behind links in emails: no sign-in; the token is the key (M6b, ADR-0032) ---
+
+/** A client without sign-in, for the pages that links in Belegfluss emails open. */
+export function createPublicClient(baseUrl: string): ApiClient {
+  return createClient<paths>({ baseUrl });
+}
+
+/**
+ * The token from a link's fragment ("#..."). Browsers never send the fragment to a server, and the
+ * token goes to the API in a request body, so it doesn't appear in any request log.
+ */
+export function tokenFromHash(hash: string): string | null {
+  const token = hash.replace(/^#/, "");
+  return /^[A-Za-z0-9_-]{16,64}$/.test(token) ? token : null;
+}
+
+export function confirmEmail(client: ApiClient, token: string): Promise<ActionOutcome> {
+  return outcome(client.POST("/public/email/confirm", { body: { token } }));
+}
+
+export function stopEmails(client: ApiClient, token: string): Promise<ActionOutcome> {
+  return outcome(client.POST("/public/email/stop", { body: { token } }));
+}
+
+export async function fetchExportLink(
+  client: ApiClient,
+  token: string,
+): Promise<{ ok: true; info: ExportLinkInfoOut } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.POST("/public/exports/info", { body: { token } });
+    return data ? { ok: true, info: data } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+export async function downloadByLink(
+  client: ApiClient,
+  token: string,
+): Promise<{ ok: true; zip: Blob } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.POST("/public/exports/download", { body: { token }, parseAs: "blob" });
+    return data ? { ok: true, zip: data as Blob } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
 }
 
 /** The signed-in user's organisation, or that they must accept the current terms first (M5b). */

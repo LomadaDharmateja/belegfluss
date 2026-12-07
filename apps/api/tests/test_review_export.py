@@ -307,7 +307,7 @@ def test_csv_cells_from_invoices_cannot_become_formulas(
 def test_too_large_export_is_refused(
     client: TestClient, user: SignedInUser, worker: Worker, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("belegfluss.routes.export.MAX_DOCUMENTS", 1)
+    monkeypatch.setattr("belegfluss.export.MAX_DOCUMENTS", 1)
     for _ in range(2):
         client.post(
             path(user, ai_document(client, worker, user), "/approve"), headers=user.headers, json={}
