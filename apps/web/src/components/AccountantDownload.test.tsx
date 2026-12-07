@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { AccountantDownload } from "./AccountantDownload";
 
-const TOKEN = "dvnVnA6niV__yWVmVbRMOg";
+const TOKEN = "x".repeat(22); // a made-up link token (22 URL-safe characters)
 const INFO = {
   organization: "Muster GmbH",
   period_start: "2026-11-01",

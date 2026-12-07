@@ -4,7 +4,7 @@ import { tokenFromHash } from "@/api/client";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { LinkAction } from "./LinkAction";
 
-const TOKEN = "dvnVnA6niV__yWVmVbRMOg";
+const TOKEN = "x".repeat(22); // a made-up link token (22 URL-safe characters)
 
 afterEach(() => window.history.replaceState(null, "", "/"));
 
