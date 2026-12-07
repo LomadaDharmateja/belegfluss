@@ -13,7 +13,7 @@ locals {
     "?sslmode=require",
   ])
   # Same settings for the API, the worker and the jobs (one image, ADR-0004).
-  backend_env = {
+  backend_env = merge({
     BELEGFLUSS_DATABASE_URL        = local.database_url
     BELEGFLUSS_DATABASE_ENTRA_AUTH = "true"
     BELEGFLUSS_STORAGE_ACCOUNT     = azurerm_storage_account.main.name
@@ -21,7 +21,8 @@ locals {
     AZURE_TOKEN_CREDENTIALS        = "ManagedIdentityCredential"
     # Not a secret (ADR-0025): ingestion also needs an Entra token, because key sign-in is off.
     APPLICATIONINSIGHTS_CONNECTION_STRING = nonsensitive(azurerm_application_insights.main.connection_string)
-  }
+    BELEGFLUSS_WEB_URL                    = local.web_url # links in emails (ADR-0032)
+  }, local.email_env)
 }
 
 resource "azurerm_container_app" "api" {
