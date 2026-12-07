@@ -24,7 +24,9 @@ import torch
 from PIL import Image
 
 
-def conversation(record: dict, instructions: str, data: Path, with_answer: bool) -> tuple[list[dict], list[Image.Image]]:
+def conversation(
+    record: dict, instructions: str, data: Path, with_answer: bool
+) -> tuple[list[dict], list[Image.Image]]:
     """The chat as the processor's template wants it, and the images in the same order."""
     images = [Image.open(data / name).convert("RGB") for name in record["images"]]
     user = [{"type": "text", "text": record["text"]}] + [{"type": "image"} for _ in images]
@@ -64,7 +66,9 @@ class Collator:
         if not text.startswith(prompt_text):
             raise RuntimeError("the chat template changed the prompt when the answer was added")
         encoded = self.processor(text=[text], images=images or None, return_tensors="pt")
-        prompt_length = self.processor(text=[prompt_text], images=images or None, return_tensors="pt")["input_ids"].shape[1]
+        prompt_length = self.processor(text=[prompt_text], images=images or None, return_tensors="pt")[
+            "input_ids"
+        ].shape[1]
         if encoded["input_ids"].shape[1] > self.max_length:
             raise RuntimeError(f"{record['id']}: {encoded['input_ids'].shape[1]} tokens > {self.max_length}")
         labels = encoded["input_ids"].clone()
@@ -134,7 +138,7 @@ def main() -> None:
         num_train_epochs=config["epochs"],
         learning_rate=config["learning_rate"],
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=0.05,  # Transformers 5: a fraction of all steps (warmup_ratio is gone)
         weight_decay=0.0,
         max_grad_norm=1.0,
         fp16=True,  # T4: no bfloat16
@@ -150,9 +154,7 @@ def main() -> None:
         seed=config["seed"],
     )
     started = time.monotonic()
-    trainer = Trainer(
-        model=model, args=training, train_dataset=train, eval_dataset=validation, data_collator=collator
-    )
+    trainer = Trainer(model=model, args=training, train_dataset=train, eval_dataset=validation, data_collator=collator)
     trainer.train()
     minutes = (time.monotonic() - started) / 60
     adapter = args.out / "adapter"

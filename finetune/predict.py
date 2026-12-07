@@ -19,6 +19,7 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 PORT = 8000
 MAX_MODEL_LEN = 16384
@@ -52,7 +53,7 @@ def start_server(model: str, revision: str | None, extra: list[str]) -> tuple[su
         *extra,
     ]  # fmt: skip
     started = time.monotonic()
-    server = subprocess.Popen(command)  # noqa: S603 (fixed command)
+    server = subprocess.Popen(command)
     deadline = started + 1800
     while time.monotonic() < deadline:
         if server.poll() is not None:
@@ -89,46 +90,58 @@ def main() -> None:
 
     server, startup = start_server(args.model, args.revision, args.vllm_arg)
     client = OpenAI(base_url=f"http://localhost:{PORT}/v1", api_key="local", timeout=300)
-    out = Path(f"predictions-{args.name}.jsonl").open("w", encoding="utf-8")
     try:
-        for number, record in enumerate(records, start=1):
-            started = time.perf_counter()
-            result: dict = {"id": record["id"]}
-            try:
-                response = client.chat.completions.create(
-                    model="belegfluss-invoice",
-                    messages=messages(record, instructions, args.data),
-                    response_format={
-                        "type": "json_schema",
-                        "json_schema": {"name": "ExtractedInvoice", "schema": schema, "strict": True},
-                    },
-                    max_tokens=MAX_OUTPUT_TOKENS,
-                    temperature=0,
-                )
-                choice = response.choices[0]
-                result |= {
-                    "answer": choice.message.content,
-                    "finish_reason": choice.finish_reason,
-                    "prompt_tokens": response.usage.prompt_tokens,
-                    "completion_tokens": response.usage.completion_tokens,
-                }
-            except Exception as exc:  # recorded, the run goes on
-                result["error"] = type(exc).__name__
-            result["seconds"] = round(time.perf_counter() - started, 2)
-            out.write(json.dumps(result) + "\n")
-            out.flush()
-            print(f"{number:>4}/{len(records)} {record['id']:<40} {result['seconds']:>6.1f}s "
-                  f"{result.get('finish_reason') or result.get('error')}", flush=True)
+        with Path(f"predictions-{args.name}.jsonl").open("w", encoding="utf-8") as out:
+            answer_all(client, records, instructions, schema, args.data, out)
     finally:
-        out.close()
         server.terminate()
     import vllm
 
     Path(f"server-{args.name}.json").write_text(
-        json.dumps({"model": args.model, "revision": args.revision, "startup_seconds": round(startup, 1),
-                    "vllm": vllm.__version__, "documents": len(records)}, indent=1),
+        json.dumps(
+            {
+                "model": args.model,
+                "revision": args.revision,
+                "startup_seconds": round(startup, 1),
+                "vllm": vllm.__version__,
+                "documents": len(records),
+            },
+            indent=1,
+        ),
         encoding="utf-8",
     )
+
+
+def answer_all(client: Any, records: list[dict], instructions: str, schema: dict, data: Path, out: Any) -> None:
+    """One request per document, as the API sends it; a failure is recorded and the run goes on."""
+    for number, record in enumerate(records, start=1):
+        started = time.perf_counter()
+        result: dict = {"id": record["id"]}
+        try:
+            response = client.chat.completions.create(
+                model="belegfluss-invoice",
+                messages=messages(record, instructions, data),
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": "ExtractedInvoice", "schema": schema, "strict": True},
+                },
+                max_tokens=MAX_OUTPUT_TOKENS,
+                temperature=0,
+            )
+            choice = response.choices[0]
+            result |= {
+                "answer": choice.message.content,
+                "finish_reason": choice.finish_reason,
+                "prompt_tokens": response.usage.prompt_tokens,
+                "completion_tokens": response.usage.completion_tokens,
+            }
+        except Exception as exc:  # noqa: BLE001 (any server error is recorded)
+            result["error"] = type(exc).__name__
+        result["seconds"] = round(time.perf_counter() - started, 2)
+        out.write(json.dumps(result) + "\n")
+        out.flush()
+        status = result.get("finish_reason") or result.get("error")
+        print(f"{number:>4}/{len(records)} {record['id']:<40} {result['seconds']:>6.1f}s {status}", flush=True)
 
 
 if __name__ == "__main__":

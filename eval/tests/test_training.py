@@ -1,4 +1,6 @@
+import importlib.util
 from decimal import Decimal
+from pathlib import Path
 
 from belegfluss.extraction import prompt
 from belegfluss.extraction.prepare import Prepared
@@ -7,7 +9,7 @@ from belegfluss.reading.model import Line, Party, Totals
 
 from belegfluss_eval import manifest
 from belegfluss_eval.dataset import synthetic, training
-from belegfluss_eval.paths import MANIFEST
+from belegfluss_eval.paths import MANIFEST, REPO
 
 
 def test_training_uses_only_official_files_of_the_dev_split() -> None:
@@ -60,3 +62,21 @@ def test_a_record_holds_exactly_the_production_prompt() -> None:
     assert record["text"] == prompt.text_part(prepared)
     assert record["images"] == ["images/train-x-1.png"]
     assert record["target"]["number"] == "42"
+
+
+def test_the_kaggle_jobs_send_exactly_the_api_prompt(tmp_path: Path) -> None:
+    """finetune/predict.py has no project code; its messages must equal the API's."""
+    spec = importlib.util.spec_from_file_location("predict", REPO / "finetune" / "predict.py")
+    assert spec and spec.loader
+    predict = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(predict)
+    prepared = Prepared(
+        images=[("image/png", b"page-1"), ("image/jpeg", b"photo")], text="Rechnung 42", pages=2
+    )
+    labels = InvoiceModel(number="42", totals=Totals(gross=Decimal("10.00")))
+    record = training.record("x", "g", "synthetic", "letter-de", "original", prepared, labels)
+    for name, (_, data) in zip(record["images"], prepared.images, strict=True):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_bytes(data)
+    sent = predict.messages(record, prompt.INSTRUCTIONS, tmp_path)
+    assert sent == prompt.chat_messages(prepared)
