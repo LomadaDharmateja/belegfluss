@@ -4,8 +4,11 @@
 
 > **Status: live for a free pilot: [Belegfluss](https://web.proudsmoke-e66602ef.northeurope.azurecontainerapps.io)
 > (German and English; sign in with a one-time code by email).** M5b (2026-12-04) added what real users need:
-> Impressum, privacy policy, terms with a data processing agreement, and self-service export and deletion. Next is
-> the pilot with the first users (M5c). Dev and prod run on Azure (Container Apps, North Europe), created with
+> Impressum, privacy policy, terms with a data processing agreement, and self-service export and deletion. M6a
+> (2026-12-07) added invoices by email: a secret forwarding address per inbox, a headless n8n that scales to zero,
+> and Key Vault. It is verified on dev with simulated emails, and it goes live with the mail domain before the public
+> launch (M10). The pilot is paused until then ([ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)).
+> Dev and prod run on Azure (Container Apps, North Europe), created with
 > Terraform and released by GitHub Actions without any secret; prod gets the images dev tested, after an approval.
 > Traces, alerts and a dashboard in Application Insights (M5a). XRechnung and ZUGFeRD invoices are read exactly and
 > checked by the official KoSIT validator. Plain PDFs and photos are read by AI (Azure OpenAI, EU Data Zone,
@@ -13,7 +16,7 @@
 > accountant. AI reading is measured on 206 labelled documents, and a CI gate blocks changes that make it worse.
 > See [PLAN.md](PLAN.md) and the milestones [M1](docs/milestones/M1.md), [M2a](docs/milestones/M2a.md),
 > [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md), [M4b](docs/milestones/M4b.md),
-> [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md).
+> [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md).
 
 ## The problem
 
@@ -29,7 +32,7 @@ an invoice is correct.
 
 ## What Belegfluss will do
 
-1. Receive invoices: upload, later by email forwarding.
+1. Receive invoices: upload, and email forwarding (built in M6a; live with the mail domain in M10).
 2. Read structured e-invoices (XRechnung UBL/CII, ZUGFeRD/Factur-X) **directly from the XML**.
 3. Extract data from plain PDFs and images with an LLM pipeline. Every extracted field is checked by code, and
    uncertain fields go to a human review step.

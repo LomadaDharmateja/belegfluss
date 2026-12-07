@@ -1246,3 +1246,52 @@ this fix creates the n8n app, then comes the dev check with a simulated email.
    - If not: M6a closes with the real forward marked as not done.
 2. `M6a.md` (three parts plus the claims audit) and COSTS, then M6b.
 
+## 2026-12-07 — M6a closed; n8n kept each email for up to an hour (fixed)
+
+**Owner decision: the owner buys the mail domain now and binds it later.**
+- The owner asked to bind it after M10.
+- **I recommended doing it in M10, before the public posts,** because invited users will try forwarding.
+- Recorded in PLAN under M10, together with the DPMA name check (risk L7). The owner can still move it.
+
+**Found while writing the claims audit: n8n's "save no run data" only soft-deletes (n8n 3.4.4).**
+- **How it was found:** a simulated email to a local container.
+- **What was left after one email:**
+  - `execution_entity` and `execution_data` each had 1 row, with `deletedAt` set
+  - the attachment file sat in `storage/workflows/…/executions/1/binary_data/`
+  - the sender, subject and Message-Id were readable in the WAL
+- **Why (read in the image's own code):** a cleanup erases soft-deleted runs only once they are 1 hour old
+  (`EXECUTIONS_DATA_HARD_DELETE_BUFFER`). It runs every 15 minutes (`EXECUTIONS_DATA_PRUNE_HARD_DELETE_INTERVAL`).
+  Its hard delete also removes the binary data.
+- **The fix:** buffer `0` and every `1` minute.
+- **Regression test first:** `test_n8n_keeps_no_copy_of_an_email` copies n8n's data folder out of the container and
+  counts runs and files.
+  - **Before the fix:** it failed with 2 runs and 2 files after 150 s.
+  - **After:** it passes (58 s).
+- **Verified by hand:** 80 s after an email, 0 runs and 0 files, and the attachment was gone. Fragments of the sender,
+  subject and Message-Id stayed in unused pages of `database.sqlite`.
+  - SQLite doesn't overwrite deleted rows, and n8n has no setting for that.
+  - On Azure they live until the replica stops, at most about 15 minutes after the last email.
+  - ADR-0030 has a dated update, and the legal README has open point 8.
+- **A false start:** my first check sent the email before n8n had registered the workflow (404), so it proved
+  nothing. Repeated after waiting for registration.
+
+**More checks for the audit:**
+- **At most 10 attachments:**
+  - This was only in the workflow's code before. Now `test_at_most_ten_attachments_are_taken_from_one_email` (12
+    PDFs → `r1`–`r10`) covers it.
+  - All 8 workflow tests pass (76 s).
+- **The export round trip:** `scripts/n8n/export-workflows.sh` against a local n8n wrote `inbound-email.json` back
+  with no diff. It ran in a separate Compose project (`bf-export-check`), removed afterwards with its volumes.
+- **The registry:** Standard tier, 3.6 GB used of the 100 GB included.
+- **A new caveat:** n8n accepts at most 32 MB per post (`N8N_PAYLOAD_SIZE_MAX`), so a larger email is refused and
+  Mailgun retries it. Mailgun's own limit is checked in M10.
+
+**Docs:**
+- `docs/milestones/M6a.md`: the three parts, plus a claims audit of 25 claims. One was wrong and fixed: "n8n keeps no
+  run history". One stays open for M10: the real forward.
+- COSTS (M6a measured), PLAN (M6a done; the domain binding added to M10), and the README status, which still said
+  the pilot was next.
+
+**Next:** M6b, email out (reminders, the accountant export). Sending also needs a domain, so the first M6b decision
+is how to build and test it before M10.
+
