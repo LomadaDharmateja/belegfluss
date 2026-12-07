@@ -294,7 +294,8 @@
       "not_editable": "Nur per KI gelesene Rechnungen können korrigiert werden. Bei E-Rechnungen ist das XML maßgeblich."
     },
     "export": {
-      "too_large": "Zu viele Dokumente. Bitte wähle einen kürzeren Zeitraum."
+      "too_large": "Zu viele Dokumente. Bitte wähle einen kürzeren Zeitraum.",
+      "invalid_link": "Dieser Download-Link ist nicht mehr gültig."
     },
     "terms": {
       "required": "Bitte stimme zuerst den aktuellen Nutzungsbedingungen zu.",
@@ -308,6 +309,12 @@
     },
     "inbound": {
       "unavailable": "Der Empfang per E-Mail ist noch nicht eingerichtet."
+    },
+    "email": {
+      "unavailable": "Der Versand von E-Mails ist noch nicht eingerichtet.",
+      "limit_reached": "Heute wurden zu viele Bestätigungs-E-Mails gesendet. Bitte versuchen Sie es morgen noch einmal.",
+      "send_failed": "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal.",
+      "invalid_link": "Dieser Link ist nicht mehr gültig."
     }
   },
   "footer": {
@@ -381,5 +388,55 @@
     "recentAccepted": "{count, plural, =0 {keine neue Rechnung} one {# neue Rechnung} other {# neue Rechnungen}}",
     "recentDuplicates": "{count, plural, one {# schon vorhanden} other {# schon vorhanden}}",
     "recentRejected": "{count, plural, one {# keine Rechnung} other {# keine Rechnungen}}"
+  },
+  "emailOut": {
+    "title": "E-Mails von Belegfluss",
+    "notes": {
+      "title": "Hinweise für Sie",
+      "hint": "Höchstens einmal am Tag, ab 7 Uhr: wenn neue Belege Ihre Prüfung brauchen. Nur Anzahlen und ein Link, keine Rechnungsdaten."
+    },
+    "accountant": {
+      "title": "Ihr Steuerberater",
+      "hint": "Am 1. jedes Monats erhält Ihr Steuerberater einen Link zu den freigegebenen Belegen des Vormonats (Originale und summary.csv). Der Link gilt 14 Tage und braucht kein Konto."
+    },
+    "addressLabel": "E-Mail-Adresse",
+    "send": "Bestätigungslink senden",
+    "sendAgain": "Link erneut senden",
+    "change": "Adresse ändern",
+    "cancel": "Abbrechen",
+    "turnOff": "Ausschalten",
+    "linkSent": "Wir haben einen Bestätigungslink an {address} gesendet. Bis zur Bestätigung senden wir nichts weiter.",
+    "pending": "Wartet auf Bestätigung: {address}. Der Link in unserer E-Mail gilt 7 Tage.",
+    "confirmed": "An: {address}",
+    "lastLink": "Letzter Link an Ihren Steuerberater: {month}, {downloads, plural, =0 {noch nicht heruntergeladen} one {einmal heruntergeladen} other {#-mal heruntergeladen}}.",
+    "lastLinkSent": "Gesendet am {sent}, gültig bis {expires}.",
+    "lastLinkNotSent": "Noch nicht gesendet; wird erneut versucht.",
+    "lastLinkRevoked": "Nicht mehr gültig."
+  },
+  "emailLink": {
+    "confirm": {
+      "title": "E-Mail-Adresse bestätigen",
+      "working": "Wird bestätigt …",
+      "done": "Danke: Die Adresse ist bestätigt.",
+      "invalid": "Dieser Link ist nicht mehr gültig. Vielleicht wurde er schon benutzt oder ist älter als 7 Tage.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie den Link später noch einmal."
+    },
+    "stop": {
+      "title": "E-Mails abbestellen",
+      "working": "Wird abbestellt …",
+      "done": "Erledigt: Diese Adresse erhält keine E-Mails von Belegfluss mehr.",
+      "invalid": "Dieser Link ist nicht mehr gültig. Vielleicht sind die E-Mails schon abbestellt.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie den Link später noch einmal."
+    },
+    "download": {
+      "title": "Belege für die Buchhaltung",
+      "loading": "Wird geladen …",
+      "intro": "{organization} stellt Ihnen die freigegebenen Belege für {month} bereit: {documents, plural, one {# Beleg} other {# Belege}}.",
+      "expires": "Der Link gilt bis {date}.",
+      "current": "Die Datei zeigt den aktuellen Stand: Später freigegebene Belege dieses Monats sind enthalten.",
+      "button": "ZIP herunterladen",
+      "invalid": "Dieser Link ist nicht mehr gültig. Bitte fragen Sie das Unternehmen nach einem neuen.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später noch einmal."
+    }
   }
 }

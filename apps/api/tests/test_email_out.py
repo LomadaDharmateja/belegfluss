@@ -468,6 +468,21 @@ def test_the_account_export_holds_the_addresses_and_deletion_removes_them(
         assert session.scalars(select(EmailRecipient)).all() == []
 
 
+def test_addresses_never_confirmed_are_deleted_after_30_days(
+    client: TestClient, user: SignedInUser, fake: FakeSender
+) -> None:
+    request(client, user, "notes", ME)
+    confirm(client, fake, user, "accountant", ACCOUNTANT)
+    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+        session.execute(
+            update(EmailRecipient).values(confirm_sent_at=datetime.now(UTC) - timedelta(days=31))
+        )
+    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+        notify.purge_unconfirmed(session, datetime.now(UTC))
+    assert status(client, user)["notes"] is None  # never confirmed: gone
+    assert status(client, user)["accountant"] is not None  # confirmed: kept
+
+
 # --- The scheduled job ----------------------------------------------------------------------------
 
 

@@ -27,6 +27,7 @@ def run(settings: Settings) -> int:
     worker.remove_orphan_blobs()
     with worker.services.session_factory.begin() as session:
         inbound.purge_old(session, now)
+        notify.purge_unconfirmed(session, now)
     send_due_emails(settings, now)
     return requeued
 

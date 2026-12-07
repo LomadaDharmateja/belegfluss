@@ -74,3 +74,4 @@ __queuestorage__/
 
 # n8n export staging (scripts/n8n/export-workflows.sh removes it)
 .n8n-export/
+.local-mail/

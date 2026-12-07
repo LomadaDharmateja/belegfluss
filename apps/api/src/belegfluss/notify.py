@@ -13,10 +13,11 @@ note waits for the next day. Logs carry IDs and counts only.
 import hashlib
 import logging
 import secrets
+import uuid
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from belegfluss import audit, export, mail
@@ -29,6 +30,7 @@ logger = logging.getLogger(__name__)
 BERLIN = ZoneInfo("Europe/Berlin")
 SEND_HOUR = 7
 CONFIRM_VALID = timedelta(days=7)
+UNCONFIRMED_KEPT = timedelta(days=30)  # then a never-confirmed address is deleted
 LINK_VALID = timedelta(days=14)
 LINK_ATTEMPTS = 3
 NEEDS_CHECK = (DocumentStatus.NEEDS_REVIEW, DocumentStatus.FAILED)
@@ -53,6 +55,16 @@ def previous_month(today: date) -> tuple[date, date]:
     return end.replace(day=1), end
 
 
+def purge_unconfirmed(session: Session, now: datetime) -> None:
+    """Addresses never confirmed are deleted after 30 days (privacy policy, section 10)."""
+    session.execute(
+        delete(EmailRecipient).where(
+            EmailRecipient.confirmed_at.is_(None),
+            EmailRecipient.confirm_sent_at < now - UNCONFIRMED_KEPT,
+        )
+    )
+
+
 def run_due(
     session_factory: sessionmaker[Session], sender: EmailSender, settings: Settings, now: datetime
 ) -> None:
@@ -63,7 +75,7 @@ def run_due(
         send_links(session, sender, settings, now)
 
 
-def _count_needing_check(session: Session, org_id: object, since: datetime | None = None) -> int:
+def _count_needing_check(session: Session, org_id: uuid.UUID, since: datetime | None = None) -> int:
     query = select(func.count()).where(Document.org_id == org_id, Document.status.in_(NEEDS_CHECK))
     if since is not None:
         query = query.where(Document.status_changed_at > since)
