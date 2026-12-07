@@ -4,11 +4,17 @@
 FROM n8nio/n8n:3.4.4@sha256:239af82b5092901ccf086942e1312a535faf6e329053ba653dad310eba119d19
 
 # No editor, no run history (no invoice data stays in n8n), no telemetry to n8n.
+# "none" only marks a finished run as deleted; the run (the whole email) and its attachment files are
+# erased by a cleanup that by default waits 1 hour and runs every 15 minutes. Buffer 0 and every
+# minute: gone within about a minute (test_n8n_keeps_no_copy_of_an_email). SQLite doesn't overwrite
+# what it deletes, so traces stay in unused database pages until the replica stops (ADR-0030).
 ENV N8N_DISABLE_UI=true \
     EXECUTIONS_DATA_SAVE_ON_SUCCESS=none \
     EXECUTIONS_DATA_SAVE_ON_ERROR=none \
     EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=false \
     EXECUTIONS_DATA_SAVE_ON_PROGRESS=false \
+    EXECUTIONS_DATA_HARD_DELETE_BUFFER=0 \
+    EXECUTIONS_DATA_PRUNE_HARD_DELETE_INTERVAL=1 \
     N8N_DIAGNOSTICS_ENABLED=false \
     N8N_VERSION_NOTIFICATIONS_ENABLED=false \
     N8N_TEMPLATES_ENABLED=false \

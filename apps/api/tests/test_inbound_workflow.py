@@ -10,16 +10,22 @@ Slow (pulls n8n, about 375 MB, once), so it runs only when BELEGFLUSS_WORKFLOW_T
 
 import hashlib
 import hmac
+import io
 import json
 import os
 import secrets
 import socket
+import sqlite3
 import subprocess
 import sys
+import tarfile
+import tempfile
 import threading
 import time
 import uuid
 from collections.abc import Iterator
+from contextlib import closing
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -86,7 +92,7 @@ def api(migrated_db: str, azurite_connection_string: str) -> Iterator[Any]:
 
 
 @pytest.fixture(scope="module")
-def n8n(api: Any) -> Iterator[str]:
+def n8n_container(api: Any) -> Iterator[DockerContainer]:
     """The automation image, built from automation/n8n like the release pipeline does."""
     subprocess.run(  # noqa: S603
         ["docker", "build", "--quiet", "--tag", IMAGE, "automation/n8n"],  # noqa: S607
@@ -102,12 +108,18 @@ def n8n(api: Any) -> Iterator[str]:
         .with_kwargs(extra_hosts={"host.docker.internal": "host-gateway"})
     )
     with container:
-        url = (
-            f"http://{container.get_container_host_ip().replace('localhost', '127.0.0.1')}"
-            f":{container.get_exposed_port(5678)}/webhook/inbound-email"
-        )
-        _wait_until_registered(url)
-        yield url
+        yield container
+
+
+@pytest.fixture(scope="module")
+def n8n(n8n_container: DockerContainer) -> str:
+    """The webhook URL, once n8n has registered the workflow."""
+    url = (
+        f"http://{n8n_container.get_container_host_ip().replace('localhost', '127.0.0.1')}"
+        f":{n8n_container.get_exposed_port(5678)}/webhook/inbound-email"
+    )
+    _wait_until_registered(url)
+    return url
 
 
 def _wait_until_registered(url: str) -> None:
@@ -260,3 +272,44 @@ def test_an_email_without_attachments_shows_in_the_activity(
     with api.state.session_factory() as session:
         (email,) = _emails(session, org_id)
         assert (email.accepted, email.duplicates, email.rejected) == (0, 0, 0)
+
+
+def test_at_most_ten_attachments_are_taken_from_one_email(
+    n8n: str, api: Any, address: tuple[str, uuid.UUID]
+) -> None:
+    recipient, org_id = address
+    pdfs = [(f"r{n}.pdf", PDF + str(n).encode(), "application/pdf") for n in range(1, 13)]
+    response = mailgun_post(n8n, recipient, pdfs, message_id="<twelve@supplier.example>")
+    assert response.status_code == 200, response.text
+    names = sorted(d.original_filename for d in _documents(api, org_id))
+    assert names == sorted(f"r{n}.pdf" for n in range(1, 11))
+
+
+def _stored_runs_and_files(container: DockerContainer) -> tuple[int, int]:
+    """n8n's runs in its database (soft-deleted ones included) and its run files (attachments)."""
+    stream, _ = container.get_wrapped_container().get_archive("/home/node/.n8n")
+    with tempfile.TemporaryDirectory() as folder:
+        with tarfile.open(fileobj=io.BytesIO(b"".join(stream))) as archive:
+            archive.extractall(folder, filter="data")
+        home = Path(folder, ".n8n")
+        files = sum(1 for path in (home / "storage").rglob("*") if path.is_file())
+        with closing(sqlite3.connect(home / "database.sqlite")) as database:
+            (runs,) = database.execute("SELECT count(*) FROM execution_entity").fetchone()
+    return runs, files
+
+
+def test_n8n_keeps_no_copy_of_an_email(
+    n8n: str, n8n_container: DockerContainer, address: tuple[str, uuid.UUID]
+) -> None:
+    """The privacy policy says the sender, subject and text are not stored. n8n first only marks a
+    finished run as deleted; the run, with the whole email and its attachments, must be gone
+    within about a minute (EXECUTIONS_DATA_HARD_DELETE_BUFFER=0, checked every minute)."""
+    recipient, _ = address
+    response = mailgun_post(n8n, recipient, [("rechnung.xml", XRECHNUNG, "application/xml")])
+    assert response.status_code == 200, response.text
+
+    deadline = time.monotonic() + 150
+    while (stored := _stored_runs_and_files(n8n_container)) != (0, 0):
+        if time.monotonic() > deadline:
+            pytest.fail(f"n8n still holds runs and files (runs, files): {stored}")
+        time.sleep(5)

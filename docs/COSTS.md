@@ -60,11 +60,27 @@ Prices from the [Azure Retail Prices API](https://prices.azure.com/api/retail/pr
 | Container app `automation` (n8n), 0.75 vCPU / 1.5 GiB, min 0 | active vCPU €0.000022/s; idle vCPU and memory €0.000003/s; inside the free grant | wakes per email for about 15 minutes (the cooldown): about 700 vCPU-s and 1,350 GiB-s each | 0 within the free grant |
 | Key Vault (Standard) | €0.0273 per 10,000 operations, no fixed fee | Container Apps reads 2 secrets per app start and refresh | ≈ 0 |
 | Mailgun Free, EU region | $0 | 1 inbound route, up to 100 emails a day | 0 |
-| **The owner's decision at the end of M6a:** a mail domain | INWX .de: €4.71 in year 1, €3.60 a year after | needed only for real forwarding | ≈ 0.40 |
+| **The owner's decision (2026-12-07: buy, bind in M10):** a mail domain | INWX .de: €4.71 in year 1, €3.60 a year after | needed only for real forwarding | ≈ 0.40 |
 | **Not chosen:** n8n always on, per environment | idle rates around the clock | 0.5–0.75 vCPU | ≈ 4–6 |
 | **Not chosen:** Azure Communication Services email with an Azure-managed domain | €0.0002 per email | outbound only, 10 emails an hour, no increase possible | — |
 
 **Total: about €0 a month for Azure.** The domain, if bought, adds about €4.71 once in the first year.
+
+## M6a: what was created and measured (2026-12-07)
+
+- **Created:**
+  - per environment: a Key Vault (Standard) and the identity `id-belegfluss-automation-<env>`, with its role
+    assignments (no charge)
+  - on dev only: the app `automation` (n8n). Prod stays without it until the mail domain is bound (M10).
+- **The wake time per email was measured on dev:**
+  - about 1 minute to start (89.8 s to the first answer with the API also asleep)
+  - then the 15-minute cooldown
+- **So about 720 vCPU-s and 1,440 GiB-s per wake.** The monthly free grant (180,000 vCPU-s and 360,000 GiB-s per
+  subscription) covers about 250 wakes, before the other apps' use.
+- **Registry:** 3.6 GB used of the 100 GB the Standard tier includes. New n8n images share their large base layers.
+- **Domain:** not bought yet. The owner buys it and binds it in M10.
+- **Actual charges:** Cost Management lags 1–2 days, so they're read at the start of M6b. The expectation is €0
+  beyond the AI calls of the dev check: one official test PDF, about a cent.
 
 ## M5b: data rights and legal pages (2026-12-04)
 

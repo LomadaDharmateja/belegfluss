@@ -154,3 +154,22 @@ wakes n8n. The retry about 10 minutes later reaches a warm n8n and is stored, so
   after a short timeout. Any further retry is answered "already there", so this is harmless.
 - **The mail service's real timeout** is checked in its logs on prod, once a domain exists.
 
+**Found while verifying: "save no run data" only soft-deletes in n8n 3.4.4.**
+- **What happened:** with `EXECUTIONS_DATA_SAVE_ON_SUCCESS/ERROR=none`, n8n marks a finished run as deleted.
+  - The run, meaning the whole email with sender, subject and text, stayed in the container with its attachment
+    files.
+  - A cleanup erases them only once they are 1 hour old (`EXECUTIONS_DATA_HARD_DELETE_BUFFER`), and it runs every
+    15 minutes (`EXECUTIONS_DATA_PRUNE_HARD_DELETE_INTERVAL`).
+  - Read in the image's code: `findSoftDeletedExecutions`, and `ExecutionPersistence.hardDelete`, which also removes
+    binary data.
+- **The fix:** buffer `0` and every `1` minute, so the run and its files are gone within about a minute.
+  - **Regression test:** `test_n8n_keeps_no_copy_of_an_email`. It failed with 2 runs and 2 files after 150 s, and
+    passes with the fix.
+- **What remains:** SQLite doesn't overwrite deleted rows, and n8n has no setting for that.
+  - Fragments of the header fields (not the attachment) stay in unused database pages until the replica stops.
+  - **Verified by hand:** 80 s after an email, 0 runs and 0 files, but the sender, subject and Message-Id were still
+    readable in `database.sqlite`.
+  - **On Azure that is at most about 15 minutes** after the last email. Only the owner can reach it, through
+    `az containerapp exec`.
+  - Listed as open point 8 in `docs/legal/README.md`.
+

@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-07 (M5c paused, ADR-0029; M6a email in live and verified on dev, waiting for the domain decision)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-07 (M5c paused, ADR-0029; M6a ✅ done on dev, the mail domain bound in M10; M6b next)**.
 
 ## Status
 
@@ -14,7 +14,7 @@
 | M3 | Evaluation & quality gates | Labelled set, field-level accuracy report, CI gate | ✅ done ([PR #11](https://github.com/LomadaDharmateja/belegfluss/pull/11), approved 2026-11-25, [M3.md](docs/milestones/M3.md)): test 71.7 % document accuracy, gate blocks regressions (PR #10) |
 | M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | ✅ done: M4a ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)) dev; M4b ([M4b.md](docs/milestones/M4b.md)) repository public, budget alerts tested, **prod live since 2026-12-03** behind the owner's approval, after a 4-day quota wait ([incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
 | M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **M5c** ([ADR-0028](docs/decisions/0028-pilot-onboarding-and-measurement.md), [pilot kit](docs/pilot/README.md)): tooling live on prod (delete a document, sample invoices, a read-only pilot report; [baseline report](docs/pilot/reports/2026-12-04-baseline.md): 0 pilot users); **⏸ paused (owner, 2026-12-07, [ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)):** no network to recruit from; finish M6–M9 first, recruit with public posts at M10. Prod stays live and open |
-| M6 | Automation | Split (2026-12-07): **M6a** email in (forwarding address, n8n, Key Vault) · **M6b** email out (reminders, monthly accountant export) | 🟡 M6a built and verified on dev with simulated emails ([PR #30](https://github.com/LomadaDharmateja/belegfluss/pull/30), [#31](https://github.com/LomadaDharmateja/belegfluss/pull/31)); prod has the Key Vault, n8n is off there until the domain decision (owner) |
+| M6 | Automation | Split (2026-12-07): **M6a** email in (forwarding address, n8n, Key Vault) · **M6b** email out (reminders, monthly accountant export) | 🟡 **M6a ✅ done on dev** (2026-12-07, [PR #30](https://github.com/LomadaDharmateja/belegfluss/pull/30), [#31](https://github.com/LomadaDharmateja/belegfluss/pull/31), [#32](https://github.com/LomadaDharmateja/belegfluss/pull/32), [M6a](docs/milestones/M6a.md)): verified with simulated emails; prod has the Key Vault, and n8n is off until the domain is bound in M10 (owner: buys it now, binds later). **M6b** next |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
 | M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ⏳ |
@@ -241,9 +241,11 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
       - Nothing identifying in the logs.
       - Cold start 89.8 s. A cut-off first delivery is stored by the retry (ADR-0030, update).
     - **Prod:** the Key Vault is there, and n8n is off.
-  - **Open:**
-    - **the domain decision (owner)**; if bought, Mailgun, then the real forward on prod and Mailgun's real timeout
-    - `M6a.md` with the claims audit
+  - **Done:** [M6a.md](docs/milestones/M6a.md) with the claims audit.
+    - **Also fixed:** n8n kept each email for up to an hour despite "save no run data" (soft delete); now erased
+      within a minute, with a test.
+  - **Moved to M10 (owner, 2026-12-07):** binding the domain, the real forward on prod, and Mailgun's real timeout
+    and size limit. The owner buys the domain now.
 - **M6b, email out** (planned after M6a):
   - Notifications ("3 invoices need your check"), opt-in, with the address confirmed by double opt-in.
   - A scheduled export to the accountant, as an expiring download link.
@@ -293,6 +295,14 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
 ### M10 — Launch & write-up
 - **Tasks:** final README with screenshots and results linked to evidence; demo video; final claims audit; public
   write-up of the journey (including plan changes).
+- **Before the public posts:**
+  - the DPMA name check (risk L7)
+  - **binding the mail domain** (M6a, about 15 minutes, [runbook §3](docs/runbooks/inbound-email.md)):
+    1. Mailgun EU, DNS, the route, and `-SetMailgunKey`
+    2. `AUTOMATION_ENABLED` and `INBOUND_MAIL_DOMAIN` for prod
+    3. a real forward from the owner's mailbox
+    4. Mailgun's timeout and size limit read from its logs
+  - switching on M6b's sending, if it waits for the domain
 - **Acceptance criteria:** every number in the public material points to evidence in the repo.
 
 ## 3. Risks
