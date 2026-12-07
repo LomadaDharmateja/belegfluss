@@ -132,3 +132,30 @@ variable "ai_location" {
   type        = string
   default     = "germanywestcentral"
 }
+
+variable "gpu_enabled" {
+  description = <<-EOT
+    The fine-tuned open model on a serverless GPU (M7, ADR-0033), GitHub variable GPU_ENABLED. Set it
+    only after scripts/azure/open-model-key.ps1 has written the API key to Key Vault. Dev only.
+  EOT
+  type        = bool
+  default     = false
+}
+
+variable "open_model" {
+  description = "The model on Hugging Face (public), e.g. <user>/belegfluss-qwen3-vl-2b-invoice. GitHub variable OPEN_MODEL."
+  type        = string
+  default     = ""
+}
+
+variable "open_model_revision" {
+  description = "The model's commit on Hugging Face, so a run is reproducible. GitHub variable OPEN_MODEL_REVISION."
+  type        = string
+  default     = ""
+}
+
+variable "open_model_image" {
+  description = "vLLM's OpenAI-compatible server, pinned by digest (Docker Hub vllm/vllm-openai:v0.34.0)."
+  type        = string
+  default     = "docker.io/vllm/vllm-openai@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1"
+}
