@@ -112,6 +112,10 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
    - **Loss** on the answer only. The model computes logits only for the answer tokens (`logits_to_keep`): full
      logits for a 9k-token prompt over the ~152k vocabulary would need about 5.5 GB in float32, too much for a T4.
      The loss is the same either way (checked on CPU with a 2-layer model).
+   - **Attention uses PyTorch's memory-efficient kernel.** The T4 has no FlashAttention, and the grouped-query path
+     Transformers picks can fall back to a full float32 attention matrix: 3 GB for a 7k-token document, which ran the
+     first full run out of memory. `train.py` repeats the key/value heads instead, allows only the efficient kernel,
+     and runs the longest document once before training (same loss, checked on CPU).
    - **Settings:** 2 epochs, learning rate 2e-4, float16, `finetune/config.json`.
    - **Merged into the 16-bit base,** then pushed to Hugging Face pinned by revision, with the adapter and the
      training log.
