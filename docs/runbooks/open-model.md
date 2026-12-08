@@ -33,6 +33,9 @@ belegfluss_eval run --extractor open → open-model (vLLM, T4, scale to zero, AP
    1. **`spike/`:** zero-shot candidates.
    2. **`train/`:** LoRA, merge, push to Hugging Face.
       - **It needs the Kaggle secret `HF_TOKEN`,** attached to that notebook: in the editor, Add-ons → Secrets.
+      - **Start it from the editor, not with `kernels push`:** a version pushed from the command line can't read the
+        secret, even when the editor shows it attached (versions 2 and 4: `get_secret` answered HTTP 400). Push the
+        code with `kernels push --no-run`, then in the editor: Save Version → Save & Run All (Commit).
       - **The check:** it confirms the token's account and write access before training starts.
    3. **`validate/`:** the fine-tuned model on all validation documents.
 5. **Score on the laptop:**
