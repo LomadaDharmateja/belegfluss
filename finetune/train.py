@@ -86,6 +86,26 @@ class Collator:
         return dict(encoded)
 
 
+def check_longest(model: Any, collator: Collator, records: list[dict]) -> None:
+    """One forward and backward pass on the longest training document, before hours of training.
+
+    If the worst case doesn't fit the GPU, the job fails in minutes. Prints its size and the peak memory.
+    """
+    lengths = [collator([record])["input_ids"].shape[1] for record in records]
+    longest = records[lengths.index(max(lengths))]
+    batch = {
+        key: value.to(model.device) if torch.is_tensor(value) else value for key, value in collator([longest]).items()
+    }
+    model.train()  # gradient checkpointing only works in training mode
+    torch.cuda.reset_peak_memory_stats()
+    with torch.autocast("cuda", dtype=torch.float16):
+        loss = model(**batch).loss
+    loss.backward()
+    model.zero_grad(set_to_none=True)
+    peak = torch.cuda.max_memory_allocated() / 2**30
+    print(f"longest document {longest['id']}: {max(lengths)} tokens, peak GPU memory {peak:.1f} GiB", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", required=True, type=Path)
@@ -97,6 +117,7 @@ def main() -> None:
     config = json.loads(args.config.read_text(encoding="utf-8"))
 
     from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
+    from torch.nn.attention import SDPBackend, sdpa_kernel
     from transformers import (
         AutoModelForImageTextToText,
         AutoProcessor,
@@ -105,6 +126,14 @@ def main() -> None:
         TrainingArguments,
         set_seed,
     )
+    from transformers.integrations import sdpa_attention
+
+    # Attention on a T4: it has no FlashAttention. With grouped-query attention and no padding mask, Transformers
+    # asks PyTorch's SDPA for `enable_gqa`, which can leave only the math kernel: a float32 attention matrix of
+    # 16 heads x n x n, 3 GB for a 7k-token document (Kaggle version 5 ran out of memory there). Repeating the
+    # key/value heads instead lets the memory-efficient kernel run, and `sdpa_kernel` below allows only that kernel,
+    # so anything else is an error at once, not a slow fallback that runs out of memory hours later.
+    sdpa_attention.use_gqa_in_sdpa = lambda *args: False
 
     set_seed(config["seed"])
     random.seed(config["seed"])
@@ -165,7 +194,9 @@ def main() -> None:
     )
     started = time.monotonic()
     trainer = Trainer(model=model, args=training, train_dataset=train, eval_dataset=validation, data_collator=collator)
-    trainer.train()
+    with sdpa_kernel(SDPBackend.EFFICIENT_ATTENTION):
+        check_longest(model, collator, train.records)
+        trainer.train()
     minutes = (time.monotonic() - started) / 60
     adapter = args.out / "adapter"
     trainer.model.save_pretrained(adapter)
