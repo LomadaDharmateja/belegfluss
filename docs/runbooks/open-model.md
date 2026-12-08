@@ -17,15 +17,25 @@ belegfluss_eval run --extractor open → open-model (vLLM, T4, scale to zero, AP
    `cd eval && uv run python -m belegfluss_eval build-training`
    - Writes `testdata/external/finetune-v1/`.
    - **Only dev-split official files and new synthetic invoices.** Tests check that no test file is used.
-2. **Upload two private Kaggle datasets** with `uvx kaggle` (the owner's token is in `%USERPROFILE%\.kaggle\`):
-   - `belegfluss-finetune-v1`: the data
-   - `belegfluss-finetune-code`: `finetune/`
-3. **Run the jobs** in `finetune/kaggle/` with GPU T4 and internet on:
-   1. **`spike.py`:** zero-shot candidates.
-   2. **`train_job.py`:** LoRA, merge, push to Hugging Face. It needs the Kaggle secret `HF_TOKEN`, attached to that
-      notebook.
-   3. **`validate.py`:** the fine-tuned model on all validation documents.
-4. **Score on the laptop:**
+2. **The Kaggle CLI** runs through uv and needs nothing installed:
+   - `kaggle` 2.2.5 forgets its own dependency `six`, so use `uvx --from kaggle==2.2.5 --with six kaggle …`.
+   - The owner's legacy API key is in `%USERPROFILE%\.kaggle\kaggle.json`, readable only by that user. It was
+     downloaded from Kaggle's settings ("Create Legacy API Key") and never shown.
+3. **Upload two private datasets.** Copy each into a staging folder with its metadata as `dataset-metadata.json`:
+   - **`belegfluss-finetune-v1`:** `testdata/external/finetune-v1/` plus `finetune/kaggle/dataset-data.json`.
+     Upload with `datasets create -p <folder> --dir-mode zip`, so `images/` goes up as one zip.
+   - **`belegfluss-finetune-code`:** `predict.py`, `train.py`, `config.json` and `MODEL_CARD.md` from `finetune/`,
+     plus `finetune/kaggle/dataset-code.json`.
+   - **A new version after a change:** `datasets version -p <folder> -m "<what changed>"`.
+4. **Run the jobs.** Each folder in `finetune/kaggle/` is one private script notebook (T4, internet on, one GPU). Run
+   it with `kernels push -p finetune/kaggle/<job>`, check it with `kernels status`, and fetch the files with
+   `kernels output`:
+   1. **`spike/`:** zero-shot candidates.
+   2. **`train/`:** LoRA, merge, push to Hugging Face.
+      - **It needs the Kaggle secret `HF_TOKEN`,** attached to that notebook: in the editor, Add-ons → Secrets.
+      - **The check:** it confirms the token's account and write access before training starts.
+   3. **`validate/`:** the fine-tuned model on all validation documents.
+5. **Score on the laptop:**
    `uv run python -m belegfluss_eval finetune-score predictions-*.jsonl --records ../testdata/external/finetune-v1/validation.jsonl`
 
 ## 2. Switch the GPU app on (dev)

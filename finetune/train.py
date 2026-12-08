@@ -52,12 +52,19 @@ class Examples(torch.utils.data.Dataset):
 
 
 class Collator:
-    """One document per batch: tokens, pixels, and labels that are -100 except for the answer."""
+    """One document per batch: tokens, pixels, and labels that are -100 except for the answer.
+
+    The model computes logits only for the answer (`logits_to_keep`). Logits over the whole
+    vocabulary (~152k) for a 9k-token prompt would need ~5.5 GB in float32: too much for a T4.
+    The answer is the end of the sequence, so it keeps the last positions: the answer, plus the
+    position before it, whose logits predict the answer's first token. The labels are cut to
+    the same positions; the loss shifts them by one as usual, so it is unchanged.
+    """
 
     def __init__(self, processor: Any, instructions: str, data: Path, max_length: int) -> None:
         self.processor, self.instructions, self.data, self.max_length = processor, instructions, data, max_length
 
-    def __call__(self, batch: list[dict]) -> dict[str, torch.Tensor]:
+    def __call__(self, batch: list[dict]) -> dict[str, Any]:
         (record,) = batch
         full, images = conversation(record, self.instructions, self.data, with_answer=True)
         prompt, _ = conversation(record, self.instructions, self.data, with_answer=False)
@@ -73,7 +80,9 @@ class Collator:
             raise RuntimeError(f"{record['id']}: {encoded['input_ids'].shape[1]} tokens > {self.max_length}")
         labels = encoded["input_ids"].clone()
         labels[:, :prompt_length] = -100
-        encoded["labels"] = labels
+        keep = labels.shape[1] - prompt_length + 1
+        encoded["labels"] = labels[:, -keep:]
+        encoded["logits_to_keep"] = keep
         return dict(encoded)
 
 
