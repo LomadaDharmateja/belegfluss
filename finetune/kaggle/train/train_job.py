@@ -36,6 +36,14 @@ assert role in ("write", "fineGrained"), "HF_TOKEN cannot write"
 
 subprocess.run(["nvidia-smi"], check=False)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", *PACKAGES], check=True)
+# Kaggle's preinstalled `datasets` wants huggingface_hub < 2, Transformers 5.27 wants >= 2.4, and the
+# Trainer imports `datasets` when it is there. The job doesn't use it (as in the CPU check): remove it.
+subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "datasets"], check=True)
+subprocess.run(
+    [sys.executable, "-c", "import torch, transformers, peft, huggingface_hub as h; print('torch', torch.__version__, "
+     "'transformers', transformers.__version__, 'peft', peft.__version__, 'hub', h.__version__)"],
+    check=True,
+)  # fmt: skip
 # Fail in a minute, not after hours of training, if the secret is missing or read-only.
 check = ACCOUNT_CHECK.replace("REPO_OWNER", repr(REPO.split("/")[0]))
 subprocess.run([sys.executable, "-c", check], check=True)
