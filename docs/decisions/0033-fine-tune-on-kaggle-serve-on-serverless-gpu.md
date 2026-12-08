@@ -64,7 +64,8 @@ Sources: the Hugging Face model cards, read 2026-12-07.
 - Request logging is off by default.
 - Version 0.34.0, image `vllm/vllm-openai:v0.34.0` (about 10 GB compressed), pinned by digest.
 
-**Kaggle:** about 30 GPU hours a week. These are secondary sources; the account page is the source of truth.
+**Kaggle:** 30 GPU hours a week, as the owner's account shows (`kaggle quota`, 2026-12-08). The free GPU is two
+T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a job for hours.
 
 **Our data:**
 - **All eight layouts of the test split** (four KoSIT looks, four synthetic templates) **also appear in the dev
@@ -100,9 +101,17 @@ Sources: the Hugging Face model cards, read 2026-12-07.
    - This is the honest number for invoices from real suppliers.
 3. **The spike, on Kaggle and free:** zero-shot Qwen3-VL-2B vs 4B (and Qwen3.5-2B if it runs) on 60 validation
    documents, through vLLM's server in float16, exactly as Azure runs it. **2B, unless 4B is clearly better.**
+   - **Result (2026-12-08, [spike report](../../eval/reports/m7/spike.md)): Qwen3-VL-2B.**
+     - It serves on one Kaggle T4 (driver 580, CUDA 13.0, vLLM 0.34.0, attention `TRITON_ATTN`), the same GPU type
+       as the Azure profile.
+     - Zero-shot: 15.0 % document accuracy (95 % CI 8.1–26.1 %, n = 60), p50 21.5 s per document, server start 240 s.
+     - The 4B doesn't fit a 16k-token request's KV cache on a T4 in 16-bit (2.03 GiB free, 2.25 GiB needed).
+     - Qwen3.5-2B didn't start: FlashInfer's kernel build failed on the T4.
 4. **Fine-tune:**
    - **Method:** LoRA (r 16, alpha 32) on the language model's linear layers, with the vision encoder frozen.
-   - **Loss** on the answer only.
+   - **Loss** on the answer only. The model computes logits only for the answer tokens (`logits_to_keep`): full
+     logits for a 9k-token prompt over the ~152k vocabulary would need about 5.5 GB in float32, too much for a T4.
+     The loss is the same either way (checked on CPU with a 2-layer model).
    - **Settings:** 2 epochs, learning rate 2e-4, float16, `finetune/config.json`.
    - **Merged into the 16-bit base,** then pushed to Hugging Face pinned by revision, with the adapter and the
      training log.
