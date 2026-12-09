@@ -16,9 +16,14 @@
 > checked by the official KoSIT validator. Plain PDFs and photos are read by AI (Azure OpenAI, EU Data Zone,
 > keyless), every value is checked by code, and a person confirms it. Approved documents are exported for the
 > accountant. AI reading is measured on 206 labelled documents, and a CI gate blocks changes that make it worse.
+> M7 (2026-12-10) fine-tuned a small open model (Qwen3-VL-2B, LoRA, on a free Kaggle GPU, public on Hugging Face)
+> and served it with vLLM. It beats the API on layouts it trained on and ties on new ones, but it is 4.5× slower,
+> costs more, and its mistakes slip past the checks, so the product keeps `gpt-5.4-mini`
+> ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)).
 > See [PLAN.md](PLAN.md) and the milestones [M1](docs/milestones/M1.md), [M2a](docs/milestones/M2a.md),
 > [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md), [M4b](docs/milestones/M4b.md),
-> [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md), [M6b](docs/milestones/M6b.md).
+> [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md), [M6b](docs/milestones/M6b.md),
+> [M7](docs/milestones/M7.md).
 
 ## The problem
 
@@ -100,12 +105,14 @@ Measured on a labelled set, not on real users yet (usage comes with the pilot, M
 | AI reading, held-out test set (127 documents: official test-file renders, synthetic layouts, photos, scans) | **71.7 %** of documents fully right (95 % CI 63.3–78.8 %); 10 of 13 fields 95–99 %, due date 93.7 %, IBAN 89.0 %, seller VAT ID 83.5 %. A repeat run scored 74.8 % | [M3 report](eval/reports/test-final.md), [repeat](eval/reports/test-repeat.md) |
 | Same set read by Azure Document Intelligence `prebuilt-invoice` | 47.2 % (95 % CI 38.8–55.9 %) | [M3 report](eval/reports/test-final.md) |
 | Cost and speed per document (AI reading) | $0.0054, 2.9 s median | [M3](docs/milestones/M3.md#results-evidence) |
+| Fine-tuned open model (Qwen3-VL-2B + LoRA, vLLM on one T4), same test set | **85.0 %** (95 % CI 77.8–90.2 %), 13.2 s median. Its layouts were all in training | [M7 comparison](eval/reports/m7-comparison.md) |
+| New layouts the model never saw (47 documents) | fine-tuned **89.4 %**, `gpt-5.4-mini` **89.4 %**; the checks flagged 0 of the fine-tuned model's 5 mistakes and 4 of the API's 5 | [M7 comparison](eval/reports/m7-comparison.md) |
 | Regression gate | a deliberate parsing bug dropped accuracy to 3.1 % and the PR was blocked | [PR #10](https://github.com/LomadaDharmateja/belegfluss/pull/10) |
 
 The set is cleaner than real mail, so treat these numbers as an upper bound until consented pilot invoices exist.
 Test results and screenshots per milestone: [M1](docs/milestones/M1.md#test-results-evidence),
 [M2a](docs/milestones/M2a.md#test-results-evidence), [M2b](docs/milestones/M2b.md#test-results-evidence),
-[M3](docs/milestones/M3.md#results-evidence).
+[M3](docs/milestones/M3.md#results-evidence), [M7](docs/milestones/M7.md#results-evidence).
 
 ## Privacy and your data
 

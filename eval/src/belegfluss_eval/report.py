@@ -22,6 +22,12 @@ def _percent(value: float | None) -> str:
     return "n/a" if value is None else f"{value * 100:.1f} %"
 
 
+def wrong_fields_heading(count: int, shown: int = 25) -> str:
+    if count > shown:
+        return f"## Wrong fields (main run, first {shown} of {count})"
+    return f"## Wrong fields (main run, {count})"
+
+
 def _headline(summary: Summary) -> list[str]:
     low, high = summary.document_interval
     accuracy = _percent(summary.document_accuracy)
@@ -114,7 +120,7 @@ def write(runs: list[str], name: str) -> Path:
             lines += ["", "Changed result: " + ", ".join(sorted(changed)) + "."]
 
     examples = [(s.doc_id, f, e, g) for s in main for f, (e, g) in s.differences.items()]
-    lines += ["", f"## Wrong fields (main run, first 25 of {len(examples)})", ""]
+    lines += ["", wrong_fields_heading(len(examples)), ""]
     lines += ["| Document | Field | Expected | Read |", "|---|---|---|---|"]
     for doc_id, field_name, expected, got in examples[:25]:
         lines.append(f"| {doc_id} | {field_name} | {expected} | {got} |")

@@ -1,0 +1,15 @@
+{
+ "run_id": "2026-12-09-open-unseen-p0e12d6b5",
+ "extractor": "open",
+ "model": "belegfluss-invoice",
+ "deployment": "belegfluss-invoice",
+ "reasoning_effort": null,
+ "prompt_fingerprint": "0e12d6b5d7afa9f26c796500d553e04316d3806509e031ebc9be34eddef94e37",
+ "options": {
+  "weights": "bjorndharma/belegfluss-qwen3-vl-2b-invoice@d10a3927c95f52a326055a5b514d0c5718ade0d8"
+ },
+ "dataset_version": "02b2cd809b358fb0a5dd6b928b626096e9b785e106425affbd8f2311c90bd0ed",
+ "split": "unseen",
+ "started": "2026-12-09T21:36:23.683882Z",
+ "today": "2026-12-09"
+}

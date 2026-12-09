@@ -36,3 +36,6 @@ Format and rules: [ADR-0001](0001-record-architecture-decisions.md).
 | [0030](0030-n8n-headless-workflows-from-git-key-vault.md) | n8n behind the scenes (licence checked): headless, workflows baked from git into the image, scale to zero, one secret from Key Vault | Accepted |
 | [0031](0031-inbound-email-forwarding-address.md) | Invoices by email: a secret, hashed, rotatable forwarding address per organisation; Mailgun EU → n8n → API; signature, replay binding, caps and dedupe in the API | Accepted |
 | [0032](0032-email-out-azure-communication-services.md) | Email out: the API sends with Azure Communication Services (keyless, a narrow custom role); double opt-in; a daily note and the accountant's monthly link; tokens only in URL fragments | Accepted |
+| [0033](0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md) | Fine-tune Qwen3-VL-2B on Kaggle, publish it on Hugging Face, serve it with vLLM on a serverless GPU | Accepted (decision 5 superseded by 0034) |
+| [0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md) | The M7 comparison runs on Kaggle: the subscription has no serverless GPU quota (supersedes decision 5 of 0033 for M7) | Accepted |
+| [0035](0035-open-model-not-in-prod.md) | The fine-tuned open model stays out of production: it ties `gpt-5.4-mini` on new layouts, its mistakes aren't caught, and it is slower and dearer | Accepted |

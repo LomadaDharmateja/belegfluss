@@ -1,0 +1,13 @@
+{
+ "model": "bjorndharma/belegfluss-qwen3-vl-2b-invoice",
+ "revision": "d10a3927c95f52a326055a5b514d0c5718ade0d8",
+ "code_commit": "900c37ace2d18c8903080c56662277c1c5572b1d",
+ "vllm": "0.34.0",
+ "gpu": "Tesla T4, 580.178.04\nTesla T4, 580.178.04",
+ "startup_seconds": 260.0,
+ "models_endpoint": {
+  "without_key": 401,
+  "with_key": 200
+ },
+ "run_minutes": 68.8
+}

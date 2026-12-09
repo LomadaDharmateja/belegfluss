@@ -26,9 +26,34 @@ regions, and Cost Management lists it as unsupported (reasons in
   - M4: free-tier database and registry; everything scales to zero.
   - M5: no custom domain unless it is needed; monitoring within free amounts, uptime probe from GitHub (M5a).
   - M6: n8n scales to zero and wakes on a webhook (ADR-0030), not always on.
-  - M7: fine-tuning on free GPUs (Kaggle/Colab).
+  - M7: fine-tuning and the comparison on free GPUs (Kaggle); Azure about €0.19 (below).
   - M8: AKS for about one day, then deleted.
   - M9: load test from GitHub.
+
+## M7: fine-tuning and the comparison (2026-12-07 to 2026-12-10)
+
+- **The estimate (shared 2026-12-07 in the plan and in
+  [ADR-0033](decisions/0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md)):** about €2.5–5, with a cap of €5.
+  Most of it was 1.5–3 hours of an Azure serverless T4 at up to $1.64 an hour.
+- **What happened:** the subscription has no serverless GPU quota, so the T4 part ran on Kaggle instead
+  ([ADR-0034](decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)).
+- **Free:**
+  - **On Kaggle:** the spike, training (135 min), validation and the comparison (about 80 min), all on its free T4
+    GPUs.
+  - **The public model on Hugging Face.**
+  - **The GPU environment** in Sweden Central, which existed for a few hours without an app and costs nothing on its
+    own.
+- **Paid:** `gpt-5.4-mini` on the 47 unseen documents, **$0.21 (about €0.19)**. That is the reported tokens times the
+  list price, in `eval/recordings/2026-12-09-azure-unseen-p97843178`.
+- **Cost Management, 2026-11-01 to 2026-12-10** (actual cost):
+  - **€3.13 in total:** Foundry Models €3.10, Storage €0.03, Key Vault and Email under €0.01; Container Apps,
+    PostgreSQL, the registry and monitoring €0.
+  - The 2026-12-09 run isn't in it yet (the lag), so expect about €3.3.
+- **The project so far is about €3.3** of the €12–15 careful-path budget.
+- **What the open model would cost to run** on an Azure T4 (calculated, not billed):
+  - at 1,000 documents a month, about $14 against $5.40 for `gpt-5.4-mini`
+  - the table for 100 to 10,000 documents is in [m7-comparison.md](../eval/reports/m7-comparison.md)
+  - It isn't used ([ADR-0035](decisions/0035-open-model-not-in-prod.md)).
 
 ## Estimate for M5a: monitoring (shared 2026-12-02, before anything is created)
 

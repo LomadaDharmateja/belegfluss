@@ -2,13 +2,17 @@
 
 - **Status:** Accepted (2026-12-07). Where to train, where the model lives and where it is served were decided by the
   owner. The choice of model is made by the spike.
+  - **Decision 5 (serving on Azure) is superseded for M7 by
+    [ADR-0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md):** the subscription has no serverless T4 quota, so the
+    comparison runs on Kaggle.
 - **Date:** 2026-12-07
 - **Milestone:** M7
 - **Related:**
   - [ADR-0016](0016-ai-extraction-azure-openai-verified-by-code.md) (the extractor today)
   - [ADR-0018](0018-evaluation-dataset-metrics-and-gate.md) (the evaluation)
   - [ADR-0008](0008-test-data-sourcing-and-licensing.md) (test data)
-  - ADR-0034 (use it in prod or not, after the comparison)
+  - [ADR-0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md) (the comparison on Kaggle: no Azure GPU quota)
+  - [ADR-0035](0035-open-model-not-in-prod.md) (not in prod: the comparison's verdict)
 
 ## Context
 
@@ -29,6 +33,7 @@
 - **Regions:** Sweden Central has T4 and A100; North Europe (our environment) is not listed
   ([overview](https://learn.microsoft.com/azure/container-apps/gpu-serverless-overview)).
 - **Quota:** "pay-as-you-go customers have A100 and T4 quota enabled by default" (same page).
+  - **Not for this subscription:** both were 0 on 2026-12-09 (ADR-0034).
 - **Scaling and billing:**
   - Scale to zero is supported, and "Idle usage charges don't apply to serverless GPU apps"
     ([billing](https://learn.microsoft.com/azure/container-apps/billing)).
@@ -91,6 +96,10 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
      - 800 new synthetic invoices from their own seed (none equal to a labelled one)
      - photos and scans of page 1 for about a quarter of them
    - **Never used:** the test split's files and invoices.
+     - **Correction (2026-12-10):** true for files, not for invoices. The KoSIT suite has most invoices as UBL and
+       as CII, and M3 split by file: 13 of the 35 test cases were in training in the other syntax (16 of 61 official
+       test documents). The effect was small; see the overlap section of
+       [m7-comparison.md](../../eval/reports/m7-comparison.md).
    - **Production code makes the inputs:** they come from the API's own code (`prepare`, `prompt`).
    - **Only what is visible:** a document longer than the 3 pages the model sees keeps only the lines printed on
      those pages, and is left out if its total isn't on them.
@@ -145,4 +154,4 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
 - **The model is public.** It is trained on public and synthetic data only, and its card says what it can and can't
   do.
 - **The test split's layouts are all in training,** so its number is optimistic. The unseen set shows the gap.
-- **Whether the product uses it is ADR-0034,** decided from the measured numbers.
+- **Whether the product uses it is [ADR-0035](0035-open-model-not-in-prod.md):** it doesn't.

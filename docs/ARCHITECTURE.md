@@ -54,7 +54,7 @@ flowchart TB
         worker["Worker<br/>same Python package"]
         validator["Validator<br/>KoSIT daemon (Java)<br/>internal only"]
         n8n["Automation: n8n<br/>headless, workflows from git (M6a)"]
-        llmsrv["Self-hosted model<br/>vLLM (M7)"]
+        llmsrv["Self-hosted model<br/>vLLM on a T4 (M7, off)"]
     end
     subgraph data["Data (EU region)"]
         pg[("PostgreSQL<br/>metadata, fields,<br/>findings, audit log")]
@@ -79,7 +79,7 @@ flowchart TB
     worker --> blob
     worker -- "POST XML" --> validator
     worker -- "LLM extraction" --> aoai
-    worker -. "M7 alternative" .-> llmsrv
+    worker -. "M7 experiment, not used (ADR-0035)" .-> llmsrv
     mailgun -- "signed POST per email" --> n8n
     n8n -- "one call per attachment<br/>(automation key)" --> api
     n8n -. "reads its key" .-> kv
@@ -102,7 +102,7 @@ flowchart TB
 | Telemetry | Traces, metrics, logs (no invoice content) | OpenTelemetry | M4/M5 | Application Insights / Azure Monitor | same |
 | Automation | Email ingestion (M6a) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | Deployment |
 | Email out | Confirmation emails (double opt-in), a daily "needs your check" note, the accountant's monthly download link. Sent by the API and the sweep job, not n8n ([ADR-0032](decisions/0032-email-out-azure-communication-services.md)) | `azure-communication-email`, the app's managed identity, a custom role that can only send | M6b | Azure Communication Services Email, Azure-managed domain until M10 | same |
-| Self-hosted model | Fine-tuned small model for extraction | vLLM (OpenAI-compatible API) | M7 | GPU VM or external GPU (cost decision) | GPU node pool (optional) |
+| Self-hosted model | Fine-tuned Qwen3-VL-2B for extraction, an experiment: not in the product ([ADR-0035](decisions/0035-open-model-not-in-prod.md)) | vLLM 0.34 (OpenAI-compatible API), public weights on Hugging Face | M7 | Container Apps serverless T4 in Sweden Central (`gpu.tf`, dev only, off: no GPU quota, [ADR-0034](decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)); measured on Kaggle's T4 | GPU node pool (optional) |
 
 ## 4. Processing pipeline (one document)
 
@@ -516,7 +516,7 @@ belegfluss/
 ├── deploy/helm/             # charts (M8)
 ├── automation/n8n/          # exported workflows (M6)
 ├── eval/                    # labelled-set manifest, eval runner, reports (M3)
-├── ml/                      # fine-tuning code and configs (M7)
+├── finetune/                # fine-tuning scripts, config and Kaggle jobs (M7)
 ├── scripts/                 # e.g. fetch-test-data (pinned, checksummed) (M2)
 ├── docs/                    # this documentation
 └── .github/workflows/       # CI/CD (M1)
@@ -600,7 +600,7 @@ numbers and Berater/Mandant numbers (F46). DATEV APIs not before real demand.
 | Terraform state | Azure Storage backend · Terraform Cloud | **Decided:** Azure Storage, Entra auth, one container per stack, versioning | [ADR-0020](decisions/0020-terraform-layout-state-and-who-applies.md) |
 | Email ingestion (M6) | mailbox OAuth · shared free mailbox · `.eml` upload · secret forwarding address at an inbound-email provider | **Decided:** a secret, hashed, rotatable address per organisation; Mailgun EU → n8n → API. n8n's licence FAQ allows "behind the scenes" use that users trigger (checked 2026-12-07); ask license@n8n.io before charging | [ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md), [ADR-0031](decisions/0031-inbound-email-forwarding-address.md) |
 | Email out (M6b) | n8n sends · Mailgun sends · the API sends with Azure Communication Services; ZIP attachments · an expiring link | **Decided (owner):** the API sends with ACS, keyless; the accountant gets a monthly link (14 days), the ZIP built at download time. The Azure-managed sender until the domain is bound in M10 | [ADR-0032](decisions/0032-email-out-azure-communication-services.md) |
-| Fine-tuned model (M7) | small open vision-language model + LoRA; served with vLLM | choose model by licence + size against the M3 eval set | M7 ADR |
+| Fine-tuned model (M7) | Qwen3-VL-2B or 4B, Qwen3.5, Gemma; LoRA; served with vLLM | **Decided:** Qwen3-VL-2B + LoRA, trained on Kaggle, public on Hugging Face; ties `gpt-5.4-mini` on new layouts, 4.5× slower, dearer: **not in prod** | [ADR-0033](decisions/0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md), [ADR-0035](decisions/0035-open-model-not-in-prod.md) |
 
 ### 10.10 AI extraction → [ADR-0016](decisions/0016-ai-extraction-azure-openai-verified-by-code.md) (M2b)
 
@@ -657,7 +657,7 @@ and a user-assigned managed identity that trusts only the `eval` environment on 
 | AKS has a Free control-plane tier (dev/test, < 10 nodes recommended, no uptime SLA); nodes are paid | [AKS pricing tiers](https://learn.microsoft.com/en-us/azure/aks/free-standard-pricing-tiers) | ✅ |
 | Container Apps offer free managed certificates for custom domains, **but the app must be publicly reachable and running during issuance and renewal**, which affects scale-to-zero for the web app | [custom domains + managed certificates](https://learn.microsoft.com/en-us/azure/container-apps/custom-domains-managed-certificates) | ✅ (caveat for M4) |
 | Azurite emulates Blob, Queue and Table (Table in preview) locally | [Azurite](https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite) | ✅ |
-| vLLM provides an OpenAI-compatible server (chat completions, `vllm serve`) | [vLLM docs](https://docs.vllm.ai/en/stable/getting_started/quickstart/) | ✅ (check vision-model support in M7) |
+| vLLM provides an OpenAI-compatible server (chat completions, `vllm serve`) | [vLLM docs](https://docs.vllm.ai/en/stable/getting_started/quickstart/) | ✅ M7: vLLM 0.34.0 served Qwen3-VL-2B (images + JSON schema) on a T4 ([spike](../eval/reports/m7/spike.md)) |
 
 Prices did not render on the Azure pricing pages. **Every cost is estimated with the Azure pricing calculator and
 recorded in [COSTS.md](COSTS.md) before deploying (M4).**
