@@ -94,7 +94,7 @@ belegfluss_eval run --extractor open → open-model (vLLM, T4, scale to zero, AP
 - **Logs:**
   - vLLM's request logging is off by default, so prompts are not logged.
   - **Check:** search the workspace for a document number from the test set; it must not appear.
-- **Not for user data in M7.** The product doesn't call it. Whether it ever does is ADR-0035.
+- **Not for user data.** The product doesn't call it: [ADR-0035](../decisions/0035-open-model-not-in-prod.md) keeps `gpt-5.4-mini`.
 
 ## 5. Switch it off
 

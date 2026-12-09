@@ -6,7 +6,7 @@
 - **Milestone:** M7
 - **Related:**
   - [ADR-0033](0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md) (training, Hugging Face, the planned serving)
-  - ADR-0035 (use the open model in prod or not, after the comparison)
+  - [ADR-0035](0035-open-model-not-in-prod.md) (the open model stays out of prod)
 
 ## Context
 

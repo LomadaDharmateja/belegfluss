@@ -12,7 +12,7 @@
   - [ADR-0018](0018-evaluation-dataset-metrics-and-gate.md) (the evaluation)
   - [ADR-0008](0008-test-data-sourcing-and-licensing.md) (test data)
   - [ADR-0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md) (the comparison on Kaggle: no Azure GPU quota)
-  - ADR-0035 (use it in prod or not, after the comparison)
+  - [ADR-0035](0035-open-model-not-in-prod.md) (not in prod: the comparison's verdict)
 
 ## Context
 
@@ -96,6 +96,10 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
      - 800 new synthetic invoices from their own seed (none equal to a labelled one)
      - photos and scans of page 1 for about a quarter of them
    - **Never used:** the test split's files and invoices.
+     - **Correction (2026-12-10):** true for files, not for invoices. The KoSIT suite has most invoices as UBL and
+       as CII, and M3 split by file: 13 of the 35 test cases were in training in the other syntax (16 of 61 official
+       test documents). The effect was small; see the overlap section of
+       [m7-comparison.md](../../eval/reports/m7-comparison.md).
    - **Production code makes the inputs:** they come from the API's own code (`prepare`, `prompt`).
    - **Only what is visible:** a document longer than the 3 pages the model sees keeps only the lines printed on
      those pages, and is left out if its total isn't on them.
@@ -150,4 +154,4 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
 - **The model is public.** It is trained on public and synthetic data only, and its card says what it can and can't
   do.
 - **The test split's layouts are all in training,** so its number is optimistic. The unseen set shows the gap.
-- **Whether the product uses it is ADR-0035,** decided from the measured numbers.
+- **Whether the product uses it is [ADR-0035](0035-open-model-not-in-prod.md):** it doesn't.
