@@ -9,7 +9,7 @@ from pathlib import Path
 
 VLLM = "vllm==0.34.0"
 MODEL = "bjorndharma/belegfluss-qwen3-vl-2b-invoice"
-REVISION = "HF_REVISION"  # the commit printed by the training job
+REVISION = "d10a3927c95f52a326055a5b514d0c5718ade0d8"  # training job v7: merged model, adapter, training.json
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # one T4, as on Azure
 
 
