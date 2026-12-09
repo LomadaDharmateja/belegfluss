@@ -1401,3 +1401,36 @@ is how to build and test it before M10.
 **Next:**
 1. **M7: fine-tuning and serving** (the GPU cost estimate first).
 2. **The owner:** approve the prod release of #41 (wording only; prod doesn't send yet).
+
+## 2026-12-07 to 2026-12-09 — M7: the fine-tuned model is trained, public and validated (Azure GPU next)
+
+**Done** (draft PR #43, [ADR-0033](decisions/0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md)):
+1. **Built:** one prompt shared by both extractors and the training data, `OpenModelExtractor`, the training data
+   (991 training and 178 validation examples, no test file), the unseen-layout set (47 documents), the Kaggle jobs,
+   and `gpu.tf` (off until `GPU_ENABLED`).
+2. **Spike** ([report](../eval/reports/m7/spike.md)): Qwen3-VL-2B serves on a T4 with vLLM; zero-shot 15.0 % on 60
+   validation documents. The 4B doesn't fit a 16k context; Qwen3.5 didn't start.
+3. **Training** (Kaggle, free): version 7 ran 135 minutes. The model is public at
+   `bjorndharma/belegfluss-qwen3-vl-2b-invoice`, revision `d10a3927`.
+4. **Validation** ([report](../eval/reports/m7/validate.md)): on the same 60 documents, 15.0 % → 80.0 %, p50 21.5 s →
+   13.4 s. All 178: 91.0 %. Their layouts were in training.
+
+**What broke:**
+- **The Hugging Face token:** a notebook version pushed from the command line can't read Kaggle secrets (HTTP 400),
+  and a push, even `--no-run`, removes the secret. The training job is now started only in the editor, and `train.py`
+  changes go through the code dataset ([runbook](runbooks/open-model.md)).
+- **Out of GPU memory after hours (version 5):** without a padding mask, Transformers asked PyTorch for grouped-query
+  attention, which fell back to a 3 GB float32 attention matrix on a 7k-token document. Fixed by repeating the
+  key/value heads, allowing only the memory-efficient kernel, and running the longest document first (checked on CPU:
+  same loss). Version 7 peaked at 7.1 GiB.
+
+**Learned:**
+- **Run the worst case first.** A one-step check on the longest document fails in minutes instead of after hours.
+- **The free GPU queue is the slow part:** the validation job waited 1 h 40 min and ran 46 minutes.
+- **The fine-tune mostly removed detours:** answers are 40 % shorter (median 390 vs 649 tokens), which is where the
+  speed comes from. 12 of 16 remaining errors pass every check, so the catch rate needs watching.
+
+**Next:**
+1. **Azure:** the API key into Key Vault, the GitHub variables on dev, release, cold start, then `--extractor open` on
+   the test split and the unseen set, plus `gpt-5.4-mini` on the unseen set. Cap €5.
+2. **Then:** `m7-comparison.md`, ADR-0034, M7.md with the claims audit.

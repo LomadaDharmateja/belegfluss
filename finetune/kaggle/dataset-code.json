@@ -1,0 +1,7 @@
+{
+  "title": "Belegfluss finetune code",
+  "id": "bjorndharma/belegfluss-finetune-code",
+  "subtitle": "predict.py, train.py and config.json for the M7 fine-tune",
+  "description": "The Belegfluss M7 scripts that the Kaggle jobs run: vLLM predictions with the API's prompt, LoRA training, and its config. Source: github.com/LomadaDharmateja/belegfluss, folder finetune/.",
+  "licenses": [{"name": "other"}]
+}

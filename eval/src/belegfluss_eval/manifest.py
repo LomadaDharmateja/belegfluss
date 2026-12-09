@@ -11,7 +11,7 @@ from typing import Literal
 from belegfluss.reading import InvoiceModel
 from pydantic import BaseModel
 
-Split = Literal["dev", "test"]
+Split = Literal["dev", "test", "unseen"]
 
 
 class Document(BaseModel):

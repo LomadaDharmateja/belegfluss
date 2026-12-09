@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Unseen layout (M7): only in the unseen-layout set, never in training or the labelled set. -->
+<style>
+  @page { size: A4; margin: 0; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 9.5pt; color: #1d2733; }
+  .band { background: #1d4e5f; color: #fff; padding: 9mm 14mm 7mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .band .shop { font-size: 17pt; letter-spacing: 0.5pt; }
+  .band .doc { font-size: 24pt; font-weight: bold; text-transform: uppercase; }
+  .band .bank { font-size: 7.5pt; text-align: right; line-height: 1.45; opacity: 0.92; }
+  main { padding: 8mm 14mm 0; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-bottom: 7mm; }
+  .cell { background: #eef3f5; padding: 2.5mm 3mm; }
+  .cell .k { font-size: 7pt; color: #5b6b78; text-transform: uppercase; letter-spacing: 0.4pt; }
+  .cell .v { font-size: 10.5pt; margin-top: 1mm; }
+  .parties { display: flex; justify-content: space-between; margin-bottom: 7mm; }
+  .parties .to { text-align: right; line-height: 1.45; }
+  .parties .from { font-size: 8pt; color: #5b6b78; line-height: 1.45; }
+  table.items { width: 100%; border-collapse: collapse; }
+  table.items th { background: #1d4e5f; color: #fff; font-weight: normal; font-size: 8pt; padding: 2mm; text-align: left; }
+  table.items td { padding: 2mm; }
+  table.items tr:nth-child(even) td { background: #f5f8f9; }
+  .num { text-align: right; white-space: nowrap; }
+  .bottom { display: flex; gap: 8mm; margin-top: 7mm; }
+  .sum { flex: 1; background: #eef3f5; padding: 3mm 4mm; }
+  .sum div { display: flex; justify-content: space-between; padding: 0.8mm 0; }
+  .sum .end { font-weight: bold; font-size: 11.5pt; border-top: 1pt solid #1d4e5f; margin-top: 1.5mm; padding-top: 1.8mm; }
+  .remarks { flex: 1.2; font-size: 8.5pt; line-height: 1.5; }
+  .legal { margin: 10mm 14mm 0; font-size: 7pt; color: #5b6b78; border-top: 0.4pt solid #b8c4cc; padding-top: 2mm; }
+</style>
+</head>
+<body>
+<div class="band">
+  <div>
+    <div class="shop">{{ doc.seller.name }}</div>
+    <div class="doc">{{ x.title or "Rechnung" }}</div>
+  </div>
+  <div class="bank">Zahlung bitte an<br>IBAN {{ doc.ibans[0] }}<br>Tel. {{ x.seller_phone }}</div>
+</div>
+
+<main>
+  <div class="grid">
+    <div class="cell"><div class="k">Belegnummer</div><div class="v">{{ doc.number }}</div></div>
+    <div class="cell"><div class="k">Ausgestellt am</div><div class="v">{{ day(doc.issue_date) }}</div></div>
+    <div class="cell"><div class="k">Lieferung / Leistung</div><div class="v">{{ day(doc.delivery_date) }}</div></div>
+    <div class="cell"><div class="k">Zahlungsziel</div><div class="v">{% if doc.due_date %}{{ day(doc.due_date) }}{% else %}siehe unten{% endif %}</div></div>
+  </div>
+
+  <div class="parties">
+    <div class="from">Absender<br>{{ doc.seller.name }}<br>{{ x.seller_street }}<br>{{ doc.seller.address.post_code }} {{ doc.seller.address.city }}</div>
+    <div class="to">
+      <strong>{{ doc.buyer.name }}</strong><br>{{ x.buyer_street }}<br>{{ doc.buyer.address.post_code }} {{ doc.buyer.address.city }}
+      {% if doc.buyer.address.country_code != "DE" %}<br>{{ doc.buyer.address.country_code }}{% endif %}
+      {% if doc.buyer.vat_id %}<br>USt-ID Kunde: {{ doc.buyer.vat_id }}{% endif %}
+    </div>
+  </div>
+
+  <table class="items">
+    <thead><tr><th class="num">Anzahl</th><th>Artikel / Leistung</th><th class="num">Stückpreis</th>{% if doc.vat_breakdown|length > 1 %}<th class="num">MwSt.</th>{% endif %}<th class="num">Betrag</th></tr></thead>
+    <tbody>
+    {% for line in doc.lines %}
+      <tr><td class="num">{{ qty(line.quantity) }} {{ line.unit }}</td><td>{{ line.name }}</td><td class="num">{{ amount(line.unit_price) }}</td>{% if doc.vat_breakdown|length > 1 %}<td class="num">{{ qty(line.vat_rate) }} %</td>{% endif %}<td class="num">{{ amount(line.net_amount) }} {{ symbol }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="bottom">
+    <div class="remarks">
+      {% for note in x.notes %}{% if not (doc.totals.paid and loop.first) %}{{ note }}<br>{% endif %}{% endfor %}
+      {% if x.terms %}{{ x.terms }}{% elif x.title %}Wir schreiben Ihnen den Betrag gut.{% else %}Bitte begleichen Sie den Endbetrag bis {{ day(doc.due_date) }}.{% endif %}
+    </div>
+    <div class="sum">
+      <div><span>Zwischensumme</span><span>{{ amount(doc.totals.net) }} {{ symbol }}</span></div>
+      {% if not x.no_vat_line %}
+      {% for vat in doc.vat_breakdown %}<div><span>MwSt. {{ qty(vat.rate) }} %{% if doc.vat_breakdown|length > 1 %} von {{ amount(vat.taxable_amount) }}{% endif %}</span><span>{{ amount(vat.tax_amount) }} {{ symbol }}</span></div>{% endfor %}
+      {% endif %}
+      <div class="{{ '' if doc.totals.paid else 'end' }}"><span>Endbetrag</span><span>{{ amount(doc.totals.gross) }} {{ symbol }}</span></div>
+      {% if doc.totals.paid %}
+      <div><span>{{ x.notes[0] }}</span><span>-{{ amount(doc.totals.paid) }} {{ symbol }}</span></div>
+      <div class="end"><span>Offen</span><span>{{ amount(doc.totals.due) }} {{ symbol }}</span></div>
+      {% endif %}
+    </div>
+  </div>
+</main>
+
+<div class="legal">
+  {{ doc.seller.name }} · {{ x.seller_street }} · {{ doc.seller.address.post_code }} {{ doc.seller.address.city }} ·
+  {% if doc.seller.vat_id %}USt-IdNr. {{ doc.seller.vat_id }} · {% endif %}St.-Nr. {{ doc.seller.tax_number }}
+</div>
+</body>
+</html>

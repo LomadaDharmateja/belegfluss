@@ -19,3 +19,8 @@ output "key_vault_name" {
   description = "Where scripts/azure/automation-secrets.ps1 writes the two keys."
   value       = azurerm_key_vault.main.name
 }
+
+output "open_model_url" {
+  description = "vLLM's OpenAI-compatible server (needs the API key); empty while gpu_enabled is false."
+  value       = var.gpu_enabled ? "https://${azurerm_container_app.open_model[0].ingress[0].fqdn}" : ""
+}

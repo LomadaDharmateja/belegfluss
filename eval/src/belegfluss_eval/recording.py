@@ -14,11 +14,11 @@ from pydantic import BaseModel
 
 class RunHeader(BaseModel):
     run_id: str
-    extractor: Literal["azure", "di"]
+    extractor: Literal["azure", "di", "open"]
     model: str  # model name and version as reported by the service
     deployment: str | None = None
     reasoning_effort: str | None = None
-    prompt_fingerprint: str | None = None  # azure only, see extraction.azure_openai
+    prompt_fingerprint: str | None = None  # azure and open, see extraction.azure_openai/open_model
     options: dict[str, str] = {}  # e.g. {"input": "image-only"} for an ablation
     dataset_version: str
     split: str

@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-07 (M5c paused, ADR-0029; M6 ✅ done on dev: M6a email in, M6b email out; the mail domain bound and prod's email switched on in M10; M7 next)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-09 (M7 in progress: Qwen3-VL-2B fine-tuned on Kaggle, public on Hugging Face, 15 % → 80 % on 60 validation documents; Azure GPU comparison next)**.
 
 ## Status
 
@@ -272,6 +272,14 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
   - ADR: use in prod or not.
   - **GPU cost estimate shared first** (paid GPU time is acceptable where it adds value).
 - **Acceptance criteria:** comparison report with reproducible configs, and a cost table.
+- **Status (2026-12-09):**
+  - ✅ Model chosen by the spike: Qwen3-VL-2B-Instruct (apache-2.0)
+    ([ADR-0033](docs/decisions/0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md)).
+  - ✅ LoRA fine-tune on Kaggle (free), public on Hugging Face at a pinned revision.
+  - ✅ Validated with vLLM on a T4: 15.0 % → 80.0 % on the same 60 documents, 91.0 % on all 178
+    ([report](eval/reports/m7/validate.md)).
+  - ⏳ Serving on Azure (serverless T4, dev), comparison with `gpt-5.4-mini` on the test split and the unseen set,
+    cost table, ADR-0034.
 
 ### M8 — Kubernetes
 - **Tasks:**

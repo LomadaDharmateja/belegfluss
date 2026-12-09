@@ -1,0 +1,7 @@
+{
+ "model": "bjorndharma/belegfluss-qwen3-vl-2b-invoice",
+ "revision": "d10a3927c95f52a326055a5b514d0c5718ade0d8",
+ "startup_seconds": 260.1,
+ "vllm": "0.34.0",
+ "documents": 178
+}

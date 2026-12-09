@@ -12,7 +12,7 @@ from openai.lib._pydantic import to_strict_json_schema
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
-from belegfluss.extraction import ExtractionFailedError, ExtractorUnavailableError, azure_openai
+from belegfluss.extraction import ExtractionFailedError, ExtractorUnavailableError, prompt
 from belegfluss.extraction.azure_openai import (
     MAX_TEXT_CHARS,
     AzureOpenAIExtractor,
@@ -272,7 +272,7 @@ def test_prompt_fingerprint_changes_with_anything_that_shapes_the_answer(
     assert base != prompt_fingerprint("gpt-5.4-mini", "medium", 3)
     assert base != prompt_fingerprint("gpt-5.4-mini", "low", 2)
     assert base != prompt_fingerprint("other-model", "low", 3)
-    monkeypatch.setattr(azure_openai, "INSTRUCTIONS", azure_openai.INSTRUCTIONS + " Be brief.")
+    monkeypatch.setattr(prompt, "INSTRUCTIONS", prompt.INSTRUCTIONS + " Be brief.")
     assert base != prompt_fingerprint("gpt-5.4-mini", "low", 3)
 
 

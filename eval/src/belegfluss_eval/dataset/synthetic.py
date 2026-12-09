@@ -163,11 +163,13 @@ def _party(fake: Faker, *, company: bool = True, country: str = "DE") -> Party:
     )
 
 
-def _invoice(index: int, template: str, case: str) -> tuple[InvoiceModel, dict[str, Any]]:
+def _invoice(
+    index: int, template: str, case: str, seed: int = SEED
+) -> tuple[InvoiceModel, dict[str, Any]]:
     """The labels plus the extra text only the template needs (street, notes, terms)."""
-    rng = random.Random(SEED + index)  # noqa: S311 (test data, not security)
+    rng = random.Random(seed + index)  # noqa: S311 (test data, not security)
     fake = Faker("de_DE")
-    fake.seed_instance(SEED + index)
+    fake.seed_instance(seed + index)
     lang = "en" if template == "freelancer-en" else "de"
     issue = date(2026, 1, 5) + timedelta(days=rng.randrange(0, 320))
     extra: dict[str, Any] = {"lang": lang, "notes": []}
@@ -183,7 +185,7 @@ def _invoice(index: int, template: str, case: str) -> tuple[InvoiceModel, dict[s
     extra["buyer_street"] = fake.street_address()
     if lang == "en":
         english = Faker("en_GB")
-        english.seed_instance(SEED + index)
+        english.seed_instance(seed + index)
         buyer = _party(english, company=True, country="GB")
         extra["buyer_street"] = "12 Example Street"
 
@@ -268,11 +270,11 @@ def _invoice(index: int, template: str, case: str) -> tuple[InvoiceModel, dict[s
     return labels, extra
 
 
-def _receipt(index: int) -> tuple[InvoiceModel, dict[str, Any]]:
+def _receipt(index: int, seed: int = SEED) -> tuple[InvoiceModel, dict[str, Any]]:
     """A till receipt: prices include VAT, the VAT table per rate is printed at the bottom."""
-    rng = random.Random(SEED + index)  # noqa: S311 (test data, not security)
+    rng = random.Random(seed + index)  # noqa: S311 (test data, not security)
     fake = Faker("de_DE")
-    fake.seed_instance(SEED + index)
+    fake.seed_instance(seed + index)
     issue = date(2026, 1, 5) + timedelta(days=rng.randrange(0, 320))
     small = rng.random() < 0.5
     items = [ITEMS_RECEIPT[rng.randrange(len(ITEMS_RECEIPT))] for _ in range(rng.randrange(3, 9))]
@@ -343,7 +345,16 @@ def _context(labels: InvoiceModel, extra: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def generate(count: int = 80) -> list[Synthetic]:
+def generate(
+    count: int = 80,
+    seed: int = SEED,
+    prefix: str = "synthetic",
+    looks: dict[str, str] | None = None,
+) -> list[Synthetic]:
+    """`count` invoices from `seed`: the labelled set uses the defaults, training data its own.
+
+    `looks` prints a template's invoices with another template file (the unseen layouts, M7).
+    """
     environment = Environment(
         loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"])
     )
@@ -355,13 +366,14 @@ def generate(count: int = 80) -> list[Synthetic]:
         if index in (count - 2, count - 1):
             template, case = "handwerk-de", "long"
         if template == "receipt-de":
-            labels, extra = _receipt(index)
+            labels, extra = _receipt(index, seed)
         else:
-            labels, extra = _invoice(index, template, case)
+            labels, extra = _invoice(index, template, case, seed)
+        template = (looks or {}).get(template, template)
         html = environment.get_template(f"{template}.html.j2").render(**_context(labels, extra))
         result.append(
             Synthetic(
-                doc_id=f"synthetic-{index + 1:03d}",
+                doc_id=f"{prefix}-{index + 1:03d}",
                 template=template,
                 case=case,
                 labels=labels,
