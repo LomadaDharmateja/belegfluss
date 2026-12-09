@@ -119,6 +119,13 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
    - **Settings:** 2 epochs, learning rate 2e-4, float16, `finetune/config.json`.
    - **Merged into the 16-bit base,** then pushed to Hugging Face pinned by revision, with the adapter and the
      training log.
+   - **Result (2026-12-09, [validation report](../../eval/reports/m7/validate.md)):**
+     - **Training:** 135 minutes on one T4, validation loss 0.0196 after epoch 1 and 0.0187 after epoch 2. The
+       model is at revision `d10a3927` ([training.json](../../eval/reports/m7/training.json)).
+     - **Served by vLLM,** on the spike's 60 documents: 15.0 % → 80.0 % document accuracy (95 % CI 68.2–88.2 %), p50
+       21.5 s → 13.4 s.
+     - **All 178 validation documents:** 91.0 % (95 % CI 85.9–94.4 %). Their layouts were all in training, so this
+       is not the number for new layouts.
 5. **Serving** (`infra/environment/gpu.tf`, dev only, `GPU_ENABLED`):
    - **The app:** a GPU environment in Sweden Central and the app `open-model` running vLLM.
    - **Scaling:** min 0, max 1 replica.
