@@ -27,6 +27,16 @@ def _default(name: str) -> str:
     return str(Settings.model_fields[name].default)
 
 
+def run_name(
+    day: date, extractor: str, split: str, options: dict[str, str], fingerprint: str | None
+) -> str:
+    """The run's folder name. The weights stay in the header only: their "/" would nest folders,
+    and the fingerprint already covers them."""
+    shown = [value for key, value in options.items() if key != "weights"]
+    parts = [day.isoformat(), extractor, split, *shown]
+    return "-".join(parts + ([f"p{fingerprint[:8]}"] if fingerprint else []))
+
+
 def run(
     split: Split,
     extractor: str,
@@ -56,9 +66,9 @@ def run(
             raise ValueError("the open model needs --model and --weights")
         deployment, options["weights"] = model, weights
         fingerprint = open_model.prompt_fingerprint(weights, max_pages)
-    parts = [date.today().isoformat(), extractor, split, *options.values()]
-    run_id = "-".join(parts + ([f"p{fingerprint[:8]}"] if fingerprint else []))
-    run_id = recording.free_run_id(RECORDINGS, run_id)
+    run_id = recording.free_run_id(
+        RECORDINGS, run_name(date.today(), extractor, split, options, fingerprint)
+    )
 
     header = recording.RunHeader(
         run_id=run_id,
