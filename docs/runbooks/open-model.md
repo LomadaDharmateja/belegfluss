@@ -40,10 +40,24 @@ belegfluss_eval run --extractor open → open-model (vLLM, T4, scale to zero, AP
         Save Version → Save & Run All (Commit). The dataset isn't pinned, so the run uses its latest version.
       - **The check:** it confirms the token's account and write access before training starts.
    3. **`validate/`:** the fine-tuned model on all validation documents.
+   4. **`compare/`:** the test split and the unseen set through the evaluation's own runner
+      (`run --extractor open`), with vLLM started as on Azure
+      ([ADR-0034](../decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)).
+      - **Inputs:** the repository at a pinned commit and the dataset releases, both public. It needs no
+        dataset and no secret.
+      - **Results:** the recordings come back in `recordings/` (`kernels output`), go into `eval/recordings/`, and
+        are scored with `belegfluss_eval report`.
 5. **Score on the laptop:**
    `uv run python -m belegfluss_eval finetune-score predictions-*.jsonl --records ../testdata/external/finetune-v1/validation.jsonl`
 
 ## 2. Switch the GPU app on (dev)
+
+**Needs a serverless T4 quota,** which this subscription doesn't have (0 of 0 on 2026-12-09, ADR-0034).
+- **Check it:** the GPU environment's Quota page in the portal, or `az rest` on
+  `…/managedEnvironments/<env>/usages`.
+- **Ask for it:** "Request quota" on that page.
+- **Without the quota,** the release fails at the app (`ContainerAppInvalidScaleExceedsQuota`). Set `GPU_ENABLED`
+  back to false.
 
 1. **The API key** goes into Key Vault, never printed:
    `scripts/azure/open-model-key.ps1 -Environment dev -NameSuffix <sfx>`
@@ -80,7 +94,7 @@ belegfluss_eval run --extractor open → open-model (vLLM, T4, scale to zero, AP
 - **Logs:**
   - vLLM's request logging is off by default, so prompts are not logged.
   - **Check:** search the workspace for a document number from the test set; it must not appear.
-- **Not for user data in M7.** The product doesn't call it. Whether it ever does is ADR-0034.
+- **Not for user data in M7.** The product doesn't call it. Whether it ever does is ADR-0035.
 
 ## 5. Switch it off
 

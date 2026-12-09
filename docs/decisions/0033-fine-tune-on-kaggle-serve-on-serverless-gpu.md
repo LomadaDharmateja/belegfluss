@@ -2,13 +2,17 @@
 
 - **Status:** Accepted (2026-12-07). Where to train, where the model lives and where it is served were decided by the
   owner. The choice of model is made by the spike.
+  - **Decision 5 (serving on Azure) is superseded for M7 by
+    [ADR-0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md):** the subscription has no serverless T4 quota, so the
+    comparison runs on Kaggle.
 - **Date:** 2026-12-07
 - **Milestone:** M7
 - **Related:**
   - [ADR-0016](0016-ai-extraction-azure-openai-verified-by-code.md) (the extractor today)
   - [ADR-0018](0018-evaluation-dataset-metrics-and-gate.md) (the evaluation)
   - [ADR-0008](0008-test-data-sourcing-and-licensing.md) (test data)
-  - ADR-0034 (use it in prod or not, after the comparison)
+  - [ADR-0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md) (the comparison on Kaggle: no Azure GPU quota)
+  - ADR-0035 (use it in prod or not, after the comparison)
 
 ## Context
 
@@ -29,6 +33,7 @@
 - **Regions:** Sweden Central has T4 and A100; North Europe (our environment) is not listed
   ([overview](https://learn.microsoft.com/azure/container-apps/gpu-serverless-overview)).
 - **Quota:** "pay-as-you-go customers have A100 and T4 quota enabled by default" (same page).
+  - **Not for this subscription:** both were 0 on 2026-12-09 (ADR-0034).
 - **Scaling and billing:**
   - Scale to zero is supported, and "Idle usage charges don't apply to serverless GPU apps"
     ([billing](https://learn.microsoft.com/azure/container-apps/billing)).
@@ -145,4 +150,4 @@ T4s (the P100 is retired); each job uses one, like Azure. Its queue can hold a j
 - **The model is public.** It is trained on public and synthetic data only, and its card says what it can and can't
   do.
 - **The test split's layouts are all in training,** so its number is optimistic. The unseen set shows the gap.
-- **Whether the product uses it is ADR-0034,** decided from the measured numbers.
+- **Whether the product uses it is ADR-0035,** decided from the measured numbers.

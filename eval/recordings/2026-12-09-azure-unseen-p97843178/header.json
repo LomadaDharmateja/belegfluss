@@ -1,0 +1,13 @@
+{
+ "run_id": "2026-12-09-azure-unseen-p97843178",
+ "extractor": "azure",
+ "model": "gpt-5.4-mini",
+ "deployment": "gpt-5.4-mini",
+ "reasoning_effort": "low",
+ "prompt_fingerprint": "97843178febb1e5552f4a4639a88cc9205fc34befa1d8e6bf0d66d328e5e3708",
+ "options": {},
+ "dataset_version": "02b2cd809b358fb0a5dd6b928b626096e9b785e106425affbd8f2311c90bd0ed",
+ "split": "unseen",
+ "started": "2026-12-09T20:15:32.138180Z",
+ "today": "2026-12-09"
+}
