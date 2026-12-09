@@ -1,0 +1,60 @@
+{
+ "2026-12-09-open-unseen-p0e12d6b5": {
+  "documents": 47,
+  "field_accuracy": {
+   "number": 1.0,
+   "issue_date": 1.0,
+   "due_date": 0.9148936170212766,
+   "currency": 1.0,
+   "seller_name": 0.9787234042553191,
+   "seller_vat_id": 1.0,
+   "buyer_name": 1.0,
+   "iban": 1.0,
+   "net": 1.0,
+   "vat": 1.0,
+   "gross": 1.0,
+   "due": 1.0,
+   "vat_breakdown": 1.0,
+   "line_count": 1.0
+  },
+  "document_accuracy": 0.8936170212765957,
+  "document_interval": [
+   0.7740546030798721,
+   0.9536959004448006
+  ],
+  "catch_rate": 0.0,
+  "false_alarm_rate": 0.0,
+  "cost_per_document_usd": 0.005713057446808511,
+  "seconds_p50": 12.53,
+  "seconds_p95": 14.911
+ },
+ "2026-12-09-azure-unseen-p97843178": {
+  "documents": 47,
+  "field_accuracy": {
+   "number": 1.0,
+   "issue_date": 1.0,
+   "due_date": 1.0,
+   "currency": 1.0,
+   "seller_name": 0.9787234042553191,
+   "seller_vat_id": 1.0,
+   "buyer_name": 1.0,
+   "iban": 0.9148936170212766,
+   "net": 1.0,
+   "vat": 1.0,
+   "gross": 1.0,
+   "due": 1.0,
+   "vat_breakdown": 1.0,
+   "line_count": 1.0
+  },
+  "document_accuracy": 0.8936170212765957,
+  "document_interval": [
+   0.7740546030798721,
+   0.9536959004448006
+  ],
+  "catch_rate": 0.8,
+  "false_alarm_rate": 0.0,
+  "cost_per_document_usd": 0.004416312765957446,
+  "seconds_p50": 2.82,
+  "seconds_p95": 3.8259999999999996
+ }
+}

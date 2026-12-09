@@ -34,7 +34,7 @@ gives the "before fine-tuning" numbers ([ADR-0033](../../../docs/decisions/0033-
 | By source | official 0 % of 30, synthetic 30 % of 30 |
 | Fields | number 95 %, issue date 88 %, due date 70 %, currency 97 %, seller name 48 %, seller VAT ID 62 %, buyer name 48 %, IBAN 92 %, net 87 %, VAT 93 %, gross 88 %, due 90 %, VAT breakdown 78 %, line count 85 % |
 | Finished | 58 `stop`, 2 `length` (ran into the 4,000-token output limit) |
-| Seconds per document | p50 21.5, p95 40.6, max 208.7 (the runaway answers) |
+| Seconds per document | p50 21.5, p95 40.8, max 208.7 (the runaway answers) |
 | Tokens | prompt median 2,505 (max 7,776); answer median 649 |
 | Server start | 240 s, including the model download (3.96 GiB) and graph capture |
 

@@ -1,7 +1,7 @@
 """Kaggle job 4 (M7, free T4): the fine-tuned model on the test split and the unseen layouts.
 
 Azure's serverless T4 GPUs need a quota this subscription doesn't have (0 of 0, 2026-12-09), so the
-comparison runs on Kaggle's T4 instead (ADR-0033):
+comparison runs on Kaggle's T4 instead (ADR-0034):
 - vLLM starts as `infra/environment/gpu.tf` starts it on Azure: the same version, arguments and an
   API key (made up here, never printed).
 - The evaluation's own runner reads every document (`belegfluss_eval run --extractor open`), from the
