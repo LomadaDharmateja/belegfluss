@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-09 (M7 in progress: Qwen3-VL-2B fine-tuned on Kaggle, public on Hugging Face, 15 % → 80 % on 60 validation documents; Azure GPU comparison next)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-10 (M7 done: the fine-tuned Qwen3-VL-2B beats `gpt-5.4-mini` on known layouts, 85.0 % vs 71.7 %, ties on new ones, 89.4 % each, and stays out of prod, ADR-0035)**.
 
 ## Status
 
@@ -15,7 +15,7 @@
 | M4 | Azure with Terraform | Container Apps, Postgres, Blob/Queue, Managed Identity, Entra, Azure OpenAI, CI/CD, budget alert | ✅ done: M4a ([PR #13](https://github.com/LomadaDharmateja/belegfluss/pull/13), [M4a.md](docs/milestones/M4a.md)) dev; M4b ([M4b.md](docs/milestones/M4b.md)) repository public, budget alerts tested, **prod live since 2026-12-03** behind the owner's approval, after a 4-day quota wait ([incident](docs/incidents/2026-11-29-prod-release-blocked-by-quota.md)) |
 | M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **M5c** ([ADR-0028](docs/decisions/0028-pilot-onboarding-and-measurement.md), [pilot kit](docs/pilot/README.md)): tooling live on prod (delete a document, sample invoices, a read-only pilot report; [baseline report](docs/pilot/reports/2026-12-04-baseline.md): 0 pilot users); **⏸ paused (owner, 2026-12-07, [ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)):** no network to recruit from; finish M6–M9 first, recruit with public posts at M10. Prod stays live and open |
 | M6 | Automation | Split (2026-12-07): **M6a** email in (forwarding address, n8n, Key Vault) · **M6b** email out (reminders, monthly accountant export) | ✅ **done on dev** (2026-12-07). **M6a** ([PR #30](https://github.com/LomadaDharmateja/belegfluss/pull/30), [#31](https://github.com/LomadaDharmateja/belegfluss/pull/31), [#32](https://github.com/LomadaDharmateja/belegfluss/pull/32), [M6a](docs/milestones/M6a.md)): verified with simulated emails; prod has the Key Vault, and n8n is off until the domain is bound in M10 (owner: buys it now, binds later). **M6b** ([PR #38](https://github.com/LomadaDharmateja/belegfluss/pull/38), fixes [#39](https://github.com/LomadaDharmateja/belegfluss/pull/39)–[#41](https://github.com/LomadaDharmateja/belegfluss/pull/41), [M6b](docs/milestones/M6b.md)): checked on dev with real emails; prod has the email resources, and sending waits for the custom domain (M10) |
-| M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ⏳ |
+| M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ✅ done (2026-12-10, [PR #43](https://github.com/LomadaDharmateja/belegfluss/pull/43) and the part 2 PR, [M7.md](docs/milestones/M7.md)): Qwen3-VL-2B + LoRA on Kaggle, public on Hugging Face; 85.0 % vs 71.7 % on known layouts, 89.4 % each on new ones, 4.5× slower; **not in prod** ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)). Compared on Kaggle: no Azure GPU quota ([ADR-0034](docs/decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)) |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
 | M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ⏳ |
 | M10 | Launch & write-up | Final docs, demo video, final claims audit, public write-up | ⏳ |
@@ -272,14 +272,23 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
   - ADR: use in prod or not.
   - **GPU cost estimate shared first** (paid GPU time is acceptable where it adds value).
 - **Acceptance criteria:** comparison report with reproducible configs, and a cost table.
-- **Status (2026-12-09):**
+- **Status: ✅ done (2026-12-10).**
   - ✅ Model chosen by the spike: Qwen3-VL-2B-Instruct (apache-2.0)
     ([ADR-0033](docs/decisions/0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md)).
   - ✅ LoRA fine-tune on Kaggle (free), public on Hugging Face at a pinned revision.
   - ✅ Validated with vLLM on a T4: 15.0 % → 80.0 % on the same 60 documents, 91.0 % on all 178
     ([report](eval/reports/m7/validate.md)).
-  - ⏳ Serving on Azure (serverless T4, dev), comparison with `gpt-5.4-mini` on the test split and the unseen set,
-    cost table, ADR-0034.
+  - **Changed:** Azure gave the subscription no serverless T4 quota, and the request couldn't be filed. So the
+    comparison ran on Kaggle's T4, with the same vLLM and arguments, and Azure costs are calculated
+    ([ADR-0034](docs/decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)). `gpu.tf` stays, off.
+  - ✅ Comparison ([report](eval/reports/m7-comparison.md)):
+    - **Test split:** 85.0 % against 71.7 % for `gpt-5.4-mini` (p = 0.0005).
+    - **New layouts:** 89.4 % each, but the checks caught 0 of its 5 mistakes against 4 of 5.
+    - **Speed:** 4.5× slower.
+    - **Cost:** more per document at every volume, with a cost table for 100 to 10,000 documents a month.
+  - ✅ Decision: not in prod ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)).
+    [M7.md](docs/milestones/M7.md) with the claims audit.
+  - **Azure cost:** about €0.19.
 
 ### M8 — Kubernetes
 - **Tasks:**
@@ -386,7 +395,7 @@ Review outcome (2026-11-23): **P1 declined**, **P2 and P3 adopted**. Logged in
 | OpenAPI contract check between API and web client | Typed end-to-end contract | S (M1) |
 | Availability test + simple status page | Real uptime numbers | S (M5) |
 | Incident post-mortem template + runbooks | Operational maturity | S (M5) |
-| Feature flag to switch extraction providers per org | Safe A/B comparison (Azure OpenAI vs. fine-tuned model) | M (M7) |
+| Feature flag to switch extraction providers per org | Safe A/B comparison (Azure OpenAI vs. fine-tuned model) | M; not built: the offline comparison settled it (ADR-0035) |
 | "Supplier should have sent an e-invoice" hint for 2027/2028 (F9, F10) | Timely, legally grounded value | S (M2/M6) |
 | Tenant-isolation property tests (generated cross-tenant requests) | Strong security evidence | S (M1) |
 

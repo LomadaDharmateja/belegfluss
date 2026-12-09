@@ -1434,3 +1434,48 @@ is how to build and test it before M10.
 1. **Azure:** the API key into Key Vault, the GitHub variables on dev, release, cold start, then `--extractor open` on
    the test split and the unseen set, plus `gpt-5.4-mini` on the unseen set. Cap €5.
 2. **Then:** `m7-comparison.md`, ADR-0034, M7.md with the claims audit.
+
+## 2026-12-09 to 2026-12-10 — M7 done: compared on Kaggle, the API stays (ADR-0035)
+
+**Done:**
+1. **PR #43 merged.** With the GPU switched on, the dev release failed in Terraform:
+   `ContainerAppInvalidScaleExceedsQuota`, because the subscription's serverless T4 quota is 0. Requesting it failed:
+   - the portal's form answered "Response not found"
+   - the support API refused on the Basic plan
+
+   The owner chose Kaggle ([ADR-0034](decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)). `GPU_ENABLED` is
+   false again, and the release re-run removed the empty GPU environment.
+2. **The comparison job** (`finetune/kaggle/compare/`):
+   - vLLM with `gpu.tf`'s arguments and an API key (401 without it, 200 with it)
+   - the repository at a pinned commit, and the released datasets checked file by file
+   - the evaluation's own runner on the test split and the unseen set: 80 minutes, free
+3. **`gpt-5.4-mini` on the unseen set:** $0.21, 89.4 %.
+4. **The comparison** ([report](../eval/reports/m7-comparison.md)):
+   - **Test split (layouts seen):** 85.0 % against 71.7 % (p = 0.0005).
+   - **Unseen layouts:** 89.4 % each, but the checks caught 0 of 5 fine-tuned mistakes and 4 of 5 of the API's.
+   - **Speed and cost:** 4.5× slower, and dearer per document at every volume.
+5. **The decision:** not in prod ([ADR-0035](decisions/0035-open-model-not-in-prod.md)). [M7.md](milestones/M7.md)
+   has the three parts and the claims audit.
+
+**What broke:**
+- **The run's folder name** would have contained the weights' "/". Found in a dry run against a fake vLLM server
+  before any GPU time, and fixed with a test first (`run_name`).
+- **`synthetic-080` (110 lines) ran past the 120 s request timeout on all 9 tries.** That cost about 18 GPU minutes,
+  and it is counted as wrong.
+- **The generated report said "first 25 of 5".** Fixed, with a test.
+
+**Learned:**
+- **Check the quota, not the docs.** Azure's page says T4 quota is on by default, and it wasn't. The quota page is
+  per environment, so tearing the environment down loses a pending request.
+- **The same invoice can hide in two syntaxes.** The KoSIT suite has most cases as UBL and CII, and M3 split by file,
+  so 13 of 35 test cases were in training in the other syntax. The effect was measured: 0.1 points. ADR-0033 carries
+  a correction.
+- **Accuracy alone is the wrong headline for this product.** The models tie on new layouts, but only one of them
+  makes mistakes the checks can see.
+- **A spike number was off:** spike.md's p95 was 40.6 s, and the repository's scoring gives 40.8 s. Corrected (claims
+  audit).
+
+**Next:**
+1. Open the M7 part 2 PR and merge it after CI.
+2. **Prod:** the release waiting since 2026-12-09 needs the owner's approval. It changes nothing visible.
+3. **M8 (AKS):** a time box and cost cap first, as PLAN.md asks.
