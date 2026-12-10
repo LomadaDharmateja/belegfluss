@@ -1,0 +1,38 @@
+suite: network policy
+templates:
+  - templates/networkpolicy.yaml
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: denies all incoming traffic unless a policy allows it
+    documentSelector: { path: metadata.name, value: default-deny-ingress }
+    asserts:
+      - equal: { path: spec.podSelector, value: {} }
+      - equal: { path: spec.policyTypes, value: [Ingress] }
+      - notExists: { path: spec.ingress }
+
+  - it: lets only the worker reach the validator (it has no authentication, ADR-0005)
+    documentSelector: { path: metadata.name, value: validator-from-worker }
+    asserts:
+      - equal: { path: spec.podSelector.matchLabels["app.kubernetes.io/component"], value: validator }
+      - lengthEqual: { path: spec.ingress, count: 1 }
+      - lengthEqual: { path: spec.ingress[0].from, count: 1 }
+      - equal:
+          path: spec.ingress[0].from[0]
+          value: { podSelector: { matchLabels: { app.kubernetes.io/component: worker } } }
+      - equal: { path: spec.ingress[0].ports, value: [{ port: 8080, protocol: TCP }] }
+
+  - it: lets only the gateway's proxies reach the API and the web app
+    documentSelector: { path: metadata.name, value: web-api-from-gateway }
+    asserts:
+      - equal:
+          path: spec.podSelector.matchExpressions[0]
+          value: { key: app.kubernetes.io/component, operator: In, values: [api, web] }
+      - equal:
+          path: spec.ingress[0].from[0]
+          value:
+            namespaceSelector:
+              matchLabels: { kubernetes.io/metadata.name: envoy-gateway-system }
+      - equal:
+          path: spec.ingress[0].ports
+          value: [{ port: 8000, protocol: TCP }, { port: 3000, protocol: TCP }]

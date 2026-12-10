@@ -1,0 +1,21 @@
+# Fake values for the chart's tests, lint, kubeconform and trivy (no real names: ADR-0036).
+host: aks.example.test
+image:
+  registry: cr.example.test
+  tag: 0123abc
+workloadIdentity:
+  clientId: 00000000-0000-0000-0000-000000000001
+keda:
+  identityClientId: 00000000-0000-0000-0000-000000000002
+worker:
+  queue:
+    accountName: stexample
+# As the workflow copies them from dev's Container Apps. The credential setting is the Container Apps
+# one on purpose: the chart must replace it with the workload identity one.
+backendEnv:
+  BELEGFLUSS_DATABASE_URL: postgresql+psycopg://id-example@db.example.test:5432/belegfluss_dev?sslmode=require
+  BELEGFLUSS_DATABASE_ENTRA_AUTH: "true"
+  AZURE_TOKEN_CREDENTIALS: ManagedIdentityCredential
+  AZURE_CLIENT_ID: 00000000-0000-0000-0000-00000000000a
+web:
+  impressumSecret: web-impressum
