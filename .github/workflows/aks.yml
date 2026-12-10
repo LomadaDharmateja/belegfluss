@@ -3,7 +3,8 @@ name: aks
 # The AKS rehearsal (M8, ADR-0036), started by hand while a cluster exists (infra/aks with
 # cluster_enabled, applied by the owner). helm and kubectl run here, never on the owner's computer.
 # Signs in with OIDC as dev's deploy identity, which is cluster admin of this temporary cluster only.
-# The host is a secret, so it is masked in these public logs. docs/runbooks/aks.md says what to run.
+# The host (Azure's free name for the reserved IP, infra/aks output gateway_host) is a secret, so it
+# is masked in these public logs. docs/runbooks/aks.md says what to run.
 on:
   workflow_dispatch:
     inputs:
@@ -80,6 +81,25 @@ jobs:
             --overwrite-existing --only-show-errors
           kubelogin convert-kubeconfig --login azurecli
           kubectl get nodes
+
+      # Azure's free names share one Let's Encrypt limit with every Azure customer (ADR-0036). With
+      # the staging issuer the certificate is real, but signed by Let's Encrypt's test root: the
+      # checks here trust that root (pinned), curl through CURL_CA_BUNDLE and k6 through SSL_CERT_FILE.
+      - name: Trust Let's Encrypt's test root (only with a staging certificate)
+        if: env.ACTION != 'platform'
+        run: |
+          issuer=$(kubectl get gateway belegfluss --namespace gateway \
+            --output jsonpath='{.metadata.annotations.cert-manager\.io/cluster-issuer}' 2>/dev/null || true)
+          if [ "$issuer" = "letsencrypt-staging" ]; then
+            curl -sSL -o stg-x1.pem https://letsencrypt.org/certs/staging/letsencrypt-stg-root-x1.pem
+            curl -sSL -o stg-x2.pem https://letsencrypt.org/certs/staging/letsencrypt-stg-root-x2.pem
+            echo "3a5e1171e5f5c2d41522d438f225602e4236a68fb29c32399a95921a4ae80e73  stg-x1.pem" | sha256sum --check -
+            echo "497c36c1b50c0daff30870d5908c9b97af29223d5510c5e6c24957d0cc502fb8  stg-x2.pem" | sha256sum --check -
+            cat /etc/ssl/certs/ca-certificates.crt stg-x1.pem stg-x2.pem > "$RUNNER_TEMP/ca.pem"
+            echo "CURL_CA_BUNDLE=$RUNNER_TEMP/ca.pem" >> "$GITHUB_ENV"
+            echo "SSL_CERT_FILE=$RUNNER_TEMP/ca.pem" >> "$GITHUB_ENV"
+            echo "::notice::staging certificate: the checks trust Let's Encrypt's test root"
+          fi
 
       - name: Platform layer (gateway, certificate, namespace)
         if: env.ACTION == 'platform'

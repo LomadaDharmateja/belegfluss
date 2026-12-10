@@ -7,7 +7,7 @@ Container Apps, against dev's database, storage and queue, as dev's app identity
 owner: terraform (infra/aks) ──► cluster on/off, reserved IP, identities, roles
 GitHub: aks.yml (OIDC, dev's deploy identity) ──► platform.sh ──► Envoy Gateway, cert-manager, Gateway, namespace
                                               └─► deploy.sh ──► the chart (deploy/helm/belegfluss)
-browser / k6 ──► https://aks.<domain> ──► Envoy ──► /api → api   (validator: only from the worker)
+browser / k6 ──► https://<host> ──► Envoy ──► /api → api   (validator: only from the worker)
                                                  └► /    → web
 queue "documents" ──► KEDA (own identity, read-only) ──► worker 0…3
 ```
@@ -30,9 +30,11 @@ cluster-hours by 2026-12-18, stop at €6. Check Cost Management before each ses
    terraform -chdir=infra/aks apply          # cluster_enabled defaults to false
    terraform -chdir=infra/aks output -raw gateway_ip
    ```
-4. **DNS:** the owner adds an A record `aks` → the gateway IP at the registrar.
-5. **GitHub:** the `dev` environment gets the secret `AKS_HOST` (`aks.<domain>`). It is a secret so that it is masked
-   in the public logs.
+4. **The name:** the reserved IP has Azure's free name, `belegfluss-aks-<sfx>.northeurope.cloudapp.azure.com`
+   (`terraform output gateway_host`). The owner has no domain yet; it comes in M10.
+5. **GitHub:** the `dev` environment gets the secret `AKS_HOST`, set to that name. It is a secret so that it is masked
+   in the public logs:
+   `gh secret set AKS_HOST --env dev --body "$(terraform -chdir=infra/aks output -raw gateway_host)"`
 
 ## 2. A session
 
@@ -40,7 +42,10 @@ cluster-hours by 2026-12-18, stop at €6. Check Cost Management before each ses
 2. **Cluster on**, about 6 minutes:
    `terraform -chdir=infra/aks apply -var cluster_enabled=true`
 3. **Platform:** GitHub → Actions → aks → `platform` (issuer `staging` the first time, `prod` once that works).
-   - Let's Encrypt allows 5 identical certificates a week, so prod is used only for the demos.
+   - **Let's Encrypt's limits:** 5 identical certificates a week, and Azure's free names share one weekly limit per
+     registered domain with every Azure customer. If `prod` is refused, run `platform` with `staging` again.
+   - **With a staging certificate:** the checks trust Let's Encrypt's test root (pinned in aks.yml), and a browser
+     warns.
 4. **App:** `deploy` (empty tag = the build dev runs). It installs the chart, waits for every copy, rolls back on
    failure, then runs `smoke-aks.sh`.
 5. **Work:** `status`, `smoke`, `rollout`, `canary`, `canary-off`, `hpa` (section 3).

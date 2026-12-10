@@ -31,7 +31,9 @@
   costs money every hour it exists.**
 - **The owner's decisions (2026-12-10):**
   1. **Time box and cap:** at most 20 cluster-hours, finished by 2026-12-18, stop at €6.
-  2. **Address:** `aks.<domain>` on the owner's own domain, with one DNS record at the registrar.
+  2. **Address:** first `aks.<domain>` on the owner's own domain. The same day it turned out there is no domain yet
+     (it is bought for M10), so the owner chose **Azure's free name for the reserved IP**
+     (`<label>.northeurope.cloudapp.azure.com`): €0, nothing to do.
   3. **Allowed:** registering `Microsoft.Compute`, `Microsoft.ContainerService` and `Microsoft.Network` on the
      subscription. They weren't registered.
   4. **Not allowed:** no helm or kubelogin installed on the owner's computer, and no extra sign-in address in Entra.
@@ -91,8 +93,8 @@
 
 | Option | For | Against |
 |---|---|---|
-| **The owner's domain, with Let's Encrypt through cert-manager** | Trusted HTTPS; the limit is ours alone; reusable in M10 | One DNS record by the owner, and a reserved IP between sessions (about €0.9 in total) |
-| Azure's free `*.cloudapp.azure.com` name, with Let's Encrypt | €0, nothing to do | A shared, often exhausted limit |
+| **Azure's free `*.cloudapp.azure.com` name, with Let's Encrypt through cert-manager (chosen)** | €0, nothing for the owner to do | A shared, often exhausted limit: if the trusted certificate is refused, the staging one is used |
+| The owner's own domain, with Let's Encrypt | Trusted HTTPS; the limit is ours alone | There is no domain yet. It is bought for M10, after the DPMA name check (risk L7) |
 | Certificates from Key Vault | Microsoft's integration | Still needs our own certificate and domain |
 
 **KEDA's identity:**
@@ -116,11 +118,12 @@
    - **Networking:** Azure CNI overlay with Cilium.
    - **Access:** OIDC issuer and Workload Identity; Entra sign-in with Azure RBAC; local accounts off.
    - **Add-ons and upgrades:** KEDA add-on on; Container Insights off; the Kubernetes version pinned for the time box.
-   - **The `cluster_enabled` switch** removes the cluster after each session and keeps the reserved IP, so the DNS
-     record stays valid.
+   - **The `cluster_enabled` switch** removes the cluster after each session and keeps the reserved IP and its name.
 3. **Platform layer:**
    - **Envoy Gateway:** one `Gateway`, with HTTP redirected to HTTPS.
-   - **cert-manager:** Let's Encrypt, staging first.
+   - **cert-manager:** Let's Encrypt, staging first, then the trusted one.
+   - **If the trusted certificate is refused** (the shared limit), the staging certificate stays. HTTPS still works
+     end to end. aks.yml's checks then trust Let's Encrypt's test root, pinned by checksum, and a browser would warn.
    - **The namespace:** Pod Security `restricted`, default-deny ingress.
 4. **One Helm chart** (`deploy/helm/belegfluss`), with values per component:
    - **api and web:** HPA, a PDB, and rolling releases with `maxUnavailable: 0`.

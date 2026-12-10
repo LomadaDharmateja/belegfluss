@@ -3,8 +3,8 @@
 # an hour while the cluster exists, so `cluster_enabled` removes it after each session and
 # `terraform destroy` removes the rest at the end. Nothing here holds a key or a password.
 #
-# Kept when the cluster is off: the resource group, the reserved gateway address (the owner's DNS
-# record points at it, about €0.0046 an hour) and KEDA's identity (free).
+# Kept when the cluster is off: the resource group, the reserved gateway address and its name (about
+# €0.0046 an hour) and KEDA's identity (free).
 
 terraform {
   required_version = "~> 1.17.0"
@@ -68,13 +68,15 @@ resource "azurerm_resource_group" "aks" {
 }
 
 # The gateway's address. Reserved here rather than in the cluster's node group, so it survives
-# `cluster_enabled = false` and the DNS record stays valid.
+# `cluster_enabled = false`. Its name is Azure's free one, <label>.northeurope.cloudapp.azure.com:
+# the owner has no domain yet (that comes in M10, ADR-0036).
 resource "azurerm_public_ip" "gateway" {
   name                = "pip-belegfluss-aks-gateway"
   resource_group_name = azurerm_resource_group.aks.name
   location            = var.location
   sku                 = "Standard"
   allocation_method   = "Static"
+  domain_name_label   = "belegfluss-aks-${var.name_suffix}"
   tags                = local.tags
 }
 
