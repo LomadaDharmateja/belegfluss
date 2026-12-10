@@ -6,9 +6,9 @@ values:
 tests:
   - it: has no Service (nothing calls the worker)
     asserts:
-      - containsDocument: { kind: Deployment, apiVersion: apps/v1, name: worker }
-      - containsDocument: { kind: ScaledObject, apiVersion: keda.sh/v1alpha1, name: worker }
-      - containsDocument: { kind: TriggerAuthentication, apiVersion: keda.sh/v1alpha1, name: worker-queue }
+      - containsDocument: { kind: Deployment, apiVersion: apps/v1, name: worker, any: true }
+      - containsDocument: { kind: ScaledObject, apiVersion: keda.sh/v1alpha1, name: worker, any: true }
+      - containsDocument: { kind: TriggerAuthentication, apiVersion: keda.sh/v1alpha1, name: worker-queue, any: true }
       - hasDocuments: { count: 3 }
 
   - it: runs the API image's worker command as the app identity
