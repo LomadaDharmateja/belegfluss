@@ -1,0 +1,205 @@
+name: aks
+
+# The AKS rehearsal (M8, ADR-0036), started by hand while a cluster exists (infra/aks with
+# cluster_enabled, applied by the owner). helm and kubectl run here, never on the owner's computer.
+# Signs in with OIDC as dev's deploy identity, which is cluster admin of this temporary cluster only.
+# The host is a secret, so it is masked in these public logs. docs/runbooks/aks.md says what to run.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [status, platform, deploy, smoke, rollout, canary, canary-off, hpa]
+        default: status
+      tag:
+        description: Image tag (a commit SHA that deploy.yml built). Empty = the one dev runs
+        type: string
+        default: ""
+      canary-weight:
+        description: canary only - percent of the API traffic for the tag
+        type: string
+        default: "10"
+      issuer:
+        description: platform only - Let's Encrypt staging (for tries) or prod (trusted)
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aks
+  cancel-in-progress: false
+
+jobs:
+  aks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ACTION: ${{ inputs.action }}
+      INPUT_TAG: ${{ inputs.tag }}
+      CANARY_WEIGHT: ${{ inputs.canary-weight }}
+      ISSUER: ${{ inputs.issuer }}
+      HOST: ${{ secrets.AKS_HOST }}
+      REGISTRY_NAME: crbelegfluss${{ secrets.NAME_SUFFIX }}
+      IMPRESSUM_NAME: ${{ secrets.IMPRESSUM_NAME }}
+      IMPRESSUM_ADDRESS: ${{ secrets.IMPRESSUM_ADDRESS }}
+      IMPRESSUM_EMAIL: ${{ secrets.IMPRESSUM_EMAIL }}
+      NS: belegfluss
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Sign in to Azure (OIDC, no secret)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.2
+      - name: Install kubelogin and k6 (pinned versions, verified checksums)
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSL -o kubelogin.zip https://github.com/Azure/kubelogin/releases/download/v0.2.22/kubelogin-linux-amd64.zip
+          echo "716cbcb1880bca8f0e976b8917d06fcfe04de2c1e737eaaabbb26e2782330119  kubelogin.zip" | sha256sum --check -
+          unzip -q -j kubelogin.zip bin/linux_amd64/kubelogin -d "$HOME/bin"
+          curl -sSL -o k6.tar.gz https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz
+          echo "5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87  k6.tar.gz" | sha256sum --check -
+          tar -xzf k6.tar.gz --strip-components 1 -C "$HOME/bin" k6-v2.4.0-linux-amd64/k6
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Connect to the cluster (Entra sign-in, no local account)
+        run: |
+          test -n "$HOST" || { echo "::error::the dev environment has no AKS_HOST secret"; exit 1; }
+          az aks get-credentials --resource-group rg-belegfluss-aks --name aks-belegfluss \
+            --overwrite-existing --only-show-errors
+          kubelogin convert-kubeconfig --login azurecli
+          kubectl get nodes
+
+      - name: Platform layer (gateway, certificate, namespace)
+        if: env.ACTION == 'platform'
+        run: scripts/aks/platform.sh "$HOST" "$ISSUER"
+
+      - name: Image tag and values (dev's settings)
+        if: contains(fromJSON('["deploy","rollout","canary","hpa"]'), env.ACTION)
+        run: |
+          tag="$INPUT_TAG"
+          if [ -z "$tag" ]; then # the build dev runs: its digest's tag is the commit SHA
+            image=$(az containerapp show --name api --resource-group rg-belegfluss-dev \
+              --query "properties.template.containers[0].image" --output tsv)
+            tag=$(az acr manifest list-metadata --registry "$REGISTRY_NAME" --name belegfluss-api \
+              --query "[?digest=='${image##*@}'].tags[0] | [0]" --output tsv)
+          fi
+          [[ "$tag" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::not a commit SHA: $tag"; exit 1; }
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "image tag: $tag"
+          scripts/aks/values.sh "$HOST" "$REGISTRY_NAME.azurecr.io" > "$RUNNER_TEMP/values.json"
+
+      - name: Deploy the chart
+        if: env.ACTION == 'deploy'
+        run: scripts/aks/deploy.sh "$RUNNER_TEMP/values.json" "$TAG"
+
+      - name: Smoke test
+        if: contains(fromJSON('["deploy","smoke"]'), env.ACTION)
+        run: scripts/deploy/smoke-aks.sh "$HOST"
+
+      # Zero downtime: steady traffic while every api and web copy is replaced. One failed request
+      # fails k6, and so this step. A new tag is rolled out; the same tag restarts the copies.
+      - name: Rolling release under traffic
+        if: env.ACTION == 'rollout'
+        run: |
+          k6 run --quiet -e BASE="https://$HOST" -e DURATION=4m scripts/aks/load/steady.js > k6.log 2>&1 &
+          k6_pid=$!
+          sleep 45
+          current=$(helm get values belegfluss --namespace "$NS" --output json | jq -r '.image.tag')
+          start=$(date +%s)
+          if [ "$TAG" != "$current" ]; then
+            echo "rolling out $TAG (was $current)"
+            scripts/aks/deploy.sh "$RUNNER_TEMP/values.json" "$TAG"
+          else
+            echo "same tag: restarting every api and web copy"
+            kubectl rollout restart deployment/api deployment/web --namespace "$NS"
+            kubectl rollout status deployment/api --namespace "$NS" --timeout 5m
+            kubectl rollout status deployment/web --namespace "$NS" --timeout 5m
+          fi
+          echo "release took $(($(date +%s) - start)) s"
+          status=0
+          wait "$k6_pid" || status=$?
+          cat k6.log
+          exit "$status"
+
+      # Part of the API traffic goes to the tag, the rest stays on the running release.
+      - name: Canary
+        if: env.ACTION == 'canary'
+        run: |
+          [[ "$CANARY_WEIGHT" =~ ^[0-9]+$ ]] || { echo "::error::canary-weight must be a number"; exit 1; }
+          current=$(helm get values belegfluss --namespace "$NS" --output json | jq -r '.image.tag')
+          [ "$TAG" != "$current" ] || { echo "::error::the canary needs another tag than the running $current"; exit 1; }
+          helm upgrade belegfluss deploy/helm/belegfluss --namespace "$NS" --reuse-values \
+            --set canary.enabled=true --set-string canary.tag="$TAG" --set canary.weight="$CANARY_WEIGHT" \
+            --wait --timeout 10m --rollback-on-failure
+          kubectl get httproute belegfluss --namespace "$NS" \
+            --output jsonpath='{range .spec.rules[0].backendRefs[*]}{.name}={.weight}{"\n"}{end}'
+          k6 run --quiet -e BASE="https://$HOST" -e DURATION=2m scripts/aks/load/steady.js
+
+      - name: Canary off (all API traffic back to the running release)
+        if: env.ACTION == 'canary-off'
+        run: |
+          helm upgrade belegfluss deploy/helm/belegfluss --namespace "$NS" --reuse-values \
+            --set canary.enabled=false --wait --timeout 10m --rollback-on-failure
+
+      # Autoscaling: more CPU per copy for the demo, so that the copies the HPA adds no longer fit on
+      # one node and the cluster autoscaler adds a second. Scaling is recorded every 15 s, through
+      # the scale-down afterwards; then the normal values come back.
+      - name: Autoscaling under rising load
+        if: env.ACTION == 'hpa'
+        run: |
+          scripts/aks/deploy.sh "$RUNNER_TEMP/values.json" "$TAG" \
+            --set api.resources.requests.cpu=500m --set web.resources.requests.cpu=250m \
+            --set api.autoscaling.maxReplicas=8 --set web.autoscaling.maxReplicas=8
+          (while true; do
+            echo "== $(date -u +%T)"
+            kubectl get hpa --namespace "$NS" --no-headers
+            kubectl get nodes --no-headers
+            kubectl get pods --namespace "$NS" --no-headers | awk '{print $1, $2, $3}'
+            sleep 15
+          done) > scaling.log 2>&1 &
+          watch_pid=$!
+          status=0
+          k6 run --quiet -e BASE="https://$HOST" scripts/aks/load/ramp.js || status=$?
+          sleep 900 # HPA waits 5 minutes before scaling down, the cluster autoscaler 10 before removing a node
+          kill "$watch_pid"
+          kubectl get events --namespace "$NS" --sort-by .lastTimestamp | grep -i -E "scaled|rescale" > hpa-events.log || true
+          kubectl get events --all-namespaces --sort-by .lastTimestamp | grep -i -E "TriggeredScaleUp|ScaleDown|NodeReady|RemovingNode" > node-events.log || true
+          scripts/aks/deploy.sh "$RUNNER_TEMP/values.json" "$TAG"
+          exit "$status"
+
+      - name: Keep the load results (metrics only, no addresses)
+        if: always() && hashFiles('summary.json') != ''
+        run: jq '{metrics: .metrics}' summary.json > k6-summary.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && contains(fromJSON('["rollout","canary","hpa"]'), env.ACTION)
+        with:
+          name: aks-${{ inputs.action }}-${{ github.run_id }}
+          path: |
+            k6-summary.json
+            scaling.log
+            hpa-events.log
+            node-events.log
+          if-no-files-found: ignore
+
+      - name: Status
+        if: always()
+        run: |
+          kubectl get nodes
+          kubectl get pods --all-namespaces --output wide | grep -v -E "^kube-system .*(Completed)" || true
+          kubectl get deployments,hpa,scaledobjects,pdb --namespace "$NS" || true
+          kubectl get gateways,httproutes --all-namespaces || true
+          kubectl get certificates --all-namespaces || true
+          kubectl top nodes || true
+          kubectl get events --namespace "$NS" --sort-by .lastTimestamp | tail -20 || true
