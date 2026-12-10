@@ -27,7 +27,7 @@ jobs:
           docker run --rm -v "$PWD/deploy/helm:/apps" --entrypoint helm "$HELM_IMAGE"
           lint belegfluss --strict --values "$VALUES"
       - name: Unit tests (deploy/helm/belegfluss/tests)
-        run: docker run --rm -v "$PWD/deploy/helm:/apps" "$HELM_IMAGE" --color belegfluss
+        run: docker run --rm -v "$PWD/deploy/helm:/apps" "$HELM_IMAGE" belegfluss
       - name: Render, with every optional part switched on
         run: >-
           docker run --rm -v "$PWD/deploy/helm:/apps" --entrypoint helm "$HELM_IMAGE"
