@@ -19,13 +19,27 @@ issuer="letsencrypt-$2"
 ENVOY_GATEWAY_VERSION=v1.10.1
 CERT_MANAGER_VERSION=v1.21.3
 
-helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm --version "$ENVOY_GATEWAY_VERSION" \
-  --namespace envoy-gateway-system --create-namespace --wait --timeout 10m
+# A chart already deployed at the pinned version is left alone. AKS's admissions enforcer edits
+# cert-manager's webhook (it keeps webhooks away from kube-system), and Helm 4's server-side apply
+# reported that as a conflict when the script ran a second time. A real upgrade forces past it.
+install_chart() { # release chart version namespace [helm arguments]
+  local release="$1" chart="$2" version="$3" namespace="$4"
+  shift 4
+  if helm list --namespace "$namespace" --deployed --output json |
+    jq --exit-status --arg r "$release" --arg v "$version" \
+      '.[] | select(.name == $r and (.chart | endswith("-" + $v)))' >/dev/null; then
+    echo "$release $version is already deployed"
+    return
+  fi
+  helm upgrade --install "$release" "$chart" --version "$version" --namespace "$namespace" \
+    --create-namespace --wait --timeout 10m --force-conflicts "$@"
+}
+
+install_chart eg oci://docker.io/envoyproxy/gateway-helm "$ENVOY_GATEWAY_VERSION" envoy-gateway-system
 
 # After Envoy Gateway: cert-manager checks for the Gateway API CRDs when it starts.
-helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager --version "$CERT_MANAGER_VERSION" \
-  --namespace cert-manager --create-namespace --set crds.enabled=true --set config.gatewayAPI.enabled=true \
-  --wait --timeout 10m
+install_chart cert-manager oci://quay.io/jetstack/charts/cert-manager "$CERT_MANAGER_VERSION" cert-manager \
+  --set crds.enabled=true --set config.gatewayAPI.enabled=true
 
 kubectl apply -f - <<EOF
 apiVersion: v1
