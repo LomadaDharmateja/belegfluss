@@ -181,4 +181,8 @@
     host. The shared limit didn't block it. `curl` verifies it, and plain HTTP redirects with a 301.
   - **AKS's admissions enforcer** changes cert-manager's webhook, and Helm 4's server-side apply then reported a
     conflict on the second `platform` run. `platform.sh` now leaves a chart at its pinned version alone (PR #49).
+  - **The nightly guard didn't run:** its 22:00 UTC schedule never started. GitHub warns that scheduled runs at the
+    start of an hour may be delayed or dropped under load.
+    - I stopped the cluster myself at 23:16 UTC.
+    - The guard now runs three times a night, off the full hour.
   - **Still open:** whether Storage Queue Data Reader is enough for KEDA's message count.
