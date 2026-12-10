@@ -19,8 +19,9 @@ cluster-hours by 2026-12-18, stop at €6. Check Cost Management before each ses
 
 1. **Providers:** `Microsoft.Compute`, `Microsoft.ContainerService` and `Microsoft.Network` are registered (`az provider
    register`).
-2. **Quota** (`az vm list-usage -l northeurope`): 10 vCPUs in the region and 10 for Dasv7, but 0 for DADSv5 and
-   DASv5. So the node is `Standard_D4as_v7`.
+2. **Region and node size:** AKS allows no VM size in North Europe for this subscription. The sizes are blocked or
+   have quota 0 (ADR-0036). So the cluster and its address are in **Sweden Central**, on `Standard_D4as_v6`, while
+   the data stays in North Europe.
 3. **Terraform state:** `infra/aks` keeps its state in `tfstate-shared` (key `aks.tfstate`), like the other owner
    stacks. `infra/aks/aks.auto.tfvars` (git-ignored) has `subscription_id` and `name_suffix`
    ([example](../../infra/aks/aks.tfvars.example)).
@@ -30,7 +31,7 @@ cluster-hours by 2026-12-18, stop at €6. Check Cost Management before each ses
    terraform -chdir=infra/aks apply          # cluster_enabled defaults to false
    terraform -chdir=infra/aks output -raw gateway_ip
    ```
-4. **The name:** the reserved IP has Azure's free name, `belegfluss-aks-<sfx>.northeurope.cloudapp.azure.com`
+4. **The name:** the reserved IP has Azure's free name, `belegfluss-aks-<sfx>.swedencentral.cloudapp.azure.com`
    (`terraform output gateway_host`). The owner has no domain yet; it comes in M10.
 5. **GitHub:** the `dev` environment gets the secret `AKS_HOST`, set to that name. It is a secret so that it is masked
    in the public logs:
@@ -90,7 +91,7 @@ The artifacts (k6 metrics, scaling logs) hold no addresses.
 ## 6. Cost check
 
 - **Cost Management** (portal), scope: the subscription. Group by resource group: `rg-belegfluss-aks` and the node
-  group `MC_rg-belegfluss-aks_aks-belegfluss_northeurope`. Figures arrive with a delay of up to a day.
+  group `MC_rg-belegfluss-aks_aks-belegfluss_swedencentral`. Figures arrive with a delay of up to a day.
 - **Stop at €5.5** for M8, which leaves room for that delay under the €6 cap.
 
 ## 7. The end of M8
