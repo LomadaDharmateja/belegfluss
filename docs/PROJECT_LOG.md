@@ -1532,3 +1532,41 @@ is how to build and test it before M10.
 **Next:**
 1. ✅ The cluster's name (Azure's free one) and the `AKS_HOST` secret on dev.
 2. **Session 1:** cluster on, `platform` (staging certificate first), `deploy`, smoke tests, cluster off.
+
+
+## 2026-12-10 (evening) — M8 session 1, part one: the cluster and its front door
+
+**Done:**
+1. **Azure's free name, not a domain:** the owner has no domain yet (it is bought for M10). The reserved IP got
+   Azure's free DNS name, and the name is the `AKS_HOST` secret on dev.
+2. **The cluster:**
+   - **North Europe refused:** `Standard_D4as_v7` "is not allowed in your subscription in location 'northeurope'", and
+     every size AKS offered instead is `NotAvailableForSubscription` or has quota 0.
+   - **Per-region check** (`az vm list-skus` and `az vm list-usage`): Sweden Central has 20 usable 4-vCPU D sizes,
+     Germany West Central and France Central none.
+   - **So the cluster runs in Sweden Central** on `Standard_D4as_v6` (€0.1768 an hour); the data stays in North
+     Europe. ADR-0036 has the table.
+   - **Created** in 5 min 30 s: one node, Kubernetes 1.36.6.
+3. **The platform layer** (`aks.yml platform`):
+   - Envoy Gateway and cert-manager, with the Gateway on the reserved IP.
+   - **A staging certificate first, then a trusted Let's Encrypt one.** The shared limit on Azure's names didn't block
+     it.
+   - **From here:** HTTPS verifies (issuer "Let's Encrypt YR1"), and HTTP redirects with a 301.
+
+**What broke:**
+- **The node size, twice** (above). Both refusals came before anything was created or billed.
+- **`aks.yml`'s values step** needed the `containerapp` CLI extension (PR #48).
+- **The second `platform` run:** Helm 4's server-side apply clashed with AKS's admissions enforcer on cert-manager's
+  webhook. A chart already at its pinned version is now left alone (PR #49).
+- **The nightly guard's 22:00 UTC run never started** (GitHub drops scheduled runs at busy times, "the start of every
+  hour"). I stopped the cluster at 23:16 UTC. The guard now runs three times a night, off the full hour.
+
+**Cost:** the cluster ran from 21:38 to 23:16 UTC, about 1.6 h (about €0.35). Stopped overnight, it keeps its
+state; the load balancer and the IPs still cost about €0.03 an hour.
+
+**Learned:**
+- **A new pay-as-you-go subscription can be blocked per region for VMs.** It can also be blocked per service: Azure
+  accepted `D4as_v6` in Sweden Central after refusing `D4as_v7` in North Europe.
+- **Don't trust a cron safety net on the full hour.**
+
+**Next:** `az aks start`, then `aks.yml deploy` (chart, smoke tests), then the cluster off.

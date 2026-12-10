@@ -1,11 +1,17 @@
 name: aks-guard
 
-# Insurance for the AKS rehearsal's budget (ADR-0036): a cluster costs about €0.23 an hour while it
-# runs. Every night at 23:00 Berlin time (22:00 UTC in winter), any cluster still running is stopped.
-# Stopping keeps its state; `terraform apply` with cluster_enabled = false removes it (runbook).
+# Insurance for the AKS rehearsal's budget (ADR-0036): a cluster costs about €0.22 an hour while it
+# runs. Every night, any cluster still running is stopped. Stopping keeps its state; `terraform apply`
+# with cluster_enabled = false removes it (runbook).
+#
+# Three times a night and never on the full hour: on 2026-12-10 the run planned for 22:00 UTC never
+# started, and GitHub says scheduled runs at the start of an hour may be delayed or dropped under load
+# (https://docs.github.com/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 on:
   schedule:
-    - cron: "0 22 * * *"
+    - cron: "17 22 * * *" # 23:17 Berlin (winter)
+    - cron: "47 23 * * *"
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:

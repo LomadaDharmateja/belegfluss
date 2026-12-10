@@ -174,8 +174,15 @@
   - **Network:** NetworkPolicy covers incoming traffic only. Restricting outbound traffic by name needs a paid Cilium
     feature.
   - **Speed:** feedback is slower, because helm runs only in CI.
-- **Open until session 1:**
-  - whether Azure accepts one 4-vCPU node in the system pool
-  - whether Storage Queue Data Reader is enough for KEDA's message count
-
-  Each is recorded here when known.
+- **Found in session 1 (2026-12-10):**
+  - ✅ **One node is accepted.** Azure created the cluster with a single `Standard_D4as_v6` system node, in 5 min
+    30 s (Kubernetes 1.36.6).
+  - ✅ **A trusted certificate on Azure's free name:** Let's Encrypt (prod) issued it for the `cloudapp.azure.com`
+    host. The shared limit didn't block it. `curl` verifies it, and plain HTTP redirects with a 301.
+  - **AKS's admissions enforcer** changes cert-manager's webhook, and Helm 4's server-side apply then reported a
+    conflict on the second `platform` run. `platform.sh` now leaves a chart at its pinned version alone (PR #49).
+  - **The nightly guard didn't run:** its 22:00 UTC schedule never started. GitHub warns that scheduled runs at the
+    start of an hour may be delayed or dropped under load.
+    - I stopped the cluster myself at 23:16 UTC.
+    - The guard now runs three times a night, off the full hour.
+  - **Still open:** whether Storage Queue Data Reader is enough for KEDA's message count.
