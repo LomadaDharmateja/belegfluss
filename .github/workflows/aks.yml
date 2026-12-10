@@ -108,6 +108,7 @@ jobs:
       - name: Image tag and values (dev's settings)
         if: contains(fromJSON('["deploy","rollout","canary","hpa"]'), env.ACTION)
         run: |
+          az extension add --name containerapp --upgrade --yes --only-show-errors # reads dev's settings
           tag="$INPUT_TAG"
           if [ -z "$tag" ]; then # the build dev runs: its digest's tag is the commit SHA
             image=$(az containerapp show --name api --resource-group rg-belegfluss-dev \

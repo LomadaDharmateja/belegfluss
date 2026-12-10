@@ -8,9 +8,19 @@ variable "name_suffix" {
 }
 
 variable "location" {
-  description = "Next to the apps and the database (ADR-0021)."
+  description = "The resource group and KEDA's identity: next to the apps and the database (ADR-0021)."
   type        = string
   default     = "northeurope"
+}
+
+variable "cluster_location" {
+  description = <<-EOT
+    The cluster and its gateway address. Not North Europe: on 2026-12-10 AKS refused every VM size
+    there for this subscription (NotAvailableForSubscription or quota 0). Sweden Central offers
+    4-vCPU D sizes with quota (ADR-0036). The data stays in North Europe.
+  EOT
+  type        = string
+  default     = "swedencentral"
 }
 
 variable "cluster_enabled" {
@@ -26,7 +36,7 @@ variable "kubernetes_version" {
 }
 
 variable "node_vm_size" {
-  description = "4 vCPU, 16 GiB, €0.1841 an hour (ADR-0036)."
+  description = "4 vCPU, 16 GiB, €0.1768 an hour in Sweden Central (ADR-0036)."
   type        = string
-  default     = "Standard_D4as_v7"
+  default     = "Standard_D4as_v6"
 }

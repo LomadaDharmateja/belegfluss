@@ -68,15 +68,15 @@ resource "azurerm_resource_group" "aks" {
 }
 
 # The gateway's address. Reserved here rather than in the cluster's node group, so it survives
-# `cluster_enabled = false`. Its name is Azure's free one, <label>.northeurope.cloudapp.azure.com:
+# `cluster_enabled = false`. Its name is Azure's free one, <label>.swedencentral.cloudapp.azure.com:
 # the owner has no domain yet (that comes in M10, ADR-0036).
 resource "azurerm_public_ip" "gateway" {
   name                = "pip-belegfluss-aks-gateway"
   resource_group_name = azurerm_resource_group.aks.name
-  location            = var.location
   sku                 = "Standard"
   allocation_method   = "Static"
   domain_name_label   = "belegfluss-aks-${var.name_suffix}"
+  location            = var.cluster_location
   tags                = local.tags
 }
 
@@ -118,7 +118,7 @@ resource "azurerm_kubernetes_cluster" "main" {
   count               = var.cluster_enabled ? 1 : 0
   name                = "aks-belegfluss"
   resource_group_name = azurerm_resource_group.aks.name
-  location            = var.location
+  location            = var.cluster_location
   dns_prefix          = "belegfluss"
   kubernetes_version  = var.kubernetes_version
   sku_tier            = "Free"
@@ -139,7 +139,7 @@ resource "azurerm_kubernetes_cluster" "main" {
   }
 
   # One node, a second one only when the pods no longer fit (the autoscaling demo). 4 vCPU: the
-  # system pool's documented minimum. Its family has quota; DADSv5 has none (ADR-0036).
+  # system pool's documented minimum. A size AKS allows for this subscription, with quota (ADR-0036).
   default_node_pool {
     name                        = "system"
     vm_size                     = var.node_vm_size

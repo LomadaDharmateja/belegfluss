@@ -33,7 +33,7 @@
   1. **Time box and cap:** at most 20 cluster-hours, finished by 2026-12-18, stop at €6.
   2. **Address:** first `aks.<domain>` on the owner's own domain. The same day it turned out there is no domain yet
      (it is bought for M10), so the owner chose **Azure's free name for the reserved IP**
-     (`<label>.northeurope.cloudapp.azure.com`): €0, nothing to do.
+     (`<label>.swedencentral.cloudapp.azure.com`): €0, nothing to do.
   3. **Allowed:** registering `Microsoft.Compute`, `Microsoft.ContainerService` and `Microsoft.Network` on the
      subscription. They weren't registered.
   4. **Not allowed:** no helm or kubelogin installed on the owner's computer, and no extra sign-in address in Entra.
@@ -52,23 +52,40 @@
 | The managed Gateway API (Istio-based) uses istiod and gateways with "Min Replicas: 2" by default | [Gateway API implementation](https://learn.microsoft.com/azure/aks/app-routing-gateway-api) (updated 2026-12-01), [Istio scale](https://learn.microsoft.com/azure/aks/istio-scale) |
 | Let's Encrypt limits certificates per registered domain. `cloudapp.azure.com` isn't on the public suffix list, so all Azure customers share the limit, and it is reported as exhausted | [Rate limits](https://letsencrypt.org/docs/rate-limits/), [public suffix list](https://publicsuffix.org/list/public_suffix_list.dat) (checked 2026-12-10), [community thread](https://community.letsencrypt.org/t/rate-limit-issue-with-cloudapp-azure-com/217156) |
 
-- **Prices** (Azure Retail Prices API, EUR, North Europe, read 2026-12-10):
+- **Prices** (Azure Retail Prices API, EUR, Sweden Central, read 2026-12-10):
 
 | Item | €/hour |
 |---|---:|
-| `Standard_D4as_v7` node (4 vCPU, 16 GiB, no temp disk) | 0.1841 |
-| Its managed OS disk, Premium SSD P6 (64 GiB, €9.304 a month) | 0.0127 |
+| `Standard_D4as_v6` node (4 vCPU, 16 GiB, no temp disk) | 0.1768 |
+| Its managed OS disk, Premium SSD P6 (64 GiB, €10.234 a month) | 0.0140 |
 | Standard Load Balancer (included rules) | 0.0228 |
 | Standard public IPv4, each (AKS outbound, reserved gateway address) | 0.0046 |
 | AKS control plane, free tier | 0 |
-| **One running cluster** | **about 0.23** |
+| **One running cluster** | **about 0.22** |
 
 - **The subscription's VM quota** (`az vm list-usage`, North Europe, after registering the providers, 2026-12-10):
   - 10 vCPUs for the region in total
   - **0 for the DADSv5 and DASv5 families** (the first choice was `Standard_D4ads_v5` at €0.2097 an hour)
   - 10 for many newer families, among them Dasv7
-  - So the node is `Standard_D4as_v7`. It has no temp disk, so its OS disk is a managed disk. Two nodes (8 vCPUs) fit
-    in the quota.
+  - So the first choice was `Standard_D4as_v7`. **AKS refused it**: "The VM size of Standard_D4as_v7 is not allowed in
+    your subscription in location 'northeurope'".
+  - **The sizes AKS offered instead** were all blocked when checked with `az vm list-skus`: either
+    `NotAvailableForSubscription` or a family quota of 0. So no AKS node can run in North Europe for this
+    subscription now.
+  - **Other EU regions** (`az vm list-skus` plus `az vm list-usage`, 4-vCPU D sizes without restrictions, with quota):
+
+    | Region | Usable sizes |
+    |---|---|
+    | Germany West Central | none |
+    | France Central | none |
+    | West Europe | only Intel v7 |
+    | Sweden Central | 20 (Dasv6, Dasv7, Dsv6, …), quota 10 |
+
+- **So the cluster runs in Sweden Central** on `Standard_D4as_v6`.
+  - The data (database, storage, queue) stays in North Europe. Both regions are in the EU.
+  - Every database call crosses regions: a few milliseconds more, fine for a rehearsal.
+  - The node has no temp disk, so its OS disk is a managed disk.
+  - Two nodes (8 vCPUs) fit in the quota.
 
 ## Options
 
@@ -113,8 +130,8 @@
      - the AKS worker takes dev's `documents` queue
      - then reverse the cutover
 2. **The cluster (`infra/aks`, applied locally by the owner's login, own state):**
-   - **Tier and node:** free tier; one `Standard_D4as_v7` node with a 64 GiB managed OS disk; the autoscaler may add
-     a second.
+   - **Tier and node:** free tier, in Sweden Central. One `Standard_D4as_v6` node with a 64 GiB managed OS disk; the
+     autoscaler may add a second.
    - **Networking:** Azure CNI overlay with Cilium.
    - **Access:** OIDC issuer and Workload Identity; Entra sign-in with Azure RBAC; local accounts off.
    - **Add-ons and upgrades:** KEDA add-on on; Container Insights off; the Kubernetes version pinned for the time box.
