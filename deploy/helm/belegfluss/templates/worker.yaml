@@ -1,0 +1,74 @@
+{{- /*
+The worker has no Service: it only takes jobs from the queue. KEDA starts copies when the queue has
+messages and stops them when it is empty (as on Container Apps, ADR-0026). KEDA reads the queue
+length as its own identity, which may only read the queue (ADR-0036).
+*/ -}}
+{{- $selector := include "belegfluss.selector" (dict "root" . "component" "worker") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "worker") | nindent 4 }}
+spec:
+  # No replicas: KEDA owns the number (0 when the queue is empty).
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "belegfluss.labels" (dict "root" . "component" "worker") | nindent 8 }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: belegfluss-backend
+      # The worker finishes its current document after SIGTERM (worker.py).
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        {{- include "belegfluss.podSecurity" 10001 | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "belegfluss.image" (dict "root" . "name" "api") }}
+          command: [python, -m, belegfluss.worker]
+          env:
+            {{- include "belegfluss.backendEnv" (dict "root" . "own" .Values.worker.env "service" "belegfluss-worker" "tag" .Values.image.tag) | nindent 12 }}
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          securityContext:
+            {{- include "belegfluss.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "worker") | nindent 4 }}
+spec:
+  scaleTargetRef: { name: worker }
+  minReplicaCount: 0
+  maxReplicaCount: {{ .Values.worker.maxReplicas }}
+  pollingInterval: 10
+  cooldownPeriod: {{ .Values.worker.cooldownSeconds }}
+  triggers:
+    - type: azure-queue
+      metadata:
+        accountName: {{ required "worker.queue.accountName is required" .Values.worker.queue.accountName }}
+        queueName: {{ .Values.worker.queue.name }}
+        queueLength: "1"
+      authenticationRef: { name: worker-queue }
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: worker-queue
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "worker") | nindent 4 }}
+spec:
+  podIdentity:
+    provider: azure-workload
+    identityId: {{ required "keda.identityClientId is required" .Values.keda.identityClientId }}

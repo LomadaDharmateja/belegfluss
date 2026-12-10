@@ -1,0 +1,45 @@
+{{- /*
+Every 15 minutes: re-enqueue documents that waited too long (ADR-0004) and send what is due (M6b).
+Off in the rehearsal (values.yaml says why).
+*/ -}}
+{{- if .Values.sweep.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sweep
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "sweep") | nindent 4 }}
+spec:
+  schedule: {{ .Values.sweep.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            {{- include "belegfluss.labels" (dict "root" . "component" "sweep") | nindent 12 }}
+            azure.workload.identity/use: "true"
+        spec:
+          serviceAccountName: belegfluss-backend
+          restartPolicy: Never
+          securityContext:
+            {{- include "belegfluss.podSecurity" 10001 | nindent 12 }}
+          containers:
+            - name: sweep
+              image: {{ include "belegfluss.image" (dict "root" . "name" "api") }}
+              command: [python, -m, belegfluss.sweep]
+              env:
+                {{- include "belegfluss.backendEnv" (dict "root" . "own" (dict) "service" "belegfluss-sweep" "tag" .Values.image.tag) | nindent 16 }}
+              resources:
+                {{- toYaml .Values.jobResources | nindent 16 }}
+              securityContext:
+                {{- include "belegfluss.containerSecurity" . | nindent 16 }}
+              volumeMounts:
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - { name: tmp, emptyDir: {} }
+{{- end }}

@@ -1,0 +1,63 @@
+{{- /*
+The official KoSIT validator. It has no authentication (ADR-0005): no route, and the network policy
+lets only the worker in. The Service listens on 80, so the worker's address stays http://validator,
+as on Container Apps.
+*/ -}}
+{{- $selector := include "belegfluss.selector" (dict "root" . "component" "validator") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: validator
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "validator") | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        {{- include "belegfluss.labels" (dict "root" . "component" "validator") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "belegfluss.podSecurity" 10002 | nindent 8 }}
+      containers:
+        - name: validator
+          image: {{ include "belegfluss.image" (dict "root" . "name" "validator") }}
+          ports:
+            - { name: http, containerPort: 8080 }
+          # The JVM loads the XRechnung rules: up to 2 minutes.
+          startupProbe:
+            httpGet: { path: /server/health, port: 8080 }
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: { path: /server/health, port: 8080 }
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.validator.resources | nindent 12 }}
+          securityContext:
+            {{- include "belegfluss.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: validator
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "validator") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- $selector | nindent 4 }}
+  ports:
+    - { name: http, port: 80, targetPort: 8080, protocol: TCP }

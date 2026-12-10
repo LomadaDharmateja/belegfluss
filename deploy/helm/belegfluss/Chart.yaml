@@ -1,0 +1,8 @@
+apiVersion: v2
+name: belegfluss
+description: >-
+  Belegfluss on Kubernetes (M8, ADR-0036): web, api, worker and validator, the database migration and
+  the sweep. Same images and settings as the Container Apps environments.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

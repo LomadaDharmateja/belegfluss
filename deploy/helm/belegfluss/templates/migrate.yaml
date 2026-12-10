@@ -1,0 +1,41 @@
+{{- /*
+Database migrations (alembic upgrade head) as a Helm hook: before every upgrade's new pods, and after
+the first install (the service account exists by then). A no-op when the schema is current, which it
+is in the rehearsal: dev's pipeline migrates the same database first.
+*/ -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "migrate") | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        {{- include "belegfluss.labels" (dict "root" . "component" "migrate") | nindent 8 }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: belegfluss-backend
+      restartPolicy: Never
+      securityContext:
+        {{- include "belegfluss.podSecurity" 10001 | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "belegfluss.image" (dict "root" . "name" "api") }}
+          command: [alembic, upgrade, head]
+          env:
+            {{- include "belegfluss.backendEnv" (dict "root" . "own" (dict) "service" "belegfluss-migrate" "tag" .Values.image.tag) | nindent 12 }}
+          resources:
+            {{- toYaml .Values.jobResources | nindent 12 }}
+          securityContext:
+            {{- include "belegfluss.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
