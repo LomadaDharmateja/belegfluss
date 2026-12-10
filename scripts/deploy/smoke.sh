@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# After a deploy: the public parts answer, the private parts stay private.
-# Everything is scaled to zero, so the first request may wait for a cold start (retries below).
+# After a Container Apps deploy: the HTTP checks every runtime shares (smoke-http.sh), then the
+# private parts stay private. Everything is scaled to zero, so requests may wait for a cold start.
 # Usage: smoke.sh <api-url> <web-url> <resource-group> [<automation-url>]
 set -euo pipefail
 api_url="$1"
 web_url="$2"
 rg="$3"
 automation_url="${4:-}"
+
+"$(dirname "$0")/smoke-http.sh" "$api_url" "$web_url"
 
 wait_for() { # url expected-status
   local code=""
@@ -18,36 +20,6 @@ wait_for() { # url expected-status
   echo "::error::$1 answered $code, expected $2"
   return 1
 }
-
-start=$(date +%s)
-wait_for "$api_url/health" 200
-echo "api awake after $(($(date +%s) - start)) s"
-test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$api_url/me")" = "401"
-
-# The browser calls the API from the web app's address: CORS must allow exactly that origin.
-curl --silent --dump-header - --output /dev/null --request OPTIONS \
-  --header "Origin: $web_url" --header "Access-Control-Request-Method: GET" "$api_url/me" |
-  grep --ignore-case --quiet "access-control-allow-origin: $web_url"
-
-start=$(date +%s)
-wait_for "$web_url/" 200
-echo "web awake after $(($(date +%s) - start)) s"
-curl --silent --header "Accept-Language: de-DE" "$web_url/" | grep --quiet 'lang="de"'
-curl --silent --header "Accept-Language: en-GB" "$web_url/" | grep --quiet 'lang="en"'
-
-# The legal pages are public, and the Impressum has its details (ADR-0027: from GitHub secrets, never
-# in git). The browser deletes accounts with DELETE and sets consent with PUT: CORS must allow both.
-for page in impressum datenschutz nutzungsbedingungen; do
-  test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$web_url/$page")" = "200"
-done
-# The provider block (<address>) is rendered only when the details are set. (Not a search for the
-# "not configured" text: Next.js embeds all UI messages in every page, so that text is always there.)
-if ! curl --silent --header "Accept-Language: de-DE" "$web_url/impressum" | grep --quiet "<address"; then
-  echo "the Impressum has no provider details: run scripts/azure/impressum.ps1" >&2
-  exit 1
-fi
-curl --silent --dump-header - --output /dev/null --request OPTIONS   --header "Origin: $web_url" --header "Access-Control-Request-Method: DELETE" "$api_url/me" |
-  grep --ignore-case --quiet "access-control-allow-methods:.*DELETE"
 
 # The validator has no authentication: it must not be reachable from the internet (ADR-0005).
 test "$(az containerapp show --name validator --resource-group "$rg" \
