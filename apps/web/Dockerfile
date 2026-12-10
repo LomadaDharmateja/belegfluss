@@ -19,11 +19,13 @@ FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 # Security updates of the base image's packages, and no package managers in the running image: the
 # app runs with `node` only; npm, corepack and yarn bundle libraries that image scanners flag (M4a).
+# A fixed user ID (10003; the API has 10001, the validator 10002), so Kubernetes can check that the
+# container doesn't run as root (M8).
 RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
        /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
-    && addgroup -S app && adduser -S app -G app
+    && addgroup -S -g 10003 app && adduser -S -u 10003 -G app app
 WORKDIR /app
 COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static
