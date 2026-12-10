@@ -17,6 +17,10 @@ workloadIdentity:
 keda:
   identityClientId: "" # required
 
+# Telemetry goes to dev's Application Insights, next to the Container Apps' own. The namespace makes
+# the role names differ there ("aks.belegfluss-api"); the version tells canary from stable.
+telemetryNamespace: aks
+
 # Settings shared by api, worker and the jobs, as dev's Container Apps have them (copied by the
 # workflow). The chart replaces the Azure credential setting with the workload identity one.
 backendEnv: {}

@@ -19,14 +19,14 @@ tests:
   - it: gets traffic only once /health answers
     documentSelector: { path: kind, value: Deployment }
     asserts:
-      - equal: { path: spec.template.spec.containers[0].readinessProbe.httpGet.path, value: /health }
-      - equal: { path: spec.template.spec.containers[0].readinessProbe.httpGet.port, value: 8000 }
-      - equal: { path: spec.template.spec.containers[0].livenessProbe.httpGet.path, value: /health }
+      - equal: { path: 'spec.template.spec.containers[0].readinessProbe.httpGet.path', value: /health }
+      - equal: { path: 'spec.template.spec.containers[0].readinessProbe.httpGet.port', value: 8000 }
+      - equal: { path: 'spec.template.spec.containers[0].livenessProbe.httpGet.path', value: /health }
 
   - it: waits before stopping, so the gateway stops sending first
     documentSelector: { path: kind, value: Deployment }
     asserts:
-      - equal: { path: spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds, value: 5 }
+      - equal: { path: 'spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds', value: 5 }
 
   - it: runs the CI-built image of this release
     documentSelector: { path: kind, value: Deployment }
@@ -64,12 +64,12 @@ tests:
           path: spec.template.spec.containers[0].env
           content: { name: BELEGFLUSS_DATABASE_ENTRA_AUTH, value: "true" }
 
-  - it: tags its telemetry with the image version and its own service name
+  - it: tags its telemetry with the runtime, the image version and its own service name
     documentSelector: { path: kind, value: Deployment }
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
-          content: { name: OTEL_RESOURCE_ATTRIBUTES, value: service.version=0123abc }
+          content: { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=aks,service.version=0123abc" }
       - contains:
           path: spec.template.spec.containers[0].env
           content: { name: OTEL_SERVICE_NAME, value: belegfluss-api }
@@ -80,8 +80,8 @@ tests:
       - equal: { path: spec.template.spec.securityContext.runAsNonRoot, value: true }
       - equal: { path: spec.template.spec.securityContext.runAsUser, value: 10001 }
       - equal: { path: spec.template.spec.securityContext.seccompProfile.type, value: RuntimeDefault }
-      - equal: { path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation, value: false }
-      - equal: { path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem, value: true }
+      - equal: { path: 'spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation', value: false }
+      - equal: { path: 'spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem', value: true }
       - contains:
           path: spec.template.spec.containers[0].securityContext.capabilities.drop
           content: ALL
@@ -90,20 +90,20 @@ tests:
     documentSelector: { path: kind, value: Service }
     asserts:
       - equal: { path: spec.type, value: ClusterIP }
-      - equal: { path: spec.selector["app.kubernetes.io/component"], value: api }
-      - equal: { path: spec.selector["belegfluss.app/track"], value: stable }
-      - equal: { path: spec.ports[0].port, value: 80 }
-      - equal: { path: spec.ports[0].targetPort, value: 8000 }
+      - equal: { path: 'spec.selector["app.kubernetes.io/component"]', value: api }
+      - equal: { path: 'spec.selector["belegfluss.app/track"]', value: stable }
+      - equal: { path: 'spec.ports[0].port', value: 80 }
+      - equal: { path: 'spec.ports[0].targetPort', value: 8000 }
 
   - it: scales between 2 and 4 copies on CPU
     documentSelector: { path: kind, value: HorizontalPodAutoscaler }
     asserts:
       - equal: { path: spec.minReplicas, value: 2 }
       - equal: { path: spec.maxReplicas, value: 4 }
-      - equal: { path: spec.metrics[0].resource.target.averageUtilization, value: 70 }
+      - equal: { path: 'spec.metrics[0].resource.target.averageUtilization', value: 70 }
 
   - it: keeps at least one copy during node maintenance
     documentSelector: { path: kind, value: PodDisruptionBudget }
     asserts:
       - equal: { path: spec.minAvailable, value: 1 }
-      - equal: { path: spec.selector.matchLabels["belegfluss.app/track"], value: stable }
+      - equal: { path: 'spec.selector.matchLabels["belegfluss.app/track"]', value: stable }

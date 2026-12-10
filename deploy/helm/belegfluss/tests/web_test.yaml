@@ -9,15 +9,15 @@ tests:
     asserts:
       - equal: { path: spec.strategy.rollingUpdate.maxUnavailable, value: 0 }
       - notExists: { path: spec.replicas }
-      - equal: { path: spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds, value: 5 }
-      - equal: { path: spec.template.spec.containers[0].readinessProbe.httpGet.port, value: 3000 }
+      - equal: { path: 'spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds', value: 5 }
+      - equal: { path: 'spec.template.spec.containers[0].readinessProbe.httpGet.port', value: 3000 }
 
   - it: calls the API on the same host under /api
     documentSelector: { path: kind, value: Deployment }
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
-          content: { name: API_BASE_URL, value: https://aks.example.test/api }
+          content: { name: API_BASE_URL, value: "https://aks.example.test/api" }
 
   - it: reads the Impressum from a Kubernetes Secret, never from values in git
     documentSelector: { path: kind, value: Deployment }
@@ -42,13 +42,13 @@ tests:
     documentSelector: { path: kind, value: Deployment }
     asserts:
       - equal: { path: spec.template.spec.automountServiceAccountToken, value: false }
-      - notExists: { path: spec.template.metadata.labels["azure.workload.identity/use"] }
+      - notExists: { path: 'spec.template.metadata.labels["azure.workload.identity/use"]' }
 
   - it: runs as its own non-root user; only the page cache is writable
     documentSelector: { path: kind, value: Deployment }
     asserts:
       - equal: { path: spec.template.spec.securityContext.runAsUser, value: 10003 }
-      - equal: { path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem, value: true }
+      - equal: { path: 'spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem', value: true }
       - contains:
           path: spec.template.spec.containers[0].volumeMounts
           content: { name: cache, mountPath: /app/apps/web/.next/cache }
@@ -63,4 +63,4 @@ tests:
     documentSelector: { path: kind, value: Service }
     asserts:
       - equal: { path: spec.type, value: ClusterIP }
-      - equal: { path: spec.ports[0].targetPort, value: 3000 }
+      - equal: { path: 'spec.ports[0].targetPort', value: 3000 }

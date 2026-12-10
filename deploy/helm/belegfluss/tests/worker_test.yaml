@@ -26,7 +26,7 @@ tests:
           value: "true"
       - contains:
           path: spec.template.spec.containers[0].env
-          content: { name: BELEGFLUSS_VALIDATOR_URL, value: http://validator }
+          content: { name: BELEGFLUSS_VALIDATOR_URL, value: "http://validator" }
 
   - it: has time to finish a document after SIGTERM
     documentSelector: { path: kind, value: Deployment }
@@ -39,11 +39,11 @@ tests:
       - equal: { path: spec.scaleTargetRef.name, value: worker }
       - equal: { path: spec.minReplicaCount, value: 0 }
       - equal: { path: spec.maxReplicaCount, value: 3 }
-      - equal: { path: spec.triggers[0].type, value: azure-queue }
-      - equal: { path: spec.triggers[0].metadata.accountName, value: stexample }
-      - equal: { path: spec.triggers[0].metadata.queueName, value: documents }
-      - equal: { path: spec.triggers[0].metadata.queueLength, value: "1" }
-      - equal: { path: spec.triggers[0].authenticationRef.name, value: worker-queue }
+      - equal: { path: 'spec.triggers[0].type', value: azure-queue }
+      - equal: { path: 'spec.triggers[0].metadata.accountName', value: stexample }
+      - equal: { path: 'spec.triggers[0].metadata.queueName', value: documents }
+      - equal: { path: 'spec.triggers[0].metadata.queueLength', value: "1" }
+      - equal: { path: 'spec.triggers[0].authenticationRef.name', value: worker-queue }
 
   - it: lets KEDA read the queue with its own identity, not the app's, and no secret
     documentSelector: { path: kind, value: TriggerAuthentication }

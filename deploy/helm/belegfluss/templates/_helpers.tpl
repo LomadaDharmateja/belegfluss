@@ -47,7 +47,7 @@ Call with (dict "root" $ "own" .Values.api.env "service" "belegfluss-api" "tag" 
 {{- $fixed := dict
       "AZURE_TOKEN_CREDENTIALS" "WorkloadIdentityCredential"
       "OTEL_SERVICE_NAME" .service
-      "OTEL_RESOURCE_ATTRIBUTES" (printf "service.version=%s" (toString .tag)) -}}
+      "OTEL_RESOURCE_ATTRIBUTES" (printf "service.namespace=%s,service.version=%s" .root.Values.telemetryNamespace (toString .tag)) -}}
 {{- $env := merge $fixed (default (dict) .own) .root.Values.backendEnv -}}
 {{- $_ := unset $env "AZURE_CLIENT_ID" -}}
 {{- range $name := keys $env | sortAlpha }}

@@ -7,29 +7,29 @@ tests:
   - it: answers only for the configured host, on the gateway's HTTPS listener
     asserts:
       - isKind: { of: HTTPRoute }
-      - equal: { path: spec.hostnames[0], value: aks.example.test }
-      - equal: { path: spec.parentRefs[0].name, value: belegfluss }
-      - equal: { path: spec.parentRefs[0].namespace, value: gateway }
-      - equal: { path: spec.parentRefs[0].sectionName, value: https }
+      - equal: { path: 'spec.hostnames[0]', value: aks.example.test }
+      - equal: { path: 'spec.parentRefs[0].name', value: belegfluss }
+      - equal: { path: 'spec.parentRefs[0].namespace', value: gateway }
+      - equal: { path: 'spec.parentRefs[0].sectionName', value: https }
 
   - it: sends /api to the API without the prefix (the API's routes start at /)
     asserts:
-      - equal: { path: spec.rules[0].matches[0].path.type, value: PathPrefix }
-      - equal: { path: spec.rules[0].matches[0].path.value, value: /api }
-      - equal: { path: spec.rules[0].filters[0].type, value: URLRewrite }
-      - equal: { path: spec.rules[0].filters[0].urlRewrite.path.type, value: ReplacePrefixMatch }
-      - equal: { path: spec.rules[0].filters[0].urlRewrite.path.replacePrefixMatch, value: / }
+      - equal: { path: 'spec.rules[0].matches[0].path.type', value: PathPrefix }
+      - equal: { path: 'spec.rules[0].matches[0].path.value', value: /api }
+      - equal: { path: 'spec.rules[0].filters[0].type', value: URLRewrite }
+      - equal: { path: 'spec.rules[0].filters[0].urlRewrite.path.type', value: ReplacePrefixMatch }
+      - equal: { path: 'spec.rules[0].filters[0].urlRewrite.path.replacePrefixMatch', value: / }
 
   - it: sends everything else to the web app
     asserts:
-      - equal: { path: spec.rules[1].matches[0].path.value, value: / }
-      - equal: { path: spec.rules[1].backendRefs[0].name, value: web }
-      - equal: { path: spec.rules[1].backendRefs[0].port, value: 80 }
+      - equal: { path: 'spec.rules[1].matches[0].path.value', value: / }
+      - equal: { path: 'spec.rules[1].backendRefs[0].name', value: web }
+      - equal: { path: 'spec.rules[1].backendRefs[0].port', value: 80 }
 
   - it: never routes to the validator (it has no authentication, ADR-0005)
     asserts:
-      - notContains: { path: spec.rules[0].backendRefs, content: { name: validator, port: 80 }, any: true }
-      - notContains: { path: spec.rules[1].backendRefs, content: { name: validator, port: 80 }, any: true }
+      - notContains: { path: 'spec.rules[0].backendRefs', content: { name: validator, port: 80 }, any: true }
+      - notContains: { path: 'spec.rules[1].backendRefs', content: { name: validator, port: 80 }, any: true }
 
   - it: refuses to render without a host
     set:

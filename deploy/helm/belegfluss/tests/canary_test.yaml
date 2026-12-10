@@ -13,8 +13,8 @@ tests:
   - it: sends all API traffic to the stable copies by default
     template: templates/route.yaml
     asserts:
-      - equal: { path: spec.rules[0].backendRefs[0].name, value: api }
-      - lengthEqual: { path: spec.rules[0].backendRefs, count: 1 }
+      - equal: { path: 'spec.rules[0].backendRefs[0].name', value: api }
+      - lengthEqual: { path: 'spec.rules[0].backendRefs', count: 1 }
 
   - it: runs the canary image with its own track label
     template: templates/api-canary.yaml
@@ -25,11 +25,11 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].image
           value: cr.example.test/belegfluss-api:4567def
-      - equal: { path: spec.template.metadata.labels["belegfluss.app/track"], value: canary }
-      - equal: { path: spec.template.metadata.labels["app.kubernetes.io/component"], value: api }
+      - equal: { path: 'spec.template.metadata.labels["belegfluss.app/track"]', value: canary }
+      - equal: { path: 'spec.template.metadata.labels["app.kubernetes.io/component"]', value: api }
       - contains:
           path: spec.template.spec.containers[0].env
-          content: { name: OTEL_RESOURCE_ATTRIBUTES, value: service.version=4567def }
+          content: { name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=aks,service.version=4567def" }
 
   - it: gives the canary its own Service
     template: templates/api-canary.yaml
@@ -38,17 +38,17 @@ tests:
     documentSelector: { path: kind, value: Service }
     asserts:
       - equal: { path: metadata.name, value: api-canary }
-      - equal: { path: spec.selector["belegfluss.app/track"], value: canary }
+      - equal: { path: 'spec.selector["belegfluss.app/track"]', value: canary }
 
   - it: splits API traffic by weight, adding up to 100
     template: templates/route.yaml
     set:
       canary: { enabled: true, tag: 4567def, weight: 10 }
     asserts:
-      - equal: { path: spec.rules[0].backendRefs[0].name, value: api }
-      - equal: { path: spec.rules[0].backendRefs[0].weight, value: 90 }
-      - equal: { path: spec.rules[0].backendRefs[1].name, value: api-canary }
-      - equal: { path: spec.rules[0].backendRefs[1].weight, value: 10 }
+      - equal: { path: 'spec.rules[0].backendRefs[0].name', value: api }
+      - equal: { path: 'spec.rules[0].backendRefs[0].weight', value: 90 }
+      - equal: { path: 'spec.rules[0].backendRefs[1].name', value: api-canary }
+      - equal: { path: 'spec.rules[0].backendRefs[1].weight', value: 10 }
 
   - it: refuses a canary without its own image tag
     template: templates/api-canary.yaml
