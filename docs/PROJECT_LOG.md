@@ -1485,7 +1485,9 @@ is how to build and test it before M10.
 
 **Decided (owner, after a plain-words explanation of clusters, Helm, autoscaling, domains and certificates):**
 1. **Time box and cap:** at most 20 cluster-hours, €6, finished by 2026-12-18.
-2. **Address:** the cluster gets an address on the owner's own domain, with a Let's Encrypt certificate.
+2. **Address:** first the owner's own domain. It then turned out there is no domain yet (it is bought for M10), so
+   the owner chose Azure's free name for the reserved IP. If Let's Encrypt refuses a trusted certificate there (the
+   shared limit), the staging one stays and the checks trust its test root.
 3. **Allowed:** registering the Compute, ContainerService and Network providers.
 4. **Refused:** no helm or kubelogin on the owner's computer, and no extra sign-in address in Entra. So helm and
    kubectl run only in GitHub Actions, and browser sign-in on the AKS host stays off.
@@ -1524,9 +1526,9 @@ is how to build and test it before M10.
 
 **Learned:**
 - **Check the quota per VM family, not per region:** 10 vCPUs in the region can still mean 0 for a given family.
-- **Azure's free `cloudapp.azure.com` names** share one Let's Encrypt limit with every Azure customer, so a real HTTPS
-  demo needs your own domain.
+- **Azure's free `cloudapp.azure.com` names** share one Let's Encrypt limit with every Azure customer. A trusted
+  certificate there may be refused; your own domain avoids that.
 
 **Next:**
-1. **The owner:** the DNS record `aks` → the reserved IP. Then the `AKS_HOST` secret on dev.
+1. ✅ The cluster's name (Azure's free one) and the `AKS_HOST` secret on dev.
 2. **Session 1:** cluster on, `platform` (staging certificate first), `deploy`, smoke tests, cluster off.

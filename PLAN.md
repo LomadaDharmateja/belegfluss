@@ -310,7 +310,7 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
 - **Status (2026-12-10):**
   - **Owner's decisions:**
     - 20 cluster-hours, €6, finished by 2026-12-18
-    - `aks.<domain>` on the owner's domain
+    - Azure's free name for the cluster: the owner has no domain yet, and it is bought for M10
     - providers registered
     - no local helm or kubelogin, and no AKS sign-in address in Entra
   - **Design** ([ADR-0036](docs/decisions/0036-aks-rehearsal-next-to-dev.md)):
@@ -324,7 +324,7 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
     - `infra/aks`, with the reserved gateway IP and KEDA's identity applied
     - `aks.yml` and `aks-guard.yml` (guard tested)
   - ⏳ **Next:**
-    - the owner's DNS record
+    - ✅ the cluster's name (Azure's free one) and the `AKS_HOST` secret
     - session 1: platform, deploy, smoke tests
     - session 2: the demonstrations
     - session 3: the rebuild and the teardown
