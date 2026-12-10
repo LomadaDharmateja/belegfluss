@@ -39,3 +39,4 @@ Format and rules: [ADR-0001](0001-record-architecture-decisions.md).
 | [0033](0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md) | Fine-tune Qwen3-VL-2B on Kaggle, publish it on Hugging Face, serve it with vLLM on a serverless GPU | Accepted (decision 5 superseded by 0034) |
 | [0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md) | The M7 comparison runs on Kaggle: the subscription has no serverless GPU quota (supersedes decision 5 of 0033 for M7) | Accepted |
 | [0035](0035-open-model-not-in-prod.md) | The fine-tuned open model stays out of production: it ties `gpt-5.4-mini` on new layouts, its mistakes aren't caught, and it is slower and dearer | Accepted |
+| [0036](0036-aks-rehearsal-next-to-dev.md) | AKS as a time-boxed rehearsal next to dev (20 h, €6): Envoy Gateway, cert-manager on the owner's domain, KEDA with its own read-only identity, helm only in CI | Accepted |
