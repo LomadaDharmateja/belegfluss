@@ -1,0 +1,84 @@
+# Values for one release (ADR-0036). Names, addresses and IDs are never written here: the workflow
+# (.github/workflows/aks.yml) passes them in from Azure and the GitHub environment.
+
+# The public host, e.g. aks.<domain>. The gateway answers only for it (required).
+host: ""
+
+image:
+  registry: "" # <registry>.azurecr.io (required)
+  tag: "" # the commit SHA that CI built and pushed (required)
+
+# The app identity (its client ID). Pods of the backend sign in as it through workload identity:
+# a federated credential trusts this cluster's tokens for the service account belegfluss-backend.
+workloadIdentity:
+  clientId: "" # required
+
+# KEDA's own identity, which may only read the queue (least privilege, ADR-0036).
+keda:
+  identityClientId: "" # required
+
+# Telemetry goes to dev's Application Insights, next to the Container Apps' own. The namespace makes
+# the role names differ there ("aks.belegfluss-api"); the version tells canary from stable.
+telemetryNamespace: aks
+
+# Settings shared by api, worker and the jobs, as dev's Container Apps have them (copied by the
+# workflow). The chart replaces the Azure credential setting with the workload identity one.
+backendEnv: {}
+
+# Where the gateway lives, and where its proxies run (the network policy lets only them in).
+gateway:
+  name: belegfluss
+  namespace: gateway
+  listener: https
+  proxyNamespace: envoy-gateway-system
+
+api:
+  env: {}
+  autoscaling: { minReplicas: 2, maxReplicas: 4, cpuPercent: 70 }
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+# A second API Deployment with another image, getting `weight` percent of the API traffic.
+canary:
+  enabled: false
+  tag: ""
+  weight: 10
+
+web:
+  env: {}
+  # An existing Secret with IMPRESSUM_NAME, IMPRESSUM_ADDRESS and IMPRESSUM_EMAIL (from GitHub
+  # secrets, ADR-0027). Empty: the Impressum page says it isn't configured.
+  impressumSecret: ""
+  autoscaling: { minReplicas: 2, maxReplicas: 4, cpuPercent: 70 }
+  resources:
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { cpu: "1", memory: 512Mi }
+
+validator:
+  resources:
+    requests: { cpu: 250m, memory: 768Mi } # 627 MiB measured with a 512 MB heap (M2a)
+    limits: { cpu: "1", memory: 1Gi }
+
+worker:
+  env:
+    BELEGFLUSS_VALIDATOR_URL: http://validator # the Service listens on 80, like Container Apps
+  queue:
+    accountName: "" # required
+    name: documents
+  maxReplicas: 3
+  cooldownSeconds: 300
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+# Off in the rehearsal: dev's Container Apps sweep already runs against the same database and queue,
+# and two sweeps would send the same daily notes from two places (they are recorded once, but the
+# links would point at two hosts). Switched on when a runtime moves completely.
+sweep:
+  enabled: false
+  schedule: "*/15 * * * *"
+
+jobResources:
+  requests: { cpu: 50m, memory: 256Mi }
+  limits: { cpu: 500m, memory: 512Mi }

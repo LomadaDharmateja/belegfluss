@@ -1,0 +1,44 @@
+{{- /*
+One host for the browser: /api goes to the API (its routes start at /, so the prefix is removed) and
+everything else to the web app. Same origin, so the browser needs no CORS preflight. The validator is
+never a backend here (ADR-0005).
+*/ -}}
+{{- $host := required "host is required (e.g. aks.<domain>)" .Values.host }}
+{{- $canary := 0 }}
+{{- if .Values.canary.enabled }}
+{{- $canary = int .Values.canary.weight }}
+{{- if or (lt $canary 0) (gt $canary 100) }}
+{{- fail "canary.weight must be between 0 and 100" }}
+{{- end }}
+{{- end }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: belegfluss
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "route") | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name }}
+      namespace: {{ .Values.gateway.namespace }}
+      sectionName: {{ .Values.gateway.listener }}
+  hostnames:
+    - {{ $host | quote }}
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /api }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }
+      backendRefs:
+        {{- if .Values.canary.enabled }}
+        - { name: api, port: 80, weight: {{ sub 100 $canary }} }
+        - { name: api-canary, port: 80, weight: {{ $canary }} }
+        {{- else }}
+        - { name: api, port: 80 }
+        {{- end }}
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - { name: web, port: 80 }

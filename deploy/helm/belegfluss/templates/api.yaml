@@ -1,0 +1,70 @@
+{{- $selector := include "belegfluss.selector" (dict "root" . "component" "api") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 4 }}
+    belegfluss.app/track: stable
+spec:
+  # No replicas: the HPA owns the number, so a release doesn't reset it.
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+      belegfluss.app/track: stable
+  # Zero downtime: a new copy must be ready before an old one stops.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 8 }}
+        belegfluss.app/track: stable
+        azure.workload.identity/use: "true"
+    spec:
+      {{- include "belegfluss.apiPod" (dict "root" . "tag" .Values.image.tag) | nindent 6 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- $selector | nindent 4 }}
+    belegfluss.app/track: stable
+  ports:
+    - { name: http, port: 80, targetPort: 8000, protocol: TCP }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: api }
+  minReplicas: {{ .Values.api.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.api.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: {{ .Values.api.autoscaling.cpuPercent }} }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+      belegfluss.app/track: stable

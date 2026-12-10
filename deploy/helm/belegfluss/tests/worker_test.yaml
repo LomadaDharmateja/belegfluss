@@ -1,0 +1,59 @@
+suite: worker
+templates:
+  - templates/worker.yaml
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: has no Service (nothing calls the worker)
+    asserts:
+      - containsDocument: { kind: Deployment, apiVersion: apps/v1, name: worker, any: true }
+      - containsDocument: { kind: ScaledObject, apiVersion: keda.sh/v1alpha1, name: worker, any: true }
+      - containsDocument: { kind: TriggerAuthentication, apiVersion: keda.sh/v1alpha1, name: worker-queue, any: true }
+      - hasDocuments: { count: 3 }
+
+  - it: runs the API image's worker command as the app identity
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: cr.example.test/belegfluss-api:0123abc
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [python, -m, belegfluss.worker]
+      - equal: { path: spec.template.spec.serviceAccountName, value: belegfluss-backend }
+      - equal:
+          path: spec.template.metadata.labels["azure.workload.identity/use"]
+          value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: { name: BELEGFLUSS_VALIDATOR_URL, value: "http://validator" }
+
+  - it: has time to finish a document after SIGTERM
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - equal: { path: spec.template.spec.terminationGracePeriodSeconds, value: 60 }
+
+  - it: is woken by KEDA from 0 to at most 3 copies when the queue has messages
+    documentSelector: { path: kind, value: ScaledObject }
+    asserts:
+      - equal: { path: spec.scaleTargetRef.name, value: worker }
+      - equal: { path: spec.minReplicaCount, value: 0 }
+      - equal: { path: spec.maxReplicaCount, value: 3 }
+      - equal: { path: 'spec.triggers[0].type', value: azure-queue }
+      - equal: { path: 'spec.triggers[0].metadata.accountName', value: stexample }
+      - equal: { path: 'spec.triggers[0].metadata.queueName', value: documents }
+      - equal: { path: 'spec.triggers[0].metadata.queueLength', value: "1" }
+      - equal: { path: 'spec.triggers[0].authenticationRef.name', value: worker-queue }
+
+  - it: lets KEDA read the queue with its own identity, not the app's, and no secret
+    documentSelector: { path: kind, value: TriggerAuthentication }
+    asserts:
+      - equal: { path: spec.podIdentity.provider, value: azure-workload }
+      - equal: { path: spec.podIdentity.identityId, value: 00000000-0000-0000-0000-000000000002 }
+      - notExists: { path: spec.secretTargetRef }
+
+  - it: refuses to render without KEDA's identity
+    set:
+      keda.identityClientId: ""
+    asserts:
+      - failedTemplate: { errorPattern: "keda.identityClientId" }

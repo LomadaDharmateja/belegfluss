@@ -24,7 +24,7 @@ jobs:
         run: terraform fmt -recursive -check infra
       - name: Validate (providers from the lock files)
         run: |
-          for stack in bootstrap shared environment; do
+          for stack in bootstrap shared environment aks; do
             terraform -chdir=infra/$stack init -backend=false -input=false -lockfile=readonly
             terraform -chdir=infra/$stack validate
           done
@@ -41,7 +41,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }} # tflint downloads its azurerm ruleset from GitHub
         run: |
           ./tflint --config "$PWD/infra/.tflint.hcl" --init
-          for stack in bootstrap shared environment; do
+          for stack in bootstrap shared environment aks; do
             ./tflint --config "$PWD/infra/.tflint.hcl" --chdir "infra/$stack"
           done
       - name: Security scan of the configuration

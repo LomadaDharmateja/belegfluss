@@ -1,0 +1,44 @@
+{{- /* A second API with another image; route.yaml gives it canary.weight percent of the API traffic. */ -}}
+{{- if .Values.canary.enabled }}
+{{- $tag := required "canary.tag is required when canary.enabled" .Values.canary.tag }}
+{{- $selector := include "belegfluss.selector" (dict "root" . "component" "api") }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-canary
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 4 }}
+    belegfluss.app/track: canary
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+      belegfluss.app/track: canary
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 8 }}
+        belegfluss.app/track: canary
+        azure.workload.identity/use: "true"
+    spec:
+      {{- include "belegfluss.apiPod" (dict "root" . "tag" $tag) | nindent 6 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-canary
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- $selector | nindent 4 }}
+    belegfluss.app/track: canary
+  ports:
+    - { name: http, port: 80, targetPort: 8000, protocol: TCP }
+{{- end }}

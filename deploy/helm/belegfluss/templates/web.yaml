@@ -1,0 +1,104 @@
+{{- $selector := include "belegfluss.selector" (dict "root" . "component" "web") }}
+{{- $host := required "host is required (e.g. aks.<domain>)" .Values.host }}
+{{- /* Fixed settings win over the copied ones: the browser calls the API on this host. */ -}}
+{{- $env := merge (dict "API_BASE_URL" (printf "https://%s/api" $host) "HOSTNAME" "0.0.0.0") .Values.web.env }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "web") | nindent 4 }}
+spec:
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        {{- include "belegfluss.labels" (dict "root" . "component" "web") | nindent 8 }}
+    spec:
+      # Serves pages only: no Azure identity and no Kubernetes API token.
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "belegfluss.podSecurity" 10003 | nindent 8 }}
+      containers:
+        - name: web
+          image: {{ include "belegfluss.image" (dict "root" . "name" "web") }}
+          ports:
+            - { name: http, containerPort: 3000 }
+          env:
+            {{- range $name := keys $env | sortAlpha }}
+            - name: {{ $name }}
+              value: {{ index $env $name | toString | quote }}
+            {{- end }}
+            {{- $secret := .Values.web.impressumSecret }}
+            {{- if $secret }}
+            {{- range $key := list "IMPRESSUM_NAME" "IMPRESSUM_ADDRESS" "IMPRESSUM_EMAIL" }}
+            - name: {{ $key }}
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: {{ $key }} } }
+            {{- end }}
+            {{- end }}
+          readinessProbe:
+            httpGet: { path: /, port: 3000 }
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: { path: /, port: 3000 }
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }
+          resources:
+            {{- toYaml .Values.web.resources | nindent 12 }}
+          securityContext:
+            {{- include "belegfluss.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - { name: cache, mountPath: /app/apps/web/.next/cache }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: cache, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "web") | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- $selector | nindent 4 }}
+  ports:
+    - { name: http, port: 80, targetPort: 3000, protocol: TCP }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "web") | nindent 4 }}
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }
+  minReplicas: {{ .Values.web.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.web.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: {{ .Values.web.autoscaling.cpuPercent }} }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "web") | nindent 4 }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      {{- $selector | nindent 6 }}

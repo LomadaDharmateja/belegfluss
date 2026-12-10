@@ -1,0 +1,50 @@
+{{- /*
+Incoming traffic, per pod (Cilium enforces it). Nothing gets in unless a policy below allows it:
+the gateway's proxies may reach web and api, and only the worker may reach the validator, which has
+no authentication (ADR-0005). Outgoing traffic is not limited (ADR-0036).
+*/ -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-api-from-gateway
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app.kubernetes.io/component, operator: In, values: [api, web] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: {{ .Values.gateway.proxyNamespace }} }
+      ports:
+        - { port: 8000, protocol: TCP }
+        - { port: 3000, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: validator-from-worker
+  labels:
+    {{- include "belegfluss.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/component: validator }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/component: worker }
+      ports:
+        - { port: 8080, protocol: TCP }

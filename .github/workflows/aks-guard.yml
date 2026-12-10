@@ -1,0 +1,38 @@
+name: aks-guard
+
+# Insurance for the AKS rehearsal's budget (ADR-0036): a cluster costs about €0.23 an hour while it
+# runs. Every night at 23:00 Berlin time (22:00 UTC in winter), any cluster still running is stopped.
+# Stopping keeps its state; `terraform apply` with cluster_enabled = false removes it (runbook).
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Sign in to Azure (OIDC, no secret)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Stop running clusters
+        run: |
+          # After the final teardown the group is gone: nothing to stop.
+          running=$(az aks list --resource-group rg-belegfluss-aks \
+            --query "[?powerState.code=='Running'].name" --output tsv 2>/dev/null || true)
+          for name in $running; do
+            echo "::warning::$name was still running at night: stopping it"
+            az aks stop --name "$name" --resource-group rg-belegfluss-aks
+          done
+          echo "running clusters found: ${running:-none}"

@@ -1,0 +1,35 @@
+suite: validator
+templates:
+  - templates/validator.yaml
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: is reachable only inside the cluster, at the address the worker already uses (http://validator)
+    documentSelector: { path: kind, value: Service }
+    asserts:
+      - equal: { path: metadata.name, value: validator }
+      - equal: { path: spec.type, value: ClusterIP }
+      - equal: { path: 'spec.ports[0].port', value: 80 }
+      - equal: { path: 'spec.ports[0].targetPort', value: 8080 }
+
+  - it: gives the JVM up to 2 minutes to load the XRechnung rules
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - equal: { path: 'spec.template.spec.containers[0].startupProbe.httpGet.path', value: /server/health }
+      - equal: { path: 'spec.template.spec.containers[0].startupProbe.periodSeconds', value: 5 }
+      - equal: { path: 'spec.template.spec.containers[0].startupProbe.failureThreshold', value: 24 }
+
+  - it: has no Azure identity and no Kubernetes token
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - equal: { path: spec.template.spec.automountServiceAccountToken, value: false }
+      - notExists: { path: 'spec.template.metadata.labels["azure.workload.identity/use"]' }
+
+  - it: runs as its own non-root user with a read-only file system and a writable /tmp
+    documentSelector: { path: kind, value: Deployment }
+    asserts:
+      - equal: { path: spec.template.spec.securityContext.runAsUser, value: 10002 }
+      - equal: { path: 'spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem', value: true }
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content: { name: tmp, mountPath: /tmp }
