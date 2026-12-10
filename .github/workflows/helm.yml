@@ -26,8 +26,12 @@ jobs:
         run: >-
           docker run --rm -v "$PWD/deploy/helm:/apps" --entrypoint helm "$HELM_IMAGE"
           lint belegfluss --strict --values "$VALUES"
+      # The image runs as its own user: it may write only its snapshot folder in the checkout.
       - name: Unit tests (deploy/helm/belegfluss/tests)
-        run: docker run --rm -v "$PWD/deploy/helm:/apps" "$HELM_IMAGE" belegfluss
+        run: |
+          mkdir -p deploy/helm/belegfluss/tests/__snapshot__
+          chmod a+rwx deploy/helm/belegfluss/tests/__snapshot__
+          docker run --rm -v "$PWD/deploy/helm:/apps" "$HELM_IMAGE" belegfluss
       - name: Render, with every optional part switched on
         run: >-
           docker run --rm -v "$PWD/deploy/helm:/apps" --entrypoint helm "$HELM_IMAGE"
