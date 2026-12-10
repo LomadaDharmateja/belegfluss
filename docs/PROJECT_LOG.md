@@ -1479,3 +1479,54 @@ is how to build and test it before M10.
 1. Open the M7 part 2 PR and merge it after CI.
 2. **Prod:** the release waiting since 2026-12-09 needs the owner's approval. It changes nothing visible.
 3. **M8 (AKS):** a time box and cost cap first, as PLAN.md asks.
+
+
+## 2026-12-10 — M8 started: an AKS rehearsal, part 1 (chart, Terraform, workflows)
+
+**Decided (owner, after a plain-words explanation of clusters, Helm, autoscaling, domains and certificates):**
+1. **Time box and cap:** at most 20 cluster-hours, €6, finished by 2026-12-18.
+2. **Address:** the cluster gets an address on the owner's own domain, with a Let's Encrypt certificate.
+3. **Allowed:** registering the Compute, ContainerService and Network providers.
+4. **Refused:** no helm or kubelogin on the owner's computer, and no extra sign-in address in Entra. So helm and
+   kubectl run only in GitHub Actions, and browser sign-in on the AKS host stays off.
+
+**Done:**
+1. **[ADR-0036](decisions/0036-aks-rehearsal-next-to-dev.md):** a rehearsal next to dev, on dev's database, storage
+   and queue, as dev's app identity through workload identity. Prod untouched.
+   - **Envoy Gateway:** ingress-nginx is retired, and Microsoft's managed Gateway API is too heavy for one node.
+   - **cert-manager.**
+   - **KEDA with its own identity,** which may only read the queue.
+2. **The chart** (`deploy/helm/belegfluss`):
+   - **Tests first:** 50 helm-unittest tests, committed red before the templates.
+   - **`helm.yml`:** lint, unit tests, kubeconform (22 objects valid), and trivy (0 HIGH/CRITICAL).
+3. **`infra/aks`:**
+   - free tier, one `Standard_D4as_v7` node (up to 2), Cilium, KEDA add-on
+   - Entra-only Kubernetes access
+   - the `cluster_enabled` switch
+   - **Applied with the cluster off:** the reserved gateway IP and KEDA's identity.
+4. **Workflows:** `aks.yml` (platform, deploy, smoke, rollout, canary, hpa; k6 pinned) and `aks-guard.yml`, which
+   stops a forgotten cluster at 23:00 (tested: "running clusters found: none").
+5. **Smoke tests:**
+   - The HTTP checks now live in `smoke-http.sh`, shared by both runtimes.
+   - `smoke-aks.sh` tries the network policy for real.
+6. **The web image** has a fixed user ID (10003).
+
+**What broke:**
+- **The subscription's VM quota** is 0 for the first-choice family (DADSv5). The node is `Standard_D4as_v7` instead
+  (Dasv7 has 10 vCPUs of quota), with a small managed OS disk: about €0.23 an hour in total, as planned.
+- **azurerm 5.15 requires a `node_provisioning_profile` block.** Found by `terraform validate` before anything ran.
+- **Three CI rounds on the tests:**
+  - YAML's inline `{…}` style can't hold `[0]` unquoted
+  - helm-unittest 1.3 wants `--color=<mode>` and `any: true` on `containsDocument`
+  - the test image needs a writable snapshot folder
+- **`aks.yml` didn't parse on main:** an inline `run:` held `: `. Fixed in #46, and all workflow and chart YAML is
+  now parsed locally before a push.
+
+**Learned:**
+- **Check the quota per VM family, not per region:** 10 vCPUs in the region can still mean 0 for a given family.
+- **Azure's free `cloudapp.azure.com` names** share one Let's Encrypt limit with every Azure customer, so a real HTTPS
+  demo needs your own domain.
+
+**Next:**
+1. **The owner:** the DNS record `aks` → the reserved IP. Then the `AKS_HOST` secret on dev.
+2. **Session 1:** cluster on, `platform` (staging certificate first), `deploy`, smoke tests, cluster off.

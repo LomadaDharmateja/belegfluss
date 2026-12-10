@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-10 (M7 done: the fine-tuned Qwen3-VL-2B beats `gpt-5.4-mini` on known layouts, 85.0 % vs 71.7 %, ties on new ones, 89.4 % each, and stays out of prod, ADR-0035)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-10 (M8 started: an AKS rehearsal next to dev, 20 cluster-hours and €6 at most, ADR-0036; part 1 merged: chart, Terraform, workflows)**.
 
 ## Status
 
@@ -16,7 +16,7 @@
 | M5 | First real users | Split (2026-12-02): **M5a** operations (App Insights, alerts, dashboard, runbooks, incidents) · **M5b** ready for users (export, delete, legal pages, consent) · **M5c** pilot | 🟡 M5a ✅ done (alert drill: email address verified, test alert arrived). **M5b ✅ done** (2026-12-04, [PR #25](https://github.com/LomadaDharmateja/belegfluss/pull/25), [#26](https://github.com/LomadaDharmateja/belegfluss/pull/26), [ADR-0027](docs/decisions/0027-data-rights-and-legal-pages-for-the-pilot.md), [M5b](docs/milestones/M5b.md)): export, account deletion, terms gate with AVV, legal pages; verified on dev with a second account, live on prod, linked in the README ([ADR-0025](docs/decisions/0025-telemetry-opentelemetry-keyless-no-key-vault-yet.md), [ADR-0026](docs/decisions/0026-terraform-rewrites-worker-queue-rule.md)). **M5c** ([ADR-0028](docs/decisions/0028-pilot-onboarding-and-measurement.md), [pilot kit](docs/pilot/README.md)): tooling live on prod (delete a document, sample invoices, a read-only pilot report; [baseline report](docs/pilot/reports/2026-12-04-baseline.md): 0 pilot users); **⏸ paused (owner, 2026-12-07, [ADR-0029](docs/decisions/0029-build-before-recruiting-pilot-paused.md)):** no network to recruit from; finish M6–M9 first, recruit with public posts at M10. Prod stays live and open |
 | M6 | Automation | Split (2026-12-07): **M6a** email in (forwarding address, n8n, Key Vault) · **M6b** email out (reminders, monthly accountant export) | ✅ **done on dev** (2026-12-07). **M6a** ([PR #30](https://github.com/LomadaDharmateja/belegfluss/pull/30), [#31](https://github.com/LomadaDharmateja/belegfluss/pull/31), [#32](https://github.com/LomadaDharmateja/belegfluss/pull/32), [M6a](docs/milestones/M6a.md)): verified with simulated emails; prod has the Key Vault, and n8n is off until the domain is bound in M10 (owner: buys it now, binds later). **M6b** ([PR #38](https://github.com/LomadaDharmateja/belegfluss/pull/38), fixes [#39](https://github.com/LomadaDharmateja/belegfluss/pull/39)–[#41](https://github.com/LomadaDharmateja/belegfluss/pull/41), [M6b](docs/milestones/M6b.md)): checked on dev with real emails; prod has the email resources, and sending waits for the custom domain (M10) |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ✅ done (2026-12-10, [PR #43](https://github.com/LomadaDharmateja/belegfluss/pull/43) and the part 2 PR, [M7.md](docs/milestones/M7.md)): Qwen3-VL-2B + LoRA on Kaggle, public on Hugging Face; 85.0 % vs 71.7 % on known layouts, 89.4 % each on new ones, 4.5× slower; **not in prod** ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)). Compared on Kaggle: no Azure GPU quota ([ADR-0034](docs/decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)) |
-| M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ⏳ |
+| M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | 🟡 in progress: owner set 20 cluster-hours and €6 by 2026-12-18 ([ADR-0036](docs/decisions/0036-aks-rehearsal-next-to-dev.md)); part 1 ([PR #45](https://github.com/LomadaDharmateja/belegfluss/pull/45), fix [#46](https://github.com/LomadaDharmateja/belegfluss/pull/46)) merged: Helm chart with 50 tests, `infra/aks`, `aks.yml`, the nightly guard; the cluster sessions are next |
 | M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ⏳ |
 | M10 | Launch & write-up | Final docs, demo video, final claims audit, public write-up | ⏳ |
 
@@ -306,6 +306,29 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
   - A zero-downtime rollout is demonstrated.
   - Autoscaling is demonstrated under load.
   - Costs are recorded.
+
+- **Status (2026-12-10):**
+  - **Owner's decisions:**
+    - 20 cluster-hours, €6, finished by 2026-12-18
+    - `aks.<domain>` on the owner's domain
+    - providers registered
+    - no local helm or kubelogin, and no AKS sign-in address in Entra
+  - **Design** ([ADR-0036](docs/decisions/0036-aks-rehearsal-next-to-dev.md)):
+    - a rehearsal next to dev, on dev's data, as dev's app identity
+    - Envoy Gateway and cert-manager
+    - KEDA with its own read-only identity
+    - helm only in CI
+    - [runbook](docs/runbooks/aks.md)
+  - ✅ **Part 1** (PR #45, #46):
+    - chart with 50 tests (kubeconform and trivy clean)
+    - `infra/aks`, with the reserved gateway IP and KEDA's identity applied
+    - `aks.yml` and `aks-guard.yml` (guard tested)
+  - ⏳ **Next:**
+    - the owner's DNS record
+    - session 1: platform, deploy, smoke tests
+    - session 2: the demonstrations
+    - session 3: the rebuild and the teardown
+    - then ADR-0037, M8.md and COSTS
 
 ### M9 — Hardening
 - **Tasks:**
