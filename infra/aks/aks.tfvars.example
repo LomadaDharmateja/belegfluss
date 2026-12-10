@@ -1,0 +1,4 @@
+# Copy to aks.auto.tfvars (git-ignored) and fill in. docs/runbooks/aks.md.
+subscription_id = "<subscription-id>"
+name_suffix     = "<sfx>"
+# cluster_enabled = true   # only during a session
