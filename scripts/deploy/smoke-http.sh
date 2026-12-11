@@ -54,6 +54,8 @@ for url in "$web_url/" "$api_url/health"; do
   curl --silent --dump-header - --output /dev/null "$url" |
     grep --ignore-case --quiet "^strict-transport-security: max-age=31536000"
 done
+curl --silent --dump-header - --output /dev/null "$web_url/" |
+  grep --ignore-case --quiet "^content-security-policy: frame-ancestors 'none'"
 api_headers=$(curl --silent --dump-header - --output /dev/null "$api_url/health")
 grep --ignore-case --quiet "^x-content-type-options: nosniff" <<<"$api_headers"
 if grep --ignore-case --quiet "^server: uvicorn" <<<"$api_headers"; then

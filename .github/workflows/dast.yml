@@ -38,7 +38,7 @@ jobs:
           mkdir -p zap && chmod a+rwx zap # ZAP's container runs as its own user
           status=0
           for target in web api; do
-            if [ "$target" = web ]; then url="$WEB_URL"; else url="$API_URL/docs"; fi
+            if [ "$target" = web ]; then url="$WEB_URL"; else url="$API_URL/health"; fi
             code=0
             docker run --rm -v "$PWD/zap:/zap/wrk" "$ZAP_IMAGE" zap-baseline.py -t "$url" -m 1 -s \
               -J "$target.json" -r "$target.html" || code=$?

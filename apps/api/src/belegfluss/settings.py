@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     auth_required_scope: str = "access_as_user"
 
     cors_origins: list[str] = ["http://localhost:3000"]
+    # The interactive docs and the schema (/docs, /openapi.json). Off unless switched on: Compose
+    # switches them on locally; in Azure they stay off (M9a, ZAP). The web app's typed client is
+    # generated from a committed copy of the schema, not from a running API.
+    api_docs: bool = False
     max_upload_bytes: int = 20 * 1024 * 1024
     max_pdf_pages: int = 50
 

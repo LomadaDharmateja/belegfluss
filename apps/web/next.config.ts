@@ -8,6 +8,13 @@ const withNextIntl = createNextIntlPlugin();
 const securityHeaders = [
   // ASVS 5.0 V3.4.1 (M9a): browsers keep to HTTPS for a year.
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  // A first content policy (M9a, ZAP): no framing, no <base> injection, no plugins, forms only to
+  // this site (they're handled in JavaScript). Restricting scripts and connections needs nonces and a
+  // browser check of the sign-in flow: an accepted gap for now (docs/security/asvs-l1.md).
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },

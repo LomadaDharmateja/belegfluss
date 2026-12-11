@@ -31,7 +31,15 @@ JSON_POLICY = "default-src 'none'; frame-ancestors 'none'"
 
 def create_app(settings: Settings | None = None, verifier: TokenVerifier | None = None) -> FastAPI:
     settings = settings or Settings()
-    app = FastAPI(title="Belegfluss API", version=__version__, telemetry=FASTAPI_OWN_TELEMETRY_OFF)
+    docs = settings.api_docs
+    app = FastAPI(
+        title="Belegfluss API",
+        version=__version__,
+        telemetry=FASTAPI_OWN_TELEMETRY_OFF,
+        docs_url="/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if docs else None,
+    )
     if setup_telemetry():
         instrument_api(app)
 
@@ -65,6 +73,7 @@ def create_app(settings: Settings | None = None, verifier: TokenVerifier | None 
         response = await call_next(request)
         response.headers["Strict-Transport-Security"] = HSTS
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"  # answers carry user data
         if response.headers.get("content-type", "").startswith("application/json"):
             response.headers["Content-Security-Policy"] = JSON_POLICY
         return response
