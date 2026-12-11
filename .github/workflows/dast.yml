@@ -1,0 +1,53 @@
+name: dast
+
+# OWASP ZAP baseline scans of dev (M9a, docs/security/asvs-l1.md). ZAP spiders the web app and the
+# API for a minute and only looks: passive rules such as headers, cookies and information leaks. No
+# attacks are sent. Weekly and by hand; the reports are kept as artifacts and triaged in the ASVS
+# checklist. A FAIL (or a broken scan) fails the run; WARN findings are listed, not blocking.
+on:
+  schedule:
+    - cron: "23 4 * * 1" # Mondays, off the full hour (GitHub drops busy-hour runs, M8)
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/dast.yml"]
+
+permissions:
+  contents: read
+
+env:
+  # "stable" on 2026-12-11, pinned by digest.
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEB_URL: ${{ vars.DAST_WEB_URL }}
+      API_URL: ${{ vars.DAST_API_URL }}
+    steps:
+      - name: Wake dev (it scales to zero)
+        run: |
+          test -n "$WEB_URL" && test -n "$API_URL"
+          for url in "$WEB_URL/" "$API_URL/health"; do
+            curl --fail --silent --show-error --output /dev/null --max-time 90 \
+              --retry 3 --retry-delay 15 --retry-all-errors "$url"
+          done
+      - name: Baseline scans, web and API (passive only)
+        run: |
+          mkdir -p zap && chmod a+rwx zap # ZAP's container runs as its own user
+          status=0
+          for target in web api; do
+            if [ "$target" = web ]; then url="$WEB_URL"; else url="$API_URL/health"; fi
+            code=0
+            docker run --rm -v "$PWD/zap:/zap/wrk" "$ZAP_IMAGE" zap-baseline.py -t "$url" -m 1 -s \
+              -J "$target.json" -r "$target.html" || code=$?
+            echo "$target: ZAP exit $code (0 clean, 1 FAIL, 2 WARN only, 3 scan error)"
+            if [ "$code" = 1 ] || [ "$code" = 3 ]; then status=1; fi
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-${{ github.run_id }}
+          path: zap/

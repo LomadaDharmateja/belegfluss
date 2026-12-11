@@ -54,6 +54,7 @@ services:
       BELEGFLUSS_AUTH_JWKS_URL: ${BELEGFLUSS_AUTH_JWKS_URL:-}
       BELEGFLUSS_AUTH_AUDIENCE: ${BELEGFLUSS_AUTH_AUDIENCE:-}
       BELEGFLUSS_CORS_ORIGINS: '["http://localhost:3000"]'
+      BELEGFLUSS_API_DOCS: "true" # local only; off in Azure (M9a)
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }

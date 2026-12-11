@@ -22,3 +22,19 @@ welcome.
 - **Every pull request is scanned for secrets (gitleaks).** Every release image is scanned for vulnerabilities
   (Trivy) and gets an SBOM ([ADR-0022](docs/decisions/0022-release-pipeline-build-once-deploy-dev.md)).
 - **Supported version:** only the current `main` branch and the deployed version are supported.
+
+## Keeping dependencies current (ASVS 5.0 V15.1.1)
+
+| What | How it is found | Fixed within |
+|---|---|---|
+| A HIGH or CRITICAL vulnerability with a fix, in a release image | Trivy in the release pipeline; the release is blocked until it's fixed | before the next release, at the latest 7 days |
+| A vulnerability in a dependency (any severity) | Dependabot security updates | 7 days for HIGH/CRITICAL, 30 days otherwise |
+| Routine minor and patch updates | Dependabot, weekly, grouped per ecosystem | 30 days, after CI is green |
+| Major versions | Dependabot, one pull request each | decided case by case, with the reason written in `.github/dependabot.yml` when one is held back |
+
+- **Runtimes stay on supported LTS lines:** Node.js 24, Java 25 for the validator, Python 3.14.
+- **Held back on purpose** (with the reasons in `.github/dependabot.yml`):
+  - TypeScript 7, until the API client generator supports it
+  - non-LTS Node.js majors
+- **Third-party images we can't patch ourselves** (n8n) are scanned and reported, not blocking
+  ([ADR-0030](docs/decisions/0030-n8n-headless-workflows-from-git-key-vault.md)).

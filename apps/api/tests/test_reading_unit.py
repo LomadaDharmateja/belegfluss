@@ -133,3 +133,16 @@ def test_pdf_that_needs_a_password_is_reported() -> None:
     with pytest.raises(ReadingError) as caught:
         classify(pdf, "application/pdf", max_pdf_pages=5)
     assert caught.value.code == "BF-PDF-ENCRYPTED"
+
+
+def test_the_xr_intermediate_is_parsed_without_expanding_entities() -> None:
+    """ASVS 5.0 V1.5.1 (M9a): every XML parser is restrictive, also for the official transform's
+    own output, which is derived from an upload. An entity defined in it stays unexpanded."""
+    from belegfluss.reading.xr import read_xr
+
+    xr = (
+        b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY injected "INJECTED">]>'
+        b'<xr:invoice xmlns:xr="urn:ce.eu:en16931:2017:xoev-de:kosit:standard:xrechnung-1">'
+        b'<xr:Invoice_number xr:id="BT-1">&injected;</xr:Invoice_number></xr:invoice>'
+    )
+    assert read_xr(xr).number != "INJECTED"

@@ -1,8 +1,9 @@
 """Turn the KoSIT 'xr' intermediate XML into our InvoiceModel, by business-term ID (xr:id).
 
-The xr XML is produced by the official transform from already-checked input, so it is parsed
-normally. Values that don't parse (a malformed date or amount) become None: the validator and the
-checks report the problem.
+The xr XML is produced by the official transform from already-checked input. It is still parsed
+with the restrictive parser (no entities, no DTD, no network; ASVS V1.5.1, M9a), like every XML
+this app reads. Values that don't parse (a malformed date or amount) become None: the validator
+and the checks report the problem.
 """
 
 from datetime import date
@@ -10,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 
 from lxml import etree
 
+from belegfluss.reading.classify import RESTRICTIVE_PARSER
 from belegfluss.reading.model import (
     Address,
     InvoiceModel,
@@ -96,7 +98,7 @@ def _line(group: etree._Element) -> Line:
 
 
 def read_xr(xr: bytes) -> InvoiceModel:
-    root = etree.fromstring(xr)
+    root = etree.fromstring(xr, RESTRICTIVE_PARSER)
     seller = _child(root, "BG-4")
     buyer = _child(root, "BG-7")
     totals = _child(root, "BG-22")

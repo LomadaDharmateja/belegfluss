@@ -189,8 +189,8 @@ def build_extractor(settings: Settings) -> Extractor | None:
 
 
 def build(settings: Settings) -> Worker:
-    _engine, session_factory = make_session_factory(
-        settings.database_url, settings.database_entra_auth
+    _engine, session_factory = make_session_factory(  # serves every organisation (ADR-0038)
+        settings.database_url, settings.database_entra_auth, system=True
     )
     services = Services(
         session_factory=session_factory,

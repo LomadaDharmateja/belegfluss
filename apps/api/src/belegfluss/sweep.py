@@ -36,8 +36,8 @@ def send_due_emails(settings: Settings, now: datetime) -> None:
     sender = mail.sender_from_settings(settings)
     if sender is None:
         return
-    engine, session_factory = make_session_factory(
-        settings.database_url, settings.database_entra_auth
+    engine, session_factory = make_session_factory(  # serves every organisation (ADR-0038)
+        settings.database_url, settings.database_entra_auth, system=True
     )
     try:
         notify.run_due(session_factory, sender, settings, now)

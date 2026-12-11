@@ -22,7 +22,7 @@ from belegfluss.mail import Email
 from belegfluss.models import AuditEvent, Document, EmailRecipient, ExportLink
 from belegfluss.settings import Settings
 from belegfluss.worker import Worker
-from tests.conftest import SignedInUser
+from tests.conftest import SignedInUser, system_sessions
 from tests.test_account import CONFIRM as CONFIRM_DELETE
 from tests.test_review_export import ai_document, path
 from tests.test_review_export import worker as worker
@@ -91,7 +91,7 @@ def status(client: TestClient, user: SignedInUser) -> dict[str, object]:
 
 def run(client: TestClient, sender: FakeSender, now: datetime) -> None:
     notify.run_due(
-        client.app.state.session_factory,  # type: ignore[attr-defined]
+        system_sessions(client.app.state),
         sender,
         client.app.state.settings,  # type: ignore[attr-defined]
         now,
@@ -102,7 +102,7 @@ def needs_check(
     client: TestClient, user: SignedInUser, at: datetime, status: str = "needs_review"
 ) -> None:
     """A document of the user's organisation that entered `status` at `at`."""
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.add(
             Document(
                 org_id=uuid.UUID(user.org_id),
@@ -160,7 +160,7 @@ def test_a_confirmation_link_expires_after_seven_days(
 ) -> None:
     request(client, user, "accountant", ACCOUNTANT)
     token = token_in(fake.sent[-1], "email/confirm")
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(
             update(EmailRecipient).values(confirm_sent_at=datetime.now(UTC) - timedelta(days=8))
         )
@@ -235,7 +235,7 @@ def test_the_note_goes_out_from_seven_in_berlin_and_once_a_day(
     client: TestClient, user: SignedInUser, fake: FakeSender, before: datetime, after: datetime
 ) -> None:
     confirm(client, fake, user, "notes", ME)
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(update(EmailRecipient).values(confirmed_at=before - timedelta(days=1)))
     needs_check(client, user, before - timedelta(hours=10))
     fake.sent.clear()
@@ -259,7 +259,7 @@ def test_the_note_only_counts_documents_that_newly_need_a_check(
 ) -> None:
     now = datetime(2027, 3, 3, 9, 0, tzinfo=BERLIN)
     confirm(client, fake, user, "notes", ME)
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(update(EmailRecipient).values(confirmed_at=now - timedelta(days=2)))
     needs_check(client, user, now - timedelta(days=3))  # from before the confirmation: not new
     needs_check(client, user, now - timedelta(hours=5), status="ready")  # nothing to check
@@ -319,7 +319,7 @@ def test_the_accountant_gets_last_months_link_once(
     accountant_with_link(client, fake, worker, user)
     run(client, fake, datetime.now(BERLIN).replace(hour=9))
     assert len(fake.sent) == 1
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         (link,) = session.scalars(select(ExportLink)).all()
         assert link.period_start == previous_month(datetime.now(BERLIN).date())
         assert link.emailed_at is not None
@@ -346,7 +346,7 @@ def test_a_link_that_fails_to_send_is_retried_at_most_three_times(
     fake.fail = True
     for minutes in range(0, 60, 15):
         run(client, fake, now + timedelta(minutes=minutes))
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         (link,) = session.scalars(select(ExportLink)).all()
         assert (link.attempts, link.emailed_at) == (3, None)
 
@@ -385,13 +385,13 @@ def test_expired_revoked_and_unknown_links_all_answer_404(
 ) -> None:
     token = accountant_with_link(client, fake, worker, user)
     assert client.post("/public/exports/info", json={"token": "x" * 26}).status_code == 404
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(
             update(ExportLink).values(expires_at=datetime.now(UTC) - timedelta(minutes=1))
         )
     assert client.post("/public/exports/download", json={"token": token}).status_code == 404
 
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(update(ExportLink).values(expires_at=datetime.now(UTC) + timedelta(days=1)))
     assert client.post("/public/exports/info", json={"token": token}).status_code == 200
     # Turning the accountant off ends the link at once.
@@ -409,7 +409,7 @@ def test_the_stop_link_in_a_note_works_without_signing_in(
 ) -> None:
     now = datetime(2027, 3, 3, 9, 0, tzinfo=BERLIN)
     confirm(client, fake, user, "notes", ME)
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(update(EmailRecipient).values(confirmed_at=now - timedelta(days=1)))
     needs_check(client, user, now - timedelta(hours=1))
     run(client, fake, now)
@@ -431,7 +431,7 @@ def test_a_stop_link_ends_only_its_own_kind_of_email(
     # accountant's links, and the stop page says only "these emails" (LinkAction.test.tsx).
     download = accountant_with_link(client, fake, worker, user)
     confirm(client, fake, user, "notes", ACCOUNTANT)
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         notes = session.scalar(select(EmailRecipient).where(EmailRecipient.kind == "notes"))
         assert notes is not None
         stop = notes.stop_token
@@ -470,7 +470,7 @@ def test_nothing_identifying_is_logged_or_audited(
     tokens = [token_in(email, page) for email in fake.sent for page in ("email/stop",)]
     for secret in [ACCOUNTANT, token, *tokens]:
         assert secret not in caplog.text
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         actions = set(session.scalars(select(AuditEvent.action)))
     assert {
         "email.requested",
@@ -494,7 +494,7 @@ def test_the_account_export_holds_the_addresses_and_deletion_removes_them(
         client.request("DELETE", "/me", headers=user.headers, json=CONFIRM_DELETE).status_code
         == 204
     )
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         assert session.scalars(select(EmailRecipient)).all() == []
 
 
@@ -503,11 +503,11 @@ def test_addresses_never_confirmed_are_deleted_after_30_days(
 ) -> None:
     request(client, user, "notes", ME)
     confirm(client, fake, user, "accountant", ACCOUNTANT)
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(
             update(EmailRecipient).values(confirm_sent_at=datetime.now(UTC) - timedelta(days=31))
         )
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         notify.purge_unconfirmed(session, datetime.now(UTC))
     assert status(client, user)["notes"] is None  # never confirmed: gone
     assert status(client, user)["accountant"] is not None  # confirmed: kept
@@ -521,7 +521,7 @@ def test_the_sweep_sends_what_is_due_with_the_configured_sender(
 ) -> None:
     confirm(client, fake, user, "notes", ME)
     needs_check(client, user, datetime.now(UTC) - timedelta(minutes=5))
-    with client.app.state.session_factory.begin() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state).begin() as session:
         session.execute(
             update(EmailRecipient).values(confirmed_at=datetime.now(UTC) - timedelta(hours=1))
         )

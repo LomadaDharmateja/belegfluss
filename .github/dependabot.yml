@@ -10,7 +10,19 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups:
-      web-dependencies: { patterns: ["*"] }
+      # Minor and patch updates together; each major on its own, so one breaking major can't hold
+      # back the rest (PR #36 bundled TypeScript 7 with 15 safe updates and failed as a whole).
+      web-dependencies:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the native port) breaks openapi-typescript, which uses the compiler API
+      # (createKeywordTypeNode, PR #36, 2026-12-07). Revisit when openapi-typescript supports it.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # The types follow the runtime: Node 24 LTS in the web image (see the docker entry).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions # actions are pinned by commit SHA
     directory: /
@@ -19,3 +31,8 @@ updates:
   - package-ecosystem: docker
     directories: ["/apps/api", "/apps/web", "/services/validator"]
     schedule: { interval: weekly }
+    ignore:
+      # Odd Node.js majors never become LTS (PR #35 offered 25): the web image stays on an LTS line
+      # (24 now) and moves to the next LTS (26) on purpose.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

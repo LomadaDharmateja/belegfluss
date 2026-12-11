@@ -1,7 +1,7 @@
 """Database tables. Every table with customer data carries org_id (see ADR-0013)."""
 
 import uuid
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
@@ -142,7 +142,12 @@ class AuditEvent(Base):
     )
     action: Mapped[str] = mapped_column(String(64))
     target_id: Mapped[uuid.UUID | None]
-    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Set in Python as well: then the INSERT needs no RETURNING. RETURNING makes PostgreSQL check
+    # the read policy on the new row, and a user may write, but not read, events without an
+    # organisation (row-level security, ADR-0038).
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), default=lambda: datetime.now(UTC)
+    )
 
 
 class Invoice(Base):

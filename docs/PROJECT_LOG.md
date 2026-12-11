@@ -1618,3 +1618,43 @@ because of its lag; check again on 2026-12-12.
 
 **Next:** M9 (hardening). It starts with a plan, and carries the validator's environment-wide reachability on
 Container Apps into its security review.
+
+
+## 2026-12-11 — M9a done: row-level security, every route tested, ZAP, ASVS Level 1
+
+**Decided (owner, M9 plan):**
+1. **Build RLS.**
+2. **Retention:** off by default (M9b).
+3. **Accept the two networking risks** at €0 ([ADR-0039](decisions/0039-network-exposure-accepted-until-paying-users.md)).
+
+**Done:**
+1. **Row-level security** ([ADR-0038](decisions/0038-row-level-security-fail-closed.md)) on ten tables, forced and
+   failing closed.
+   - **The API** scopes each request to the user's organisations.
+   - **The worker, the jobs, the migrations and the pilot report** run as `system`.
+2. **The tests run as a non-superuser owner,** like Azure's app identity. The whole suite (372) passes under RLS.
+3. **Every organisation route** (14), read from the OpenAPI schema, answers 404 to a stranger. Removing one
+   membership check makes the test fail on that route.
+4. **The OWASP ASVS 5.0 Level 1 checklist** (all 70 requirements): 43 pass, 5 fixed, 3 accepted, 19 not applicable.
+5. **The fixes:**
+   - `xr.py`'s XML parser expanded internal entities
+   - HSTS, `nosniff` and `no-store` on the API; no `server: uvicorn`
+   - API docs off in Azure
+   - HSTS and a first CSP on the web app
+   - the dependency remediation policy, and Dependabot's backlog in one release (the validator on Java 25 LTS)
+6. **ZAP:** a weekly baseline scan of dev. The first run had no FAIL and drove the header fixes.
+
+**What broke:**
+- **The first migration under the new role created nothing.** A `set_config` before Alembic's transaction opened one
+  that Alembic joined and never committed. `env.py` now commits first.
+- **`INSERT … RETURNING` checks the read policy,** so user-level audit events failed. Their timestamp is now set in
+  Python.
+- **The pilot report would have counted zero under RLS.** Its test now uses an unscoped session like psql, and the
+  SQL sets its scope.
+- **Dependabot's web group failed as a whole** because of TypeScript 7. Majors now come one at a time.
+
+**Learned:**
+- **Test RLS as the owner, not as a superuser:** otherwise the tests prove nothing.
+- **Run a mutation check on a guard test once:** remove the thing it guards and watch it fail.
+
+**Next:** M9b (retention, the audit-log viewer, the EU AI Act assessment, the load test, the restore drill).

@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from belegfluss.models import AuditEvent
 from belegfluss.storage import BlobStore
-from tests.conftest import MAX_UPLOAD_BYTES, SignedInUser
+from tests.conftest import MAX_UPLOAD_BYTES, SignedInUser, system_sessions
 
 XML = (
     b'<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -173,7 +173,7 @@ def test_upload_is_audited_without_file_name(
         files={"file": ("secret-client-name.pdf", PDF, "application/pdf")},
     )
     doc_id = uuid.UUID(response.json()["document"]["id"])
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         event = session.scalars(
             select(AuditEvent).where(AuditEvent.action == "document.uploaded")
         ).one()

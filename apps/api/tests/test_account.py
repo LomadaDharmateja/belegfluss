@@ -30,7 +30,7 @@ from belegfluss.settings import Settings
 from belegfluss.storage import BlobStore
 from belegfluss.validation import ValidatorClient
 from belegfluss.worker import MAX_ORPHAN_ORGS_PER_SWEEP, Worker
-from tests.conftest import TENANT_ID, SignedInUser, bearer, make_token
+from tests.conftest import TENANT_ID, SignedInUser, bearer, make_token, system_sessions
 from tests.pdfs import text_pdf
 from tests.test_pipeline import CII, upload
 
@@ -38,7 +38,7 @@ CONFIRM = {"confirm": "DELETE"}
 
 
 def session_of(client: TestClient) -> Any:
-    return client.app.state.session_factory()  # type: ignore[attr-defined]
+    return system_sessions(client.app.state)()
 
 
 def store_of(client: TestClient) -> BlobStore:
@@ -372,7 +372,7 @@ def test_a_queued_job_for_a_deleted_document_ends_quietly(
 def services_of(client: TestClient, settings: Settings) -> Services:
     state = client.app.state  # type: ignore[attr-defined]
     return Services(
-        session_factory=state.session_factory,
+        session_factory=system_sessions(state),
         blob_store=state.blob_store,
         validator=ValidatorClient("http://127.0.0.1:9"),  # never called here
         validator_config=settings.validator_config,

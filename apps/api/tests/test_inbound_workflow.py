@@ -39,7 +39,7 @@ from belegfluss import inbound
 from belegfluss.main import create_app
 from belegfluss.models import Document, InboundAddress, InboundEmail, Organization
 from belegfluss.settings import Settings
-from tests.conftest import REPO_ROOT
+from tests.conftest import REPO_ROOT, system_sessions
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("BELEGFLUSS_WORKFLOW_TESTS") != "1",
@@ -144,14 +144,14 @@ def address(api: Any) -> Iterator[tuple[str, uuid.UUID]]:
     """An organisation with its inbox on (made directly in the database: no sign-in needed)."""
     token = inbound.new_token()
     org = Organization(name="Workflow test")
-    with api.state.session_factory() as session:
+    with system_sessions(api.state)() as session:
         session.add(org)
         session.flush()
         session.add(InboundAddress(org_id=org.id, token_hash=inbound.hash_text(token)))
         session.commit()
         org_id = org.id
     yield f"{token}@{DOMAIN}", org_id
-    with api.state.session_factory() as session:
+    with system_sessions(api.state)() as session:
         session.delete(session.get(Organization, org_id))
         session.commit()
 
@@ -198,7 +198,7 @@ def mailgun_post(
 
 
 def _documents(api: Any, org_id: uuid.UUID) -> list[Document]:
-    with api.state.session_factory() as session:
+    with system_sessions(api.state)() as session:
         return list(session.scalars(select(Document).where(Document.org_id == org_id)).all())
 
 
@@ -259,7 +259,7 @@ def test_invoices_are_kept_and_the_rest_is_left_out(
     )
     assert response.status_code == 200, response.text
     assert [d.original_filename for d in _documents(api, org_id)] == ["rechnung.pdf"]
-    with api.state.session_factory() as session:
+    with system_sessions(api.state)() as session:
         (email,) = _emails(session, org_id)
         assert (email.accepted, email.duplicates, email.rejected) == (1, 0, 1)
 
@@ -278,7 +278,7 @@ def test_forged_and_spam_emails_are_refused_without_retry(
     response = mailgun_post(n8n, recipient, [("r.pdf", PDF + b"1", "application/pdf")], **change)
     assert response.status_code == expected
     assert _documents(api, org_id) == []
-    with api.state.session_factory() as session:
+    with system_sessions(api.state)() as session:
         assert _emails(session, org_id) == []
 
 
@@ -293,7 +293,7 @@ def test_an_email_without_attachments_shows_in_the_activity(
     recipient, org_id = address
     response = mailgun_post(n8n, recipient, [], message_id="<link-only@supplier.example>")
     assert response.status_code == 200, response.text
-    with api.state.session_factory() as session:
+    with system_sessions(api.state)() as session:
         (email,) = _emails(session, org_id)
         assert (email.accepted, email.duplicates, email.rejected) == (0, 0, 0)
 

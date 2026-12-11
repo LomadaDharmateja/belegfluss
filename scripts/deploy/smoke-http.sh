@@ -47,3 +47,18 @@ if ! curl --silent --header "Accept-Language: de-DE" "$web_url/impressum" | grep
 fi
 curl --silent --dump-header - --output /dev/null --request OPTIONS   --header "Origin: $web_url" --header "Access-Control-Request-Method: DELETE" "$api_url/me" |
   grep --ignore-case --quiet "access-control-allow-methods:.*DELETE"
+
+# Security headers (ASVS 5.0 V3.4.1, V3.2.1; M9a): both apps send HSTS, and the API sends nosniff
+# and doesn't name its server.
+for url in "$web_url/" "$api_url/health"; do
+  curl --silent --dump-header - --output /dev/null "$url" |
+    grep --ignore-case --quiet "^strict-transport-security: max-age=31536000"
+done
+curl --silent --dump-header - --output /dev/null "$web_url/" |
+  grep --ignore-case --quiet "^content-security-policy: frame-ancestors 'none'"
+api_headers=$(curl --silent --dump-header - --output /dev/null "$api_url/health")
+grep --ignore-case --quiet "^x-content-type-options: nosniff" <<<"$api_headers"
+if grep --ignore-case --quiet "^server: uvicorn" <<<"$api_headers"; then
+  echo "::error::the API names its server"
+  exit 1
+fi
