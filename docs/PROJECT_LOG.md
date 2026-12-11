@@ -1697,3 +1697,25 @@ Container Apps into its security review.
 **Next:**
 1. **M10:** the AI-literacy help text; the open Dependabot PRs (#54 to #57); the domain and the launch write-up.
 2. **Prod:** the M9a and M9b releases wait for the owner's approval.
+
+## 2026-12-11 (evening) — The prod release of M9 failed its smoke test, but prod was fine
+
+**What happened:**
+1. **The owner rejected the old release** (`520bf5d`; GitHub shows that as "failure") and approved the newest
+   (`a26f8b6`: M9a, M9b, the TCP readiness check).
+2. **Everything before the smoke test succeeded:** Terraform, the migrations (RLS) and the new images.
+3. **The smoke test failed after 5 seconds.** Prod's system log shows why:
+   - the new web revision was created at 19:35:05
+   - the traffic stayed on the old revision until the new container had started (19:35:23)
+   - the smoke test began at 19:35:32 and was answered by the old revision, without the new security headers
+4. **From the owner's machine a few minutes later,** the same checks passed, and every prod app served its newest
+   revision.
+
+**No user impact:** the old revision kept serving until the new one was ready, which is how single-revision mode
+avoids downtime.
+
+**Fix:** `update-apps.sh` now waits (up to 5 minutes) until each app with ingress serves its newest revision. Only
+then does the smoke test start. Checked read-only against prod first.
+
+**Learned:** a smoke test that checks the new version's behaviour must wait for the new version to serve. "The
+command returned" isn't "the traffic moved".
