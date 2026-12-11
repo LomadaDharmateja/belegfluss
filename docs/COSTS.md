@@ -27,8 +27,37 @@ regions, and Cost Management lists it as unsupported (reasons in
   - M5: no custom domain unless it is needed; monitoring within free amounts, uptime probe from GitHub (M5a).
   - M6: n8n scales to zero and wakes on a webhook (ADR-0030), not always on.
   - M7: fine-tuning and the comparison on free GPUs (Kaggle); Azure about €0.19 (below).
-  - M8: AKS for about one day, then deleted.
+  - M8: AKS for about 4 cluster-hours over two sessions, then deleted (below).
   - M9: load test from GitHub.
+
+## M8: the AKS rehearsal (2026-12-10 to 2026-12-11)
+
+- **The estimate and cap (owner, 2026-12-10):**
+  - at most 20 cluster-hours, stop at €6
+  - about €0.22 an hour while a cluster exists
+  - Prices: Retail Prices API, EUR, Sweden Central ([ADR-0036](decisions/0036-aks-rehearsal-next-to-dev.md))
+- **Used: about 4.1 cluster-hours.**
+  - 21:40–23:16 UTC on 2026-12-10 (stopped overnight)
+  - 06:24–08:36 UTC on 2026-12-11, plus a second node for about 25 minutes during the autoscaling demo
+  - 08:37–08:55 UTC, the rebuild test
+- **Calculated from those hours and the price list: about €1.40.**
+
+| Item | Calculation | € |
+|---|---|---:|
+| Nodes | about 4.5 node-hours × €0.1768 | 0.80 |
+| OS disks | running and stopped, about 12 h × €0.0140 | 0.17 |
+| Load balancer | while a cluster existed (also stopped), about 11 h × €0.0228 | 0.25 |
+| Public IPs | the outbound one 11 h, the reserved gateway one about 25 h, × €0.0046 | 0.17 |
+| **Total** | | **about 1.40** |
+
+- **Cost Management on 2026-12-11 at 09:00 UTC** (actual cost, month to date):
+  - the node group €0.30, `rg-belegfluss-aks` €0.08
+  - Azure's lag means this morning isn't fully in yet; the figure is checked again the next day
+- **After M8:** €0. `terraform destroy` removed the cluster, the IP and KEDA's identity
+  ([ADR-0037](decisions/0037-aks-torn-down-container-apps-stay.md)).
+- **The project so far is about €4.7** of the €12–15 careful-path budget: about €3.3 before M8, plus about
+  €1.40 for M8.
+- **What keeping AKS would cost:** about €160 a month for one idle node (€0.2228 × 730 h).
 
 ## M7: fine-tuning and the comparison (2026-12-07 to 2026-12-10)
 

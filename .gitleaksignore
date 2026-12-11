@@ -11,3 +11,6 @@ bbfa2f4161a9902544670ace63d72e7b3f1a3600:apps/api/tests/test_inbound.py:generic-
 # M6b: made-up link tokens in two web tests (now "x".repeat(22)).
 be64a882e8893c59dcd8e6e7e00245abc3969c91:apps/web/src/components/AccountantDownload.test.tsx:generic-api-key:7
 be64a882e8893c59dcd8e6e7e00245abc3969c91:apps/web/src/components/LinkAction.test.tsx:generic-api-key:7
+# M8 (PR #52): docs/milestones/m8/keda.log quoted a Kubernetes "Pulled" event whose image tag is a git commit SHA
+# (40 hex characters), not a key. The log now shortens tags to 7 characters; this entry only covers that commit.
+d7a40181ca9b0e1081fce45ba092d1b9b3af406b:docs/milestones/m8/keda.log:generic-api-key:33

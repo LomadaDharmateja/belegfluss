@@ -1,0 +1,1112 @@
+== 07:56:21
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     84m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     84m
+web               Deployment/web      cpu: 6%/70%          2     8     2     84m
+aks-system-96749342-vmss000001   Ready   <none>   89m   v1.36.6
+api-6c78b86b7f-54pcn 0/1 Terminating
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+web-7ff5b6bb96-7c829 1/1 Terminating
+== 07:56:39
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     85m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     85m
+web               Deployment/web      cpu: <unknown>/70%   2     8     2     85m
+aks-system-96749342-vmss000001   Ready   <none>   89m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:56:57
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     85m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     85m
+web               Deployment/web      cpu: <unknown>/70%   2     8     2     85m
+aks-system-96749342-vmss000001   Ready   <none>   89m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:57:14
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     85m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     85m
+web               Deployment/web      cpu: <unknown>/70%   2     8     2     85m
+aks-system-96749342-vmss000001   Ready   <none>   90m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:57:32
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     86m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     86m
+web               Deployment/web      cpu: <unknown>/70%   2     8     2     86m
+aks-system-96749342-vmss000001   Ready   <none>   90m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:57:50
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     86m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     86m
+web               Deployment/web      cpu: <unknown>/70%   2     8     2     86m
+aks-system-96749342-vmss000001   Ready   <none>   90m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:58:08
+api               Deployment/api      cpu: <unknown>/70%   2     8     2     86m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)    1     3     0     86m
+web               Deployment/web      cpu: <unknown>/70%   2     8     2     86m
+aks-system-96749342-vmss000001   Ready   <none>   91m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:58:26
+api               Deployment/api      cpu: 4%/70%         2     8     2     87m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     87m
+web               Deployment/web      cpu: 71%/70%        2     8     2     87m
+aks-system-96749342-vmss000001   Ready   <none>   91m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:58:44
+api               Deployment/api      cpu: 4%/70%         2     8     2     87m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     87m
+web               Deployment/web      cpu: 71%/70%        2     8     2     87m
+aks-system-96749342-vmss000001   Ready   <none>   91m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:59:02
+api               Deployment/api      cpu: 4%/70%         2     8     2     87m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     87m
+web               Deployment/web      cpu: 71%/70%        2     8     2     87m
+aks-system-96749342-vmss000001   Ready   <none>   92m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:59:20
+api               Deployment/api      cpu: 7%/70%         2     8     2     87m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     87m
+web               Deployment/web      cpu: 110%/70%       2     8     2     87m
+aks-system-96749342-vmss000001   Ready   <none>   92m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:59:38
+api               Deployment/api      cpu: 7%/70%         2     8     2     88m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     88m
+web               Deployment/web      cpu: 110%/70%       2     8     4     88m
+aks-system-96749342-vmss000001   Ready   <none>   92m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 07:59:56
+api               Deployment/api      cpu: 7%/70%         2     8     2     88m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     88m
+web               Deployment/web      cpu: 110%/70%       2     8     4     88m
+aks-system-96749342-vmss000001   Ready   <none>   92m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:00:14
+api               Deployment/api      cpu: 7%/70%         2     8     2     88m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     88m
+web               Deployment/web      cpu: 110%/70%       2     8     4     88m
+aks-system-96749342-vmss000001   Ready   <none>   93m   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:00:32
+api               Deployment/api      cpu: 10%/70%        2     8     2     89m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     89m
+web               Deployment/web      cpu: 122%/70%       2     8     4     89m
+aks-system-96749342-vmss000001   Ready      <none>   93m   v1.36.6
+aks-system-96749342-vmss000002   NotReady   <none>   14s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:00:50
+api               Deployment/api      cpu: 10%/70%        2     8     2     89m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     89m
+web               Deployment/web      cpu: 122%/70%       2     8     4     89m
+aks-system-96749342-vmss000001   Ready      <none>   93m   v1.36.6
+aks-system-96749342-vmss000002   NotReady   <none>   32s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:01:08
+api               Deployment/api      cpu: 10%/70%        2     8     2     89m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     89m
+web               Deployment/web      cpu: 122%/70%       2     8     4     89m
+aks-system-96749342-vmss000001   Ready   <none>   94m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   51s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 0/1 Pending
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:01:27
+api               Deployment/api      cpu: 12%/70%        2     8     2     90m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     90m
+web               Deployment/web      cpu: 134%/70%       2     8     4     90m
+aks-system-96749342-vmss000001   Ready   <none>   94m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   68s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:01:45
+api               Deployment/api      cpu: 12%/70%        2     8     2     90m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     90m
+web               Deployment/web      cpu: 134%/70%       2     8     6     90m
+aks-system-96749342-vmss000001   Ready   <none>   94m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   87s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:02:03
+api               Deployment/api      cpu: 12%/70%        2     8     2     90m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     90m
+web               Deployment/web      cpu: 134%/70%       2     8     6     90m
+aks-system-96749342-vmss000001   Ready   <none>   95m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   105s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:02:21
+api               Deployment/api      cpu: 11%/70%        2     8     2     90m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     90m
+web               Deployment/web      cpu: 103%/70%       2     8     6     90m
+aks-system-96749342-vmss000001   Ready   <none>   95m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   2m3s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:02:39
+api               Deployment/api      cpu: 11%/70%        2     8     2     91m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     91m
+web               Deployment/web      cpu: 103%/70%       2     8     6     91m
+aks-system-96749342-vmss000001   Ready   <none>   95m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   2m21s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:02:57
+api               Deployment/api      cpu: 11%/70%        2     8     2     91m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     91m
+web               Deployment/web      cpu: 103%/70%       2     8     6     91m
+aks-system-96749342-vmss000001   Ready   <none>   95m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   2m39s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:03:15
+api               Deployment/api      cpu: 11%/70%        2     8     2     91m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     91m
+web               Deployment/web      cpu: 103%/70%       2     8     6     91m
+aks-system-96749342-vmss000001   Ready   <none>   96m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   2m57s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:03:33
+api               Deployment/api      cpu: 11%/70%        2     8     2     92m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     92m
+web               Deployment/web      cpu: 67%/70%        2     8     6     92m
+aks-system-96749342-vmss000001   Ready   <none>   96m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   3m15s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:03:52
+api               Deployment/api      cpu: 11%/70%        2     8     2     92m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     92m
+web               Deployment/web      cpu: 67%/70%        2     8     6     92m
+aks-system-96749342-vmss000001   Ready   <none>   96m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   3m34s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:04:10
+api               Deployment/api      cpu: 11%/70%        2     8     2     92m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     92m
+web               Deployment/web      cpu: 67%/70%        2     8     6     92m
+aks-system-96749342-vmss000001   Ready   <none>   97m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   3m52s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:04:28
+api               Deployment/api      cpu: 11%/70%        2     8     2     93m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     93m
+web               Deployment/web      cpu: 64%/70%        2     8     6     93m
+aks-system-96749342-vmss000001   Ready   <none>   97m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   4m10s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:04:46
+api               Deployment/api      cpu: 11%/70%        2     8     2     93m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     93m
+web               Deployment/web      cpu: 64%/70%        2     8     6     93m
+aks-system-96749342-vmss000001   Ready   <none>   97m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   4m28s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:05:04
+api               Deployment/api      cpu: 11%/70%        2     8     2     93m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     93m
+web               Deployment/web      cpu: 64%/70%        2     8     6     93m
+aks-system-96749342-vmss000001   Ready   <none>   98m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   4m46s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:05:22
+api               Deployment/api      cpu: 11%/70%        2     8     2     93m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     93m
+web               Deployment/web      cpu: 66%/70%        2     8     6     93m
+aks-system-96749342-vmss000001   Ready   <none>   98m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   5m3s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:05:40
+api               Deployment/api      cpu: 11%/70%        2     8     2     94m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     94m
+web               Deployment/web      cpu: 66%/70%        2     8     6     94m
+aks-system-96749342-vmss000001   Ready   <none>   98m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   5m22s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:05:58
+api               Deployment/api      cpu: 11%/70%        2     8     2     94m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     94m
+web               Deployment/web      cpu: 66%/70%        2     8     6     94m
+aks-system-96749342-vmss000001   Ready   <none>   98m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   5m40s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:06:16
+api               Deployment/api      cpu: 11%/70%        2     8     2     94m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     94m
+web               Deployment/web      cpu: 66%/70%        2     8     6     94m
+aks-system-96749342-vmss000001   Ready   <none>   99m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   5m58s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:06:34
+api               Deployment/api      cpu: 11%/70%        2     8     2     95m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     95m
+web               Deployment/web      cpu: 64%/70%        2     8     6     95m
+aks-system-96749342-vmss000001   Ready   <none>   99m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   6m16s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:06:52
+api               Deployment/api      cpu: 11%/70%        2     8     2     95m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     95m
+web               Deployment/web      cpu: 64%/70%        2     8     6     95m
+aks-system-96749342-vmss000001   Ready   <none>   99m     v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   6m34s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:07:10
+api               Deployment/api      cpu: 11%/70%        2     8     2     95m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     95m
+web               Deployment/web      cpu: 64%/70%        2     8     6     95m
+aks-system-96749342-vmss000001   Ready   <none>   100m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   6m52s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:07:28
+api               Deployment/api      cpu: 8%/70%         2     8     2     96m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     96m
+web               Deployment/web      cpu: 49%/70%        2     8     6     96m
+aks-system-96749342-vmss000001   Ready   <none>   100m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   7m10s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:07:47
+api               Deployment/api      cpu: 8%/70%         2     8     2     96m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     96m
+web               Deployment/web      cpu: 49%/70%        2     8     6     96m
+aks-system-96749342-vmss000001   Ready   <none>   100m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   7m29s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:08:05
+api               Deployment/api      cpu: 8%/70%         2     8     2     96m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     96m
+web               Deployment/web      cpu: 49%/70%        2     8     6     96m
+aks-system-96749342-vmss000001   Ready   <none>   101m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   7m47s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:08:23
+api               Deployment/api      cpu: 0%/70%         2     8     2     97m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     96m
+web               Deployment/web      cpu: 5%/70%         2     8     6     97m
+aks-system-96749342-vmss000001   Ready   <none>   101m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   8m4s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:08:41
+api               Deployment/api      cpu: 0%/70%         2     8     2     97m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     97m
+web               Deployment/web      cpu: 5%/70%         2     8     6     97m
+aks-system-96749342-vmss000001   Ready   <none>   101m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   8m22s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:08:58
+api               Deployment/api      cpu: 0%/70%         2     8     2     97m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     97m
+web               Deployment/web      cpu: 5%/70%         2     8     6     97m
+aks-system-96749342-vmss000001   Ready   <none>   101m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   8m40s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:09:16
+api               Deployment/api      cpu: 0%/70%         2     8     2     97m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     97m
+web               Deployment/web      cpu: 5%/70%         2     8     6     97m
+aks-system-96749342-vmss000001   Ready   <none>   102m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   8m58s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:09:34
+api               Deployment/api      cpu: 0%/70%         2     8     2     98m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     98m
+web               Deployment/web      cpu: 1%/70%         2     8     6     98m
+aks-system-96749342-vmss000001   Ready   <none>   102m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   9m16s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:09:52
+api               Deployment/api      cpu: 0%/70%         2     8     2     98m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     98m
+web               Deployment/web      cpu: 1%/70%         2     8     6     98m
+aks-system-96749342-vmss000001   Ready   <none>   102m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   9m34s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:10:10
+api               Deployment/api      cpu: 0%/70%         2     8     2     98m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     98m
+web               Deployment/web      cpu: 1%/70%         2     8     6     98m
+aks-system-96749342-vmss000001   Ready   <none>   103m    v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   9m52s   v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:10:28
+api               Deployment/api      cpu: 0%/70%         2     8     2     99m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     99m
+web               Deployment/web      cpu: 1%/70%         2     8     6     99m
+aks-system-96749342-vmss000001   Ready   <none>   103m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   10m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:10:47
+api               Deployment/api      cpu: 0%/70%         2     8     2     99m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     99m
+web               Deployment/web      cpu: 1%/70%         2     8     6     99m
+aks-system-96749342-vmss000001   Ready   <none>   103m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   10m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:11:05
+api               Deployment/api      cpu: 0%/70%         2     8     2     99m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     99m
+web               Deployment/web      cpu: 1%/70%         2     8     6     99m
+aks-system-96749342-vmss000001   Ready   <none>   104m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   10m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:11:23
+api               Deployment/api      cpu: 0%/70%         2     8     2     100m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     99m
+web               Deployment/web      cpu: 1%/70%         2     8     6     100m
+aks-system-96749342-vmss000001   Ready   <none>   104m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   11m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:11:41
+api               Deployment/api      cpu: 0%/70%         2     8     2     100m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     100m
+web               Deployment/web      cpu: 1%/70%         2     8     6     100m
+aks-system-96749342-vmss000001   Ready   <none>   104m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   11m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:11:59
+api               Deployment/api      cpu: 0%/70%         2     8     2     100m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     100m
+web               Deployment/web      cpu: 1%/70%         2     8     6     100m
+aks-system-96749342-vmss000001   Ready   <none>   104m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   11m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-k7j6m 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:12:17
+api               Deployment/api      cpu: 0%/70%         2     8     2     100m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     100m
+web               Deployment/web      cpu: 1%/70%         2     8     5     100m
+aks-system-96749342-vmss000001   Ready   <none>   105m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   11m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:12:36
+api               Deployment/api      cpu: 0%/70%         2     8     2     101m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     101m
+web               Deployment/web      cpu: 1%/70%         2     8     5     101m
+aks-system-96749342-vmss000001   Ready   <none>   105m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   12m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:12:54
+api               Deployment/api      cpu: 0%/70%         2     8     2     101m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     101m
+web               Deployment/web      cpu: 1%/70%         2     8     5     101m
+aks-system-96749342-vmss000001   Ready   <none>   105m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   12m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+web-64d5bf9dd-gtvls 1/1 Running
+web-64d5bf9dd-mfl9v 1/1 Running
+web-64d5bf9dd-srxt9 1/1 Running
+== 08:13:12
+api               Deployment/api      cpu: 0%/70%         2     8     2     101m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     101m
+web               Deployment/web      cpu: 1%/70%         2     8     5     101m
+aks-system-96749342-vmss000001   Ready   <none>   106m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   12m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:13:30
+api               Deployment/api      cpu: 0%/70%         2     8     2     102m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     102m
+web               Deployment/web      cpu: 1%/70%         2     8     2     102m
+aks-system-96749342-vmss000001   Ready   <none>   106m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   13m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:13:48
+api               Deployment/api      cpu: 0%/70%         2     8     2     102m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     102m
+web               Deployment/web      cpu: 1%/70%         2     8     2     102m
+aks-system-96749342-vmss000001   Ready   <none>   106m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   13m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:14:06
+api               Deployment/api      cpu: 0%/70%         2     8     2     102m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     102m
+web               Deployment/web      cpu: 1%/70%         2     8     2     102m
+aks-system-96749342-vmss000001   Ready   <none>   107m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   13m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:14:24
+api               Deployment/api      cpu: 0%/70%         2     8     2     103m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     102m
+web               Deployment/web      cpu: 1%/70%         2     8     2     103m
+aks-system-96749342-vmss000001   Ready   <none>   107m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   14m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:14:42
+api               Deployment/api      cpu: 0%/70%         2     8     2     103m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     103m
+web               Deployment/web      cpu: 1%/70%         2     8     2     103m
+aks-system-96749342-vmss000001   Ready   <none>   107m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   14m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:15:00
+api               Deployment/api      cpu: 0%/70%         2     8     2     103m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     103m
+web               Deployment/web      cpu: 1%/70%         2     8     2     103m
+aks-system-96749342-vmss000001   Ready   <none>   108m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   14m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:15:18
+api               Deployment/api      cpu: 0%/70%         2     8     2     103m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     103m
+web               Deployment/web      cpu: 1%/70%         2     8     2     103m
+aks-system-96749342-vmss000001   Ready   <none>   108m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   14m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:15:35
+api               Deployment/api      cpu: 0%/70%         2     8     2     104m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     104m
+web               Deployment/web      cpu: 1%/70%         2     8     2     104m
+aks-system-96749342-vmss000001   Ready   <none>   108m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   15m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:15:54
+api               Deployment/api      cpu: 0%/70%         2     8     2     104m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     104m
+web               Deployment/web      cpu: 1%/70%         2     8     2     104m
+aks-system-96749342-vmss000001   Ready   <none>   108m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   15m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:16:12
+api               Deployment/api      cpu: 0%/70%         2     8     2     104m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     104m
+web               Deployment/web      cpu: 1%/70%         2     8     2     104m
+aks-system-96749342-vmss000001   Ready   <none>   109m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   15m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:16:30
+api               Deployment/api      cpu: 0%/70%         2     8     2     105m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     105m
+web               Deployment/web      cpu: 1%/70%         2     8     2     105m
+aks-system-96749342-vmss000001   Ready   <none>   109m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   16m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:16:48
+api               Deployment/api      cpu: 0%/70%         2     8     2     105m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     105m
+web               Deployment/web      cpu: 1%/70%         2     8     2     105m
+aks-system-96749342-vmss000001   Ready   <none>   109m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   16m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:17:05
+api               Deployment/api      cpu: 0%/70%         2     8     2     105m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     105m
+web               Deployment/web      cpu: 1%/70%         2     8     2     105m
+aks-system-96749342-vmss000001   Ready   <none>   110m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   16m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:17:23
+api               Deployment/api      cpu: 0%/70%         2     8     2     106m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     105m
+web               Deployment/web      cpu: 1%/70%         2     8     2     106m
+aks-system-96749342-vmss000001   Ready   <none>   110m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   17m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:17:41
+api               Deployment/api      cpu: 0%/70%         2     8     2     106m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     106m
+web               Deployment/web      cpu: 1%/70%         2     8     2     106m
+aks-system-96749342-vmss000001   Ready   <none>   110m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   17m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:17:59
+api               Deployment/api      cpu: 0%/70%         2     8     2     106m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     106m
+web               Deployment/web      cpu: 1%/70%         2     8     2     106m
+aks-system-96749342-vmss000001   Ready   <none>   110m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   17m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:18:17
+api               Deployment/api      cpu: 0%/70%         2     8     2     106m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     106m
+web               Deployment/web      cpu: 1%/70%         2     8     2     106m
+aks-system-96749342-vmss000001   Ready   <none>   111m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   17m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:18:34
+api               Deployment/api      cpu: 0%/70%         2     8     2     107m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     107m
+web               Deployment/web      cpu: 1%/70%         2     8     2     107m
+aks-system-96749342-vmss000001   Ready   <none>   111m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   18m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:18:53
+api               Deployment/api      cpu: 0%/70%         2     8     2     107m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     107m
+web               Deployment/web      cpu: 1%/70%         2     8     2     107m
+aks-system-96749342-vmss000001   Ready   <none>   111m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   18m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:19:10
+api               Deployment/api      cpu: 0%/70%         2     8     2     107m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     107m
+web               Deployment/web      cpu: 1%/70%         2     8     2     107m
+aks-system-96749342-vmss000001   Ready   <none>   112m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   18m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:19:28
+api               Deployment/api      cpu: 0%/70%         2     8     2     108m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     108m
+web               Deployment/web      cpu: 1%/70%         2     8     2     108m
+aks-system-96749342-vmss000001   Ready   <none>   112m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   19m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:19:47
+api               Deployment/api      cpu: 0%/70%         2     8     2     108m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     108m
+web               Deployment/web      cpu: 1%/70%         2     8     2     108m
+aks-system-96749342-vmss000001   Ready   <none>   112m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   19m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:20:04
+api               Deployment/api      cpu: 0%/70%         2     8     2     108m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     108m
+web               Deployment/web      cpu: 1%/70%         2     8     2     108m
+aks-system-96749342-vmss000001   Ready   <none>   113m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   19m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:20:22
+api               Deployment/api      cpu: 0%/70%         2     8     2     108m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     108m
+web               Deployment/web      cpu: 1%/70%         2     8     2     108m
+aks-system-96749342-vmss000001   Ready   <none>   113m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   20m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:20:40
+api               Deployment/api      cpu: 0%/70%         2     8     2     109m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     109m
+web               Deployment/web      cpu: 1%/70%         2     8     2     109m
+aks-system-96749342-vmss000001   Ready   <none>   113m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   20m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:20:58
+api               Deployment/api      cpu: 0%/70%         2     8     2     109m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     109m
+web               Deployment/web      cpu: 1%/70%         2     8     2     109m
+aks-system-96749342-vmss000001   Ready   <none>   113m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   20m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:21:16
+api               Deployment/api      cpu: 0%/70%         2     8     2     109m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     109m
+web               Deployment/web      cpu: 1%/70%         2     8     2     109m
+aks-system-96749342-vmss000001   Ready   <none>   114m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   20m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:21:34
+api               Deployment/api      cpu: 0%/70%         2     8     2     110m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     110m
+web               Deployment/web      cpu: 3%/70%         2     8     2     110m
+aks-system-96749342-vmss000001   Ready   <none>   114m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   21m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:21:52
+api               Deployment/api      cpu: 0%/70%         2     8     2     110m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     110m
+web               Deployment/web      cpu: 3%/70%         2     8     2     110m
+aks-system-96749342-vmss000001   Ready   <none>   114m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   21m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running
+== 08:22:10
+api               Deployment/api      cpu: 0%/70%         2     8     2     110m
+keda-hpa-worker   Deployment/worker   <unknown>/1 (avg)   1     3     0     110m
+web               Deployment/web      cpu: 3%/70%         2     8     2     110m
+aks-system-96749342-vmss000001   Ready   <none>   115m   v1.36.6
+aks-system-96749342-vmss000002   Ready   <none>   21m    v1.36.6
+api-b5d64fd74-2h2s4 1/1 Running
+api-b5d64fd74-qrwb2 1/1 Running
+validator-8488777b95-8mg2p 1/1 Running
+web-64d5bf9dd-8xbpw 1/1 Running
+web-64d5bf9dd-bphs5 1/1 Running

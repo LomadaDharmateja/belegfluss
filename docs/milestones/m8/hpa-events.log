@@ -1,0 +1,18 @@
+26m         Normal    ScalingReplicaSet              deployment/validator              Scaled up replica set validator-8488777b95 from 0 to 1
+26m         Normal    ScalingReplicaSet              deployment/web                    Scaled up replica set web-64d5bf9dd from 0 to 1
+26m         Normal    ScalingReplicaSet              deployment/api                    Scaled up replica set api-b5d64fd74 from 0 to 1
+26m         Normal    ScalingReplicaSet              deployment/api                    Scaled up replica set api-b5d64fd74 from 1 to 2
+26m         Normal    ScalingReplicaSet              deployment/api                    Scaled down replica set api-6c78b86b7f from 2 to 1
+26m         Normal    ScalingReplicaSet              deployment/web                    Scaled down replica set web-7ff5b6bb96 from 2 to 1
+26m         Normal    ScalingReplicaSet              deployment/web                    Scaled up replica set web-64d5bf9dd from 1 to 2
+26m         Normal    ScalingReplicaSet              deployment/api                    Scaled down replica set api-6c78b86b7f from 1 to 0
+26m         Normal    ScalingReplicaSet              deployment/validator              Scaled down replica set validator-7dc6f4888f from 1 to 0
+26m         Normal    ScalingReplicaSet              deployment/web                    Scaled down replica set web-7ff5b6bb96 from 1 to 0
+23m         Normal    SuccessfulRescale              horizontalpodautoscaler/web       New size: 4; reason: cpu resource utilization (percentage of request) above target
+23m         Normal    ScalingReplicaSet              deployment/web                    Scaled up replica set web-64d5bf9dd from 2 to 4
+21m         Normal    ScalingReplicaSet              deployment/web                    Scaled up replica set web-64d5bf9dd from 4 to 6
+21m         Normal    SuccessfulRescale              horizontalpodautoscaler/web       New size: 6; reason: cpu resource utilization (percentage of request) above target
+10m         Normal    SuccessfulRescale              horizontalpodautoscaler/web       New size: 5; reason: All metrics below target
+10m         Normal    ScalingReplicaSet              deployment/web                    Scaled down replica set web-64d5bf9dd from 6 to 5
+9m19s       Normal    SuccessfulRescale              horizontalpodautoscaler/web       New size: 2; reason: All metrics below target
+9m19s       Normal    ScalingReplicaSet              deployment/web                    Scaled down replica set web-64d5bf9dd from 5 to 2

@@ -1,0 +1,2 @@
+belegfluss             22m         Normal    TriggeredScaleUp               pod/web-64d5bf9dd-8xbpw                            pod triggered scale-up: [{aks-system-96749342-vmss 1->2 (max: 2)}]
+default                21m         Normal    NodeReady                      node/aks-system-96749342-vmss000002                Node aks-system-96749342-vmss000002 status is now: NodeReady
