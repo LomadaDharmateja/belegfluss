@@ -192,13 +192,12 @@ resource "azurerm_container_app" "web" {
         value = var.impressum_email
       }
 
-      # Traffic only to a copy that answers, checked every 3 s like the API. Without it Container
-      # Apps may send requests to a copy the HTTP scaler has just started, before Next.js listens:
-      # suspected in the M9b load test, where some requests waited up to 28 s during a scale-out.
+      # Traffic only to a copy that listens, checked every 3 s. TCP, not an HTTP check of "/": that
+      # renders a whole page, and under load (M9b load test, run 4) it failed 141 times in 5 minutes,
+      # so Container Apps took copies out of rotation and the web p95 rose to 18 s.
       readiness_probe {
-        transport        = "HTTP"
+        transport        = "TCP"
         port             = 3000
-        path             = "/"
         interval_seconds = 3
       }
     }
