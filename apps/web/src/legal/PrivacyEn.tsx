@@ -58,7 +58,10 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         <li>the date you signed up</li>
         <li>your acceptance of the terms (version and time)</li>
         <li>your consent under section 7, if you give it</li>
-        <li>a log of your actions: action, time and IDs, no content</li>
+        <li>
+          a log of your actions: action, time and IDs, no content. The members of your organisation see it
+          under Settings → Activity.
+        </li>
       </ul>
       <p>
         The legal basis is the contract of use (Art. 6 (1) (b) GDPR). The log serves traceability and
@@ -88,7 +91,8 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
       </p>
       <p>
         Kept until you delete the document or your account. You delete single documents yourself, on the
-        document’s page.
+        document’s page. Under Settings you can also have documents deleted automatically 3, 6, 12 or 24
+        months after their upload; this is off unless you choose it.
       </p>
       <p>
         There is no automated decision within the meaning of Art. 22 GDPR: the AI suggests values, you
@@ -223,7 +227,10 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
 
       <h2>10. How long data is kept</h2>
       <ul>
-        <li>Account and documents: until you delete your account; single documents, until you delete them.</li>
+        <li>
+          Account and documents: until you delete your account; single documents, until you delete them or
+          the retention period you chose ends (3, 6, 12 or 24 months after upload; off unless you choose one).
+        </li>
         <li>
           After deletion, your data remains for at most 7 more days in database backups and in the recovery
           storage for deleted files.
