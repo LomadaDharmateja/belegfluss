@@ -28,4 +28,5 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=20s \
   CMD ["python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/health').status != 200)"]
 # Migrations are their own step (`alembic upgrade head`): the `migrate` service in Compose, a job in
 # Azure (ADR-0021). Behind a proxy, FORWARDED_ALLOW_IPS says whose X-Forwarded-* headers to trust.
-CMD ["uvicorn", "belegfluss.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+# No "server: uvicorn" header: it names the stack to a scanner and helps nobody else (M9a, ZAP).
+CMD ["uvicorn", "belegfluss.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--no-server-header"]

@@ -50,14 +50,16 @@ class Classified:
     pdf_text: str | None = None
 
 
-_PARSER = etree.XMLParser(
+# Every XML this app reads goes through this parser (ASVS 5.0 V1.5.1): no entity expansion, no DTD,
+# no network, no huge trees.
+RESTRICTIVE_PARSER = etree.XMLParser(
     resolve_entities=False, no_network=True, load_dtd=False, dtd_validation=False, huge_tree=False
 )
 
 
 def parse_untrusted_xml(data: bytes) -> etree._Element:
     try:
-        root = etree.fromstring(data, _PARSER)
+        root = etree.fromstring(data, RESTRICTIVE_PARSER)
     except etree.XMLSyntaxError as exc:
         raise ReadingError("BF-XML-UNREADABLE") from exc
     # `doctype` exists at runtime but is missing from lxml-stubs.
