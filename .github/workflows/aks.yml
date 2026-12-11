@@ -11,7 +11,7 @@ on:
       action:
         description: What to do
         type: choice
-        options: [status, platform, deploy, smoke, rollout, canary, canary-off, hpa]
+        options: [status, platform, deploy, smoke, rollout, canary, canary-off, hpa, keda]
         default: status
       tag:
         description: Image tag (a commit SHA that deploy.yml built). Empty = the one dev runs
@@ -200,12 +200,22 @@ jobs:
           scripts/aks/deploy.sh "$RUNNER_TEMP/values.json" "$TAG"
           exit "$status"
 
+      # KEDA: queue messages for already-processed documents wake the worker from 0 (it skips them,
+      # nothing in dev changes); the queue drains, and after 5 quiet minutes the worker is at 0 again.
+      - name: Worker scaling on the queue (KEDA)
+        if: env.ACTION == 'keda'
+        run: |
+          status=0
+          scripts/aks/keda-demo.sh > keda.log 2>&1 || status=$?
+          cat keda.log
+          exit "$status"
+
       - name: Keep the load results (metrics only, no addresses)
         if: always() && hashFiles('summary.json') != ''
         run: |
           jq '{metrics: .metrics}' summary.json > k6-summary.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && contains(fromJSON('["rollout","canary","hpa"]'), env.ACTION)
+        if: always() && contains(fromJSON('["rollout","canary","hpa","keda"]'), env.ACTION)
         with:
           name: aks-${{ inputs.action }}-${{ github.run_id }}
           path: |
@@ -213,6 +223,7 @@ jobs:
             scaling.log
             hpa-events.log
             node-events.log
+            keda.log
           if-no-files-found: ignore
 
       - name: Status
