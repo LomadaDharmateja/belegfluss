@@ -20,6 +20,15 @@
 > and served it with vLLM. It beats the API on layouts it trained on and ties on new ones, but it is 4.5× slower,
 > costs more, and its mistakes slip past the checks, so the product keeps `gpt-5.4-mini`
 > ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)).
+> M9 (2026-12-11) hardened it:
+> - row-level security in the database, failing closed
+> - every route tested for isolation
+> - an [OWASP ASVS 5.0 Level 1 review](docs/security/asvs-l1.md), with weekly ZAP scans
+> - retention per organisation and an activity view
+> - an [EU AI Act assessment](docs/legal/eu-ai-act.md)
+> - a tested database restore
+> - a load test
+>
 > M8 (2026-12-11) ran Belegfluss on AKS next to dev: one Helm chart with 50 tests, Terraform, workload identity
 > and KEDA. It measured 0 failed of 9,602 requests during a rolling release, an exact 90/10 canary, a second node
 > added under load, and the worker going from 0 to 3 copies in 13 s. Then it was torn down: about €160 a month idle
@@ -27,7 +36,7 @@
 > See [PLAN.md](PLAN.md) and the milestones [M1](docs/milestones/M1.md), [M2a](docs/milestones/M2a.md),
 > [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md), [M4b](docs/milestones/M4b.md),
 > [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md), [M6b](docs/milestones/M6b.md),
-> [M7](docs/milestones/M7.md), [M8](docs/milestones/M8.md).
+> [M7](docs/milestones/M7.md), [M8](docs/milestones/M8.md), [M9a](docs/milestones/M9a.md), [M9b](docs/milestones/M9b.md).
 
 ## The problem
 
@@ -113,6 +122,8 @@ Measured on a labelled set, not on real users yet (usage comes with the pilot, M
 | New layouts the model never saw (47 documents) | fine-tuned **89.4 %**, `gpt-5.4-mini` **89.4 %**; the checks flagged 0 of the fine-tuned model's 5 mistakes and 4 of the API's 5 | [M7 comparison](eval/reports/m7-comparison.md) |
 | Regression gate | a deliberate parsing bug dropped accuracy to 3.1 % and the PR was blocked | [PR #10](https://github.com/LomadaDharmateja/belegfluss/pull/10) |
 | Rolling release on AKS (M8), every api and web copy replaced under 40 requests a second | **0 failed of 9,602** requests; release 69 s | [M8](docs/milestones/M8.md#results-evidence), [k6 summary](docs/milestones/m8/rollout-k6-summary.json) |
+| Restore drill (M9b): point-in-time restore of the database as a temporary server | **8.1 min**, row counts equal in all six tables; a deleted file back from soft delete in 2.9 s | [M9 checks](docs/milestones/m9/azure-checks.md) |
+| Load test of dev (M9b), about 90 requests a second for 5 minutes, targets stated in advance | API p95 78–148 ms in every run (target < 400 ms) ✅; web p95 359 ms with two warm copies ✅, **3.5 s from zero copies ❌** (one 0.25-vCPU copy until the second starts); 0 failed requests | [M9b](docs/milestones/M9b.md#results-evidence) |
 | Autoscaling on AKS (M8), load up to 300 requests a second | web 2 → 6 copies, a second node Ready about 70 s after a pod no longer fit, both removed afterwards; 0 failed of 154,198 | [M8](docs/milestones/M8.md#results-evidence), [scaling log](docs/milestones/m8/hpa-scaling.log) |
 
 The set is cleaner than real mail, so treat these numbers as an upper bound until consented pilot invoices exist.

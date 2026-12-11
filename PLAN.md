@@ -1,7 +1,7 @@
 # Belegfluss — Plan
 
 > Living roadmap. Updated at the end of every session. Changes to the plan are explained in an ADR and logged in
-> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-11 (M9a done: row-level security failing closed, every route tested, ZAP weekly, ASVS 5.0 L1 43/5/3/19 of 70; M9b next)**.
+> [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md). Last update: **2026-12-11 (M9 done: M9a security with RLS and ASVS L1; M9b retention, activity view, EU AI Act assessment, restore drill, load test)**.
 
 ## Status
 
@@ -17,7 +17,7 @@
 | M6 | Automation | Split (2026-12-07): **M6a** email in (forwarding address, n8n, Key Vault) · **M6b** email out (reminders, monthly accountant export) | ✅ **done on dev** (2026-12-07). **M6a** ([PR #30](https://github.com/LomadaDharmateja/belegfluss/pull/30), [#31](https://github.com/LomadaDharmateja/belegfluss/pull/31), [#32](https://github.com/LomadaDharmateja/belegfluss/pull/32), [M6a](docs/milestones/M6a.md)): verified with simulated emails; prod has the Key Vault, and n8n is off until the domain is bound in M10 (owner: buys it now, binds later). **M6b** ([PR #38](https://github.com/LomadaDharmateja/belegfluss/pull/38), fixes [#39](https://github.com/LomadaDharmateja/belegfluss/pull/39)–[#41](https://github.com/LomadaDharmateja/belegfluss/pull/41), [M6b](docs/milestones/M6b.md)): checked on dev with real emails; prod has the email resources, and sending waits for the custom domain (M10) |
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ✅ done (2026-12-10, [PR #43](https://github.com/LomadaDharmateja/belegfluss/pull/43) and the part 2 PR, [M7.md](docs/milestones/M7.md)): Qwen3-VL-2B + LoRA on Kaggle, public on Hugging Face; 85.0 % vs 71.7 % on known layouts, 89.4 % each on new ones, 4.5× slower; **not in prod** ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)). Compared on Kaggle: no Azure GPU quota ([ADR-0034](docs/decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)) |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ✅ done (2026-12-11, PRs [#45](https://github.com/LomadaDharmateja/belegfluss/pull/45)–[#51](https://github.com/LomadaDharmateja/belegfluss/pull/51) and the final PR, [M8.md](docs/milestones/M8.md)): a rehearsal next to dev in Sweden Central (North Europe allowed no VM size); 0 failed of 9,602 requests in a rolling release, a 90/10 canary, HPA plus a second node under load, KEDA 0 → 3 in 13 s, a rebuild in about 12 minutes; about €1.40 of the €6 cap; **torn down** ([ADR-0037](docs/decisions/0037-aks-torn-down-container-apps-stay.md)) |
-| M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | 🟡 split (2026-12-11): **M9a** security ✅ ([PR #53](https://github.com/LomadaDharmateja/belegfluss/pull/53), [M9a.md](docs/milestones/M9a.md)): row-level security failing closed ([ADR-0038](docs/decisions/0038-row-level-security-fail-closed.md)), every route tested from the schema, ZAP weekly, [ASVS 5.0 L1](docs/security/asvs-l1.md) 43 pass / 5 fixed / 3 accepted / 19 n/a, networking risks accepted ([ADR-0039](docs/decisions/0039-network-exposure-accepted-until-paying-users.md)) · **M9b** retention, audit-log viewer, EU AI Act, load test, restore drill ⏳ |
+| M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ✅ done (2026-12-11), split: **M9a** security ✅ ([PR #53](https://github.com/LomadaDharmateja/belegfluss/pull/53), [M9a.md](docs/milestones/M9a.md)): row-level security failing closed ([ADR-0038](docs/decisions/0038-row-level-security-fail-closed.md)), every route tested from the schema, ZAP weekly, [ASVS 5.0 L1](docs/security/asvs-l1.md) 43 pass / 5 fixed / 3 accepted / 19 n/a, networking risks accepted ([ADR-0039](docs/decisions/0039-network-exposure-accepted-until-paying-users.md)) · **M9b** ✅ ([PR #58](https://github.com/LomadaDharmateja/belegfluss/pull/58), [M9b.md](docs/milestones/M9b.md)): retention per organisation (off by default), activity view, [EU AI Act assessment](docs/legal/eu-ai-act.md), restore drill (database in 8.1 min, counts equal), load test (API meets its target; web only when warm, readiness check added) |
 | M10 | Launch & write-up | Final docs, demo video, final claims audit, public write-up | ⏳ |
 
 **Order confirmed (2026-11-23):** Azure deployment (M4) comes only after the full workflow is built and evaluated
@@ -342,8 +342,12 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
     - the ZAP workflow
     - the ASVS checklist
     - fixes: XML parser, headers, docs off in Azure, web CSP, dependency policy and backlog
-  - ⏳ **M9b:** the retention setting, the audit-log viewer, the EU AI Act assessment, the k6 load test, the restore
-    drill.
+  - ✅ **M9b** ([M9b.md](docs/milestones/M9b.md)):
+    - retention (off by default) and the activity view, with the privacy policy updated
+    - the EU AI Act assessment (provider, not high-risk, AI literacy)
+    - the restore drill (8.1 min, counts equal; a file back in 2.9 s)
+    - the load test (targets met when warm; the web readiness check added after a miss)
+  - **For M10:** the AI-literacy help text, and the open Dependabot PRs (#54 to #57).
 
 ### M10 — Launch & write-up
 - **Tasks:** final README with screenshots and results linked to evidence; demo video; final claims audit; public
