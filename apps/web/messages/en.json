@@ -438,5 +438,59 @@
       "invalid": "This link is no longer valid. Please ask the business for a new one.",
       "error": "Something went wrong. Please try again later."
     }
+  },
+  "retention": {
+    "title": "How long documents are kept",
+    "hint": "Belegfluss isn't your archive: invoices usually have to be kept for 8 years, by you. Here you can have Belegfluss delete documents automatically some time after their upload.",
+    "label": "Delete documents automatically",
+    "off": "Never (keep until I delete them)",
+    "months": "{count} months after upload",
+    "save": "Save",
+    "saved": "Saved.",
+    "warning": "Documents uploaded more than {count} months ago will be deleted for good, with their invoice data. Keep your own copies first, for example with the export."
+  },
+  "activity": {
+    "title": "Activity",
+    "hint": "What happened in your organisation, newest first. Only the kind of action and when it happened are recorded, never the content of a document.",
+    "empty": "Nothing recorded yet.",
+    "more": "Show older",
+    "actor": {
+      "you": "by you",
+      "member": "by another member",
+      "system": "by Belegfluss"
+    },
+    "actions": {
+      "org": {
+        "created": "Organisation created"
+      },
+      "document": {
+        "processed": "Document read",
+        "failed": "Document couldn't be read",
+        "reopened": "Document reopened for review",
+        "deleted": "Document deleted",
+        "expired": "Document deleted after the retention period"
+      },
+      "invoice": {
+        "corrected": "Invoice data corrected"
+      },
+      "export": {
+        "created": "Export downloaded",
+        "link_sent": "Monthly link sent to the accountant",
+        "downloaded_by_link": "Accountant downloaded the monthly export"
+      },
+      "email": {
+        "requested": "Email address added (waiting for confirmation)",
+        "confirmed": "Email address confirmed",
+        "stopped": "Emails stopped from the link",
+        "turned_off": "Emails turned off"
+      },
+      "inbound": {
+        "address_issued": "Forwarding address created",
+        "disabled": "Email inbox turned off"
+      },
+      "retention": {
+        "changed": "Retention setting changed"
+      }
+    }
   }
 }

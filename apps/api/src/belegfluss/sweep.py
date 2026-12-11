@@ -11,7 +11,7 @@ daily notes and the accountant's monthly link (ADR-0032).
 import logging
 from datetime import UTC, datetime
 
-from belegfluss import inbound, mail, notify
+from belegfluss import inbound, mail, notify, retention
 from belegfluss.db import make_session_factory
 from belegfluss.settings import Settings
 from belegfluss.telemetry import setup_telemetry, tracer
@@ -25,6 +25,7 @@ def run(settings: Settings) -> int:
     now = datetime.now(UTC)
     requeued = worker.sweep(now)
     worker.remove_orphan_blobs()
+    retention.expire_documents(worker.services.session_factory, worker.services.blob_store, now)
     with worker.services.session_factory.begin() as session:
         inbound.purge_old(session, now)
         notify.purge_unconfirmed(session, now)

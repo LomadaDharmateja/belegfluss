@@ -438,5 +438,59 @@
       "invalid": "Dieser Link ist nicht mehr gültig. Bitte fragen Sie das Unternehmen nach einem neuen.",
       "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später noch einmal."
     }
+  },
+  "retention": {
+    "title": "Wie lange Dokumente aufbewahrt werden",
+    "hint": "Belegfluss ist nicht dein Archiv: Rechnungen musst du in der Regel 8 Jahre selbst aufbewahren. Hier kannst du Dokumente einige Zeit nach dem Hochladen automatisch löschen lassen.",
+    "label": "Dokumente automatisch löschen",
+    "off": "Nie (aufbewahren, bis ich sie lösche)",
+    "months": "{count} Monate nach dem Hochladen",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "warning": "Dokumente, die vor mehr als {count} Monaten hochgeladen wurden, werden endgültig gelöscht, mit ihren Rechnungsdaten. Sichere vorher eigene Kopien, zum Beispiel mit dem Export."
+  },
+  "activity": {
+    "title": "Aktivität",
+    "hint": "Was in deiner Organisation passiert ist, das Neueste zuerst. Gespeichert werden nur die Art der Aktion und der Zeitpunkt, nie der Inhalt eines Dokuments.",
+    "empty": "Noch nichts aufgezeichnet.",
+    "more": "Ältere anzeigen",
+    "actor": {
+      "you": "von dir",
+      "member": "von einem anderen Mitglied",
+      "system": "von Belegfluss"
+    },
+    "actions": {
+      "org": {
+        "created": "Organisation angelegt"
+      },
+      "document": {
+        "processed": "Dokument gelesen",
+        "failed": "Dokument konnte nicht gelesen werden",
+        "reopened": "Dokument erneut zur Prüfung geöffnet",
+        "deleted": "Dokument gelöscht",
+        "expired": "Dokument nach Ablauf der Aufbewahrungsdauer gelöscht"
+      },
+      "invoice": {
+        "corrected": "Rechnungsdaten korrigiert"
+      },
+      "export": {
+        "created": "Export heruntergeladen",
+        "link_sent": "Monatslink an die Steuerberatung gesendet",
+        "downloaded_by_link": "Steuerberatung hat den Monatsexport heruntergeladen"
+      },
+      "email": {
+        "requested": "E-Mail-Adresse hinzugefügt (wartet auf Bestätigung)",
+        "confirmed": "E-Mail-Adresse bestätigt",
+        "stopped": "E-Mails über den Link abbestellt",
+        "turned_off": "E-Mails ausgeschaltet"
+      },
+      "inbound": {
+        "address_issued": "Weiterleitungsadresse erstellt",
+        "disabled": "E-Mail-Postfach ausgeschaltet"
+      },
+      "retention": {
+        "changed": "Aufbewahrungsdauer geändert"
+      }
+    }
   }
 }

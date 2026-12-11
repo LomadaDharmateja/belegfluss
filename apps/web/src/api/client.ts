@@ -14,6 +14,9 @@ export type MeOut = components["schemas"]["MeOut"];
 export type InboundStatusOut = components["schemas"]["InboundStatusOut"];
 export type EmailStatusOut = components["schemas"]["EmailStatusOut"];
 export type ExportLinkInfoOut = components["schemas"]["ExportLinkInfoOut"];
+export type RetentionOut = components["schemas"]["RetentionOut"];
+export type ActivityOut = components["schemas"]["ActivityOut"];
+export type ActivityEventOut = components["schemas"]["ActivityEventOut"];
 export type EmailKind = "notes" | "accountant";
 export type ApiClient = ReturnType<typeof createClient<paths>>;
 
@@ -317,3 +320,37 @@ export async function fetchOrganisation(client: ApiClient): Promise<Organisation
     return { kind: "error" };
   }
 }
+
+// --- The organisation's settings and record (M9b) ---
+
+export async function fetchRetention(
+  client: ApiClient,
+  orgId: string,
+): Promise<{ ok: true; months: number | null } | { ok: false; code: string }> {
+  try {
+    const { data, error } = await client.GET("/orgs/{org_id}/retention", { params: { path: { org_id: orgId } } });
+    return data ? { ok: true, months: data.months } : { ok: false, code: errorCode(error) };
+  } catch {
+    return { ok: false, code: "network" };
+  }
+}
+
+/** Off (null), or 3, 6, 12 or 24 months: older documents are then deleted by the sweep. */
+export function saveRetention(client: ApiClient, orgId: string, months: 3 | 6 | 12 | 24 | null): Promise<ActionOutcome> {
+  return outcome(
+    client.PUT("/orgs/{org_id}/retention", { params: { path: { org_id: orgId } }, body: { months } }),
+  );
+}
+
+/** The organisation's audit events, newest first; `before` is the previous page's `next_before`. */
+export async function fetchActivity(client: ApiClient, orgId: string, before?: string): Promise<ActivityOut | null> {
+  try {
+    const { data } = await client.GET("/orgs/{org_id}/activity", {
+      params: { path: { org_id: orgId }, query: before ? { before } : {} },
+    });
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+

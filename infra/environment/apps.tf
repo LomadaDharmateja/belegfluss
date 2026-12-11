@@ -191,6 +191,16 @@ resource "azurerm_container_app" "web" {
         name  = "IMPRESSUM_EMAIL"
         value = var.impressum_email
       }
+
+      # Traffic only to a copy that answers, checked every 3 s like the API. Without it Container
+      # Apps may send requests to a copy the HTTP scaler has just started, before Next.js listens:
+      # suspected in the M9b load test, where some requests waited up to 28 s during a scale-out.
+      readiness_probe {
+        transport        = "HTTP"
+        port             = 3000
+        path             = "/"
+        interval_seconds = 3
+      }
     }
   }
 

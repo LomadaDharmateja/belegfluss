@@ -219,3 +219,26 @@ class ExportLinkInfoOut(BaseModel):
 
 class HealthOut(BaseModel):
     status: Literal["ok"]
+
+
+# --- The organisation's settings and record (M9b) ---
+
+
+class RetentionOut(BaseModel):
+    months: int | None  # None: documents are kept until someone deletes them
+
+
+class RetentionIn(BaseModel):
+    months: Literal[3, 6, 12, 24] | None
+
+
+class ActivityEventOut(BaseModel):
+    action: str  # e.g. "document.deleted"; the web app names it
+    at: datetime
+    actor: Literal["you", "member", "system"]
+    target_id: uuid.UUID | None
+
+
+class ActivityOut(BaseModel):
+    events: list[ActivityEventOut]
+    next_before: datetime | None  # pass as `before` for the next page; None: no more

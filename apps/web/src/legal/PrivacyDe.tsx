@@ -69,7 +69,10 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         <li>das Datum der Registrierung</li>
         <li>Ihre Zustimmung zu den Nutzungsbedingungen (Fassung und Zeitpunkt)</li>
         <li>Ihre Einwilligung nach Abschnitt 7, falls Sie sie erteilen</li>
-        <li>ein Protokoll Ihrer Aktionen: Aktion, Zeitpunkt und Kennungen, keine Inhalte</li>
+        <li>
+          ein Protokoll Ihrer Aktionen: Aktion, Zeitpunkt und Kennungen, keine Inhalte. Die Mitglieder Ihrer
+          Organisation sehen es unter Einstellungen → Aktivität.
+        </li>
       </ul>
       <p>
         Rechtsgrundlage ist der Nutzungsvertrag (Art. 6 Abs. 1 lit. b DSGVO). Das Protokoll dient der
@@ -103,7 +106,8 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
       </p>
       <p>
         Speicherdauer: bis Sie den Beleg oder Ihr Konto löschen. Einzelne Belege löschen Sie selbst auf
-        der Seite des Belegs.
+        der Seite des Belegs. Unter Einstellungen können Sie außerdem festlegen, dass Belege 3, 6, 12 oder
+        24 Monate nach dem Hochladen automatisch gelöscht werden; ab Werk ist das aus.
       </p>
       <p>
         Es gibt keine automatisierte Entscheidung im Sinne von Art. 22 DSGVO: Die KI schlägt Werte vor,
@@ -246,7 +250,10 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
 
       <h2>10. Speicherdauer im Überblick</h2>
       <ul>
-        <li>Konto und Belege: bis Sie Ihr Konto löschen; einzelne Belege, bis Sie sie löschen.</li>
+        <li>
+          Konto und Belege: bis Sie Ihr Konto löschen; einzelne Belege, bis Sie sie löschen oder die von
+          Ihnen gewählte Aufbewahrungsdauer abläuft (3, 6, 12 oder 24 Monate nach dem Hochladen; ab Werk aus).
+        </li>
         <li>
           Nach der Löschung bleiben Ihre Daten noch höchstens 7 Tage in Datenbanksicherungen und im
           Wiederherstellungsspeicher für gelöschte Dateien.
