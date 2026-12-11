@@ -19,7 +19,7 @@ ADD --checksum=sha256:2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf0
 RUN mkdir /fetch/config && unzip -q /fetch/config.zip -d /fetch/config && rm /fetch/config.zip \
     && chmod 0644 /fetch/validator.jar && chmod -R a+rX /fetch/config
 
-FROM eclipse-temurin:21-jre@sha256:d77e090ae1f6970c047b443c6f0a6c1358b0426d44432bb5a7753408cd43de0d
+FROM eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
 ARG VALIDATOR_VERSION
 ARG CONFIG_VERSION
 LABEL org.opencontainers.image.title="belegfluss-validator" \
