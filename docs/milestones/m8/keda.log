@@ -30,7 +30,7 @@ peak copies: 3, back to 0 after 330 s
 5m20s       Normal    Started                        pod/worker-78cbc645bc-xbgss               Container started
 5m20s       Normal    Created                        pod/worker-78cbc645bc-7789z               Container created
 5m20s       Normal    Started                        pod/worker-78cbc645bc-7789z               Container started
-5m20s       Normal    Pulled                         pod/worker-78cbc645bc-xbgss               Container image "crbelegfluss<sfx>.azurecr.io/belegfluss-api:e9c1dc112774a9bca8ea1ef4e0af3d35592c42c1" already present on machine and can be accessed by the pod
+5m20s       Normal    Pulled                         pod/worker-78cbc645bc-xbgss               Container image "crbelegfluss<sfx>.azurecr.io/belegfluss-api:e9c1dc1" already present on machine and can be accessed by the pod
 13s         Normal    SuccessfulDelete               replicaset/worker-78cbc645bc              Deleted pod: worker-78cbc645bc-7789z
 13s         Normal    SuccessfulRescale              horizontalpodautoscaler/keda-hpa-worker   New size: 1; reason: All metrics below target
 13s         Normal    SuccessfulDelete               replicaset/worker-78cbc645bc              Deleted pod: worker-78cbc645bc-xbgss
