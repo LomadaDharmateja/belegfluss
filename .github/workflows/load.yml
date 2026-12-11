@@ -1,0 +1,45 @@
+name: load
+
+# Load test of dev's public surface (M9b, scripts/load/dev.js): the targets are thresholds in the
+# script, so a missed target fails the run. By hand only, never against prod (SECURITY.md).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/load.yml", "scripts/load/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WEB_URL: ${{ vars.DAST_WEB_URL }}
+      API_URL: ${{ vars.DAST_API_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install k6 (pinned version, verified checksum)
+        run: |
+          curl -sSL -o k6.tar.gz https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz
+          echo "5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87  k6.tar.gz" | sha256sum --check -
+          tar -xzf k6.tar.gz --strip-components 1 k6-v2.4.0-linux-amd64/k6
+      - name: Wake dev (it scales to zero; cold starts are measured elsewhere, M4a)
+        run: |
+          test -n "$WEB_URL" && test -n "$API_URL"
+          for url in "$WEB_URL/" "$API_URL/health"; do
+            curl --fail --silent --show-error --output /dev/null --max-time 90 \
+              --retry 3 --retry-delay 15 --retry-all-errors "$url"
+          done
+      - name: Load test (fails when a target is missed)
+        run: ./k6 run --quiet -e WEB="$WEB_URL" -e API="$API_URL" scripts/load/dev.js
+      - name: Keep the result (metrics only, no addresses)
+        if: always() && hashFiles('summary.json') != ''
+        run: |
+          jq '{metrics: .metrics}' summary.json > k6-summary.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: load-${{ github.run_id }}
+          path: k6-summary.json
+          if-no-files-found: ignore
