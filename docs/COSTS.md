@@ -28,7 +28,20 @@ regions, and Cost Management lists it as unsupported (reasons in
   - M6: n8n scales to zero and wakes on a webhook (ADR-0030), not always on.
   - M7: fine-tuning and the comparison on free GPUs (Kaggle); Azure about €0.19 (below).
   - M8: AKS for about 4 cluster-hours over two sessions, then deleted (below).
-  - M9: load test from GitHub.
+  - M9: load test and DAST from GitHub; the restore drill on the free tier (below).
+
+## M9: hardening (2026-12-11)
+
+- **The estimate (M9 plan):** under €0.50.
+- **What it used:**
+  - **GitHub Actions:** ZAP, k6 and the tests (public repository, free).
+  - **The restore drill:** a temporary B1ms server for about 15 minutes, covered by the free 750 hours a month,
+    plus its storage for that time: about €0.01.
+  - **Five load test runs** against dev's Container Apps, about 27,000 requests each, mostly within the free
+    monthly grant.
+- **Cost Management:** to be read again on 2026-12-12, because Azure reports with a lag.
+- **No new running resources:** the drill's server and its role are deleted. Private networking was not bought
+  ([ADR-0039](decisions/0039-network-exposure-accepted-until-paying-users.md)).
 
 ## M8: the AKS rehearsal (2026-12-10 to 2026-12-11)
 

@@ -1658,3 +1658,42 @@ Container Apps into its security review.
 - **Run a mutation check on a guard test once:** remove the thing it guards and watch it fail.
 
 **Next:** M9b (retention, the audit-log viewer, the EU AI Act assessment, the load test, the restore drill).
+
+
+## 2026-12-11 — M9b done: retention, activity view, EU AI Act, restore drill, load test
+
+**Done:**
+1. **Retention per organisation:**
+   - off by default (owner); 3, 6, 12 or 24 months
+   - the sweep deletes like a manual delete, audited as `document.expired`
+   - 9 tests, red first
+2. **The activity view:** the organisation's audit events, newest first, paged, IDs only. 3 tests; 17 routes are now
+   isolation-tested.
+3. **Web:** both under Settings in German and English. The privacy policy is updated (2026-12-11).
+4. **[EU AI Act assessment](legal/eu-ai-act.md)** from the official text: provider of an AI system, not high-risk, no
+   Art. 50 duty, AI literacy applies. EUR-Lex refused automated reads; the Publications Office served the text.
+5. **The restore drill** (`restore-drill.ps1`):
+   - the database to a point in time as a temporary server in 8.1 min, row counts equal
+   - a file back from soft delete in 2.9 s
+   - nothing left behind
+6. **RLS verified in Azure:** a session without a scope sees 0 documents, the system scope 12.
+7. **The load test** (targets stated first), five runs, 0 failed requests in each:
+   - The API met p95 < 400 ms every time (78–148 ms).
+   - The web met p95 < 1 s only with two warm copies (359 ms). From zero, it reached 3.5 s.
+
+**What broke:**
+- **My readiness check for the web app (HTTP `/`) failed 141 times under load** and pushed the web p95 to 18.2 s.
+  Rendering a page is too slow for a probe. A TCP check fixed it (PR #59).
+- **The restore drill's first run:** a 90-second wait for a new role was too short, and PowerShell stopped on `az`'s
+  progress output. Both are fixed.
+- **A dev release failed on "Connection reset by peer" from Azure's API.** A rerun of the failed job.
+- **next-intl keys can't contain dots,** so the action names are nested.
+
+**Learned:**
+- **Run a load test more than once, and know the starting state.** The same test passed with warm copies and
+  missed from zero.
+- **A readiness probe must be cheap.** Checking a rendered page under load turns slowness into an outage.
+
+**Next:**
+1. **M10:** the AI-literacy help text; the open Dependabot PRs (#54 to #57); the domain and the launch write-up.
+2. **Prod:** the M9a and M9b releases wait for the owner's approval.
