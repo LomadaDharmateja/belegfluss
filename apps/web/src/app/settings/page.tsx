@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { EmailInboxSection } from "@/components/EmailInboxSection";
 import { EmailOutSection } from "@/components/EmailOutSection";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { OrganisationRecordSections } from "@/components/OrganisationRecordSections";
 import { YourDataSection } from "@/components/YourDataSection";
 
 export default async function SettingsPage() {
@@ -16,6 +17,7 @@ export default async function SettingsPage() {
       </div>
       <EmailInboxSection />
       <EmailOutSection />
+      <OrganisationRecordSections />
       <YourDataSection />
     </section>
   );

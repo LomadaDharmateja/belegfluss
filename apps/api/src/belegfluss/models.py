@@ -48,6 +48,8 @@ class Organization(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Delete documents this many months after their upload (M9b, retention.py). None = never.
+    retention_months: Mapped[int | None]
 
 
 class User(Base):

@@ -65,7 +65,9 @@ def test_a_member_can_choose_3_6_12_or_24_months_or_off(
 ) -> None:
     user = sign_in()
     for months in (3, 6, 12, 24, None):
-        assert client.put(_url(user), json={"months": months}, headers=user.headers).status_code == 204
+        assert (
+            client.put(_url(user), json={"months": months}, headers=user.headers).status_code == 204
+        )
         assert client.get(_url(user), headers=user.headers).json() == {"months": months}
 
 
@@ -84,7 +86,8 @@ def test_changing_it_is_audited(client: TestClient, sign_in: Callable[[], Signed
     with system_sessions(client.app.state)() as session:  # type: ignore[attr-defined]
         actors = session.scalars(
             select(AuditEvent.actor_user_id).where(
-                AuditEvent.org_id == uuid.UUID(user.org_id), AuditEvent.action == "retention.changed"
+                AuditEvent.org_id == uuid.UUID(user.org_id),
+                AuditEvent.action == "retention.changed",
             )
         ).all()
     assert actors == [uuid.UUID(user.user_id)]
