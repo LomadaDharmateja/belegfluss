@@ -1,0 +1,43 @@
+== 08:24:37 sending
+sent 90 messages for 12 processed documents
+t=13s copies=3 ready=3 keda-active=True
+t=26s copies=3 ready=3 keda-active=True
+t=39s copies=3 ready=3 keda-active=False
+t=52s copies=3 ready=3 keda-active=False
+t=65s copies=3 ready=3 keda-active=False
+t=78s copies=3 ready=3 keda-active=False
+t=91s copies=3 ready=3 keda-active=False
+t=104s copies=3 ready=3 keda-active=False
+t=118s copies=3 ready=3 keda-active=False
+t=131s copies=3 ready=3 keda-active=False
+t=144s copies=3 ready=3 keda-active=False
+t=157s copies=3 ready=3 keda-active=False
+t=171s copies=3 ready=3 keda-active=False
+t=184s copies=3 ready=3 keda-active=False
+t=197s copies=3 ready=3 keda-active=False
+t=210s copies=3 ready=3 keda-active=False
+t=223s copies=3 ready=3 keda-active=False
+t=236s copies=3 ready=3 keda-active=False
+t=249s copies=3 ready=3 keda-active=False
+t=262s copies=3 ready=3 keda-active=False
+t=275s copies=3 ready=3 keda-active=False
+t=288s copies=3 ready=3 keda-active=False
+t=301s copies=3 ready=3 keda-active=False
+t=314s copies=3 ready=3 keda-active=False
+t=327s copies=0 ready=0 keda-active=False
+peak copies: 3, back to 0 after 330 s
+5m20s       Normal    Created                        pod/worker-78cbc645bc-xbgss               Container created
+5m20s       Normal    Started                        pod/worker-78cbc645bc-xbgss               Container started
+5m20s       Normal    Created                        pod/worker-78cbc645bc-7789z               Container created
+5m20s       Normal    Started                        pod/worker-78cbc645bc-7789z               Container started
+5m20s       Normal    Pulled                         pod/worker-78cbc645bc-xbgss               Container image "crbelegfluss<sfx>.azurecr.io/belegfluss-api:e9c1dc112774a9bca8ea1ef4e0af3d35592c42c1" already present on machine and can be accessed by the pod
+13s         Normal    SuccessfulDelete               replicaset/worker-78cbc645bc              Deleted pod: worker-78cbc645bc-7789z
+13s         Normal    SuccessfulRescale              horizontalpodautoscaler/keda-hpa-worker   New size: 1; reason: All metrics below target
+13s         Normal    SuccessfulDelete               replicaset/worker-78cbc645bc              Deleted pod: worker-78cbc645bc-xbgss
+13s         Normal    Killing                        pod/worker-78cbc645bc-xbgss               Stopping container worker
+13s         Normal    Killing                        pod/worker-78cbc645bc-7789z               Stopping container worker
+13s         Normal    ScalingReplicaSet              deployment/worker                         Scaled down replica set worker-78cbc645bc from 3 to 1
+12s         Normal    SuccessfulDelete               replicaset/worker-78cbc645bc              Deleted pod: worker-78cbc645bc-78v7f
+12s         Normal    Killing                        pod/worker-78cbc645bc-78v7f               Stopping container worker
+12s         Normal    KEDAScaleTargetDeactivated     scaledobject/worker                       Deactivated apps/v1.Deployment belegfluss/worker from 1 to 0
+12s         Normal    ScalingReplicaSet              deployment/worker                         Scaled down replica set worker-78cbc645bc from 1 to 0

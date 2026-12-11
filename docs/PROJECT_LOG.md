@@ -1570,3 +1570,51 @@ state; the load balancer and the IPs still cost about €0.03 an hour.
 - **Don't trust a cron safety net on the full hour.**
 
 **Next:** `az aks start`, then `aks.yml deploy` (chart, smoke tests), then the cluster off.
+
+## 2026-12-11 — M8 done: every demonstration passed on AKS, then torn down (ADR-0037)
+
+**Done:**
+1. **The cluster again:** `az aks start`, 5 min 43 s; everything set up before the stop was still there.
+2. **Deploy and smoke tests passed on the first try.**
+   - The values come from dev's Container Apps settings.
+   - The network policy was tried for real: the API was refused by the validator, a worker-labelled pod let in.
+3. **Rolling release** (`520bf5d` replacing `e9c1dc1`): 0 failed of 9,602 requests at 40 a second; 69 s.
+4. **Canary at weight 10:** App Insights counted 360 / 40 requests per version. AKS telemetry arrives as
+   `aks.belegfluss-*`.
+5. **Autoscaling** (more CPU per copy for the demo, load up to 300 requests a second):
+   - web went 2 → 4 → 6 copies
+   - a second node was Ready 72 s after a pod no longer fit, and was gone again by 08:30
+   - 0 failed of 154,198 requests
+6. **KEDA** (new `keda` action, PR #51):
+   - 90 messages for already-processed documents, which the worker skips, so dev is unchanged
+   - the worker went 0 → 3 ready copies within 13 s, and back to 0 after 327 s
+   - all 90 were taken by the AKS worker
+   - So KEDA's read-only identity is enough.
+7. **Rebuild from nothing:** cluster 309 s, platform with a trusted certificate 224 s, deploy and smoke tests 175 s.
+   About 12 minutes.
+8. **Then `terraform destroy`.**
+   - [ADR-0037](decisions/0037-aks-torn-down-container-apps-stay.md): about €160 a month idle against €0 on
+     Container Apps, so dev and prod stay there.
+   - [M8.md](milestones/M8.md), with a claims audit of 20 claims; the evidence is in `docs/milestones/m8/`.
+
+**What broke:**
+- **Chrome wasn't connected,** so new uploads in the dev web app weren't possible. The KEDA test used queue messages
+  for existing documents instead.
+- **I didn't pause dev's Container Apps worker.** ADR-0026 shows that editing its queue rule from the command line
+  once broke dev, and two consumers on one queue are safe (ADR-0004). In the event, the AKS worker took every
+  message.
+- **The first `terraform destroy` couldn't delete the reserved IP:** it was still attached to the load balancer of
+  the cluster being deleted. A second destroy removed it. Afterwards no cluster, AKS group, public IP or KEDA
+  identity is left, and the federated credential on dev's app identity is gone.
+
+**Cost:** about 4.1 cluster-hours, about €1.40 calculated (cap €6). Cost Management showed €0.38 at 09:00 UTC
+because of its lag; check again on 2026-12-12.
+
+**Learned:**
+- **Measure releases with a fixed request rate and a zero-failure threshold.** "It looked fine" isn't evidence; k6
+  failing the run on one error is.
+- **A stopped cluster keeps everything,** and a rebuild from git takes about 12 minutes. Paying for an idle node to
+  keep a demo ready is hard to justify at this scale.
+
+**Next:** M9 (hardening). It starts with a plan, and carries the validator's environment-wide reachability on
+Container Apps into its security review.

@@ -89,8 +89,8 @@ flowchart TB
 
 | Component | One job | Technology | From | Azure service (M4+) | AKS (M8) |
 |---|---|---|---|---|---|
-| Web app | UI: inbox, invoice view, review, export, settings; DE/EN | Next.js, TypeScript strict, typed API client generated from OpenAPI | M1 | Container Apps (external ingress) | Deployment + Ingress |
-| API | Auth check, upload, read models, review/approve, export, deletion/export of user data | FastAPI, Pydantic v2, SQLAlchemy 2, Alembic | M1 | Container Apps (external ingress) | Deployment + Ingress |
+| Web app | UI: inbox, invoice view, review, export, settings; DE/EN | Next.js, TypeScript strict, typed API client generated from OpenAPI | M1 | Container Apps (external ingress) | Deployment + HPA + PDB, HTTPRoute `/` |
+| API | Auth check, upload, read models, review/approve, export, deletion/export of user data | FastAPI, Pydantic v2, SQLAlchemy 2, Alembic | M1 | Container Apps (external ingress) | Deployment + HPA + PDB, HTTPRoute `/api` (canary by weight) |
 | Worker | Process one document: classify → parse/extract → validate → check → save | Same Python package, different entrypoint | M2 | Container Apps, KEDA `azure-queue` scale rule, min 0 | Deployment + KEDA ScaledObject |
 | Validator | Official XRechnung/EN 16931 validation | KoSIT validator v1.6.x daemon + official config, **no own code** | M2 | Container Apps, **internal ingress only** | Deployment + ClusterIP + NetworkPolicy |
 | PostgreSQL | Source of truth for everything except file bytes | PostgreSQL | M1 | Database for PostgreSQL Flexible Server | same (managed, outside cluster) |
@@ -98,9 +98,9 @@ flowchart TB
 | Queue | "Process document X" jobs | Azurite locally | M2 | Storage Account (Queue) | same |
 | Identity | Sign-in, user accounts | Entra External ID (OIDC) | M1 | Entra External ID tenant | same |
 | LLM | Extract fields from unstructured PDFs/images | Azure OpenAI, structured output | M2 | Azure OpenAI (Data Zone Standard, EU) | same |
-| Secrets | The few secrets that Managed Identity can't replace: the automation key and Mailgun's signing key | — | M6a | Key Vault (RBAC), read through Container Apps secret references with managed identity | Key Vault + CSI driver |
+| Secrets | The few secrets that Managed Identity can't replace: the automation key and Mailgun's signing key | — | M6a | Key Vault (RBAC), read through Container Apps secret references with managed identity | not moved in M8 (n8n stayed on Container Apps) |
 | Telemetry | Traces, metrics, logs (no invoice content) | OpenTelemetry | M4/M5 | Application Insights / Azure Monitor | same |
-| Automation | Email ingestion (M6a) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | Deployment |
+| Automation | Email ingestion (M6a) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | not moved in M8 |
 | Email out | Confirmation emails (double opt-in), a daily "needs your check" note, the accountant's monthly download link. Sent by the API and the sweep job, not n8n ([ADR-0032](decisions/0032-email-out-azure-communication-services.md)) | `azure-communication-email`, the app's managed identity, a custom role that can only send | M6b | Azure Communication Services Email, Azure-managed domain until M10 | same |
 | Self-hosted model | Fine-tuned Qwen3-VL-2B for extraction, an experiment: not in the product ([ADR-0035](decisions/0035-open-model-not-in-prod.md)) | vLLM 0.34 (OpenAI-compatible API), public weights on Hugging Face | M7 | Container Apps serverless T4 in Sweden Central (`gpu.tf`, dev only, off: no GPU quota, [ADR-0034](decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)); measured on Kaggle's T4 | GPU node pool (optional) |
 
@@ -368,7 +368,9 @@ Every arrow into the data and AI zones uses Managed Identity (no keys).
   Unknown, expired, used and revoked tokens all get the same 404. A download link lasts 14 days and ends at once when
   the accountant is turned off.
 - The validator has internal ingress only. In Container Apps that means reachable inside the environment, not only
-  by the worker; per-app network rules come with Kubernetes (M8).
+  by the worker.
+  - M8 showed per-app rules on AKS: a NetworkPolicy, tried for real by the smoke test.
+  - AKS was torn down (ADR-0037), so on Container Apps this stays an open point for M9's review.
 
 | Concern | Control |
 |---|---|
@@ -377,7 +379,7 @@ Every arrow into the data and AI zones uses Managed Identity (no keys).
 | Authorisation / tenant isolation | Membership check on every request; `org_id` required in the data-access layer; tests for cross-tenant access |
 | Secrets | **As built (M4a): none exist.** Managed Identity for DB (Entra token as password), Blob, Queue, the queue scaler, image pulls and OpenAI; GitHub Actions via OIDC. Telemetry needs no secret either: it signs in with Entra ID (M5a, ADR-0025). **M6a:** Key Vault (RBAC) holds the automation key and Mailgun's signing key, read with managed identity; the values come from the owner's script, never Terraform or git. Nothing in git (`.env` and `*.tfvars` ignored). Secret scanning in CI |
 | Untrusted files | Size/type limits; parse XML with a hardened parser (no external entities, no network); PDFs processed in the worker only; rendered invoice HTML is sandboxed (CSP, sandboxed iframe) because a JS-injection bug was found via attachment file names in the official visualisation (einvoicing §4.6) |
-| Validator | Never reachable from outside, because it has no authentication (F36). M4a: internal ingress, checked by the smoke test on every deploy; per-app rules (NetworkPolicy) in M8 |
+| Validator | Never reachable from outside, because it has no authentication (F36). M4a: internal ingress, checked by the smoke test on every deploy. M8 (AKS rehearsal): a NetworkPolicy so only the worker reaches it, checked for real by `smoke-aks.sh`; torn down with the cluster |
 | Logging and telemetry | Structured logs with an allowlist of fields. **No invoice content, names, IBANs or file names** in logs or traces. **M5a:** Belegfluss adds only IDs, categories and AI token counts to spans, and never exception messages (types only). Library spans record URL paths, query strings (only the export's date range), SQL with placeholders, and HTTP status codes; no bodies and no headers. Checked by `tests/test_telemetry.py` with a marked document. Not traced: health checks and the worker's empty queue polls. FastAPI's own built-in telemetry is off (its logs include exception messages). Every remaining trace is kept (fixed-percentage sampler at 100 %; the daily log cap bounds the cost). Remaining risk: a library error message quoting a value (ADR-0025) |
 | Deletion & export (GDPR Art. 15/17/20) | **As built (M5b, ADR-0027):** Settings → Your data. **Export** (`GET /me/export`): a ZIP of every original, `data.json` (everything stored about the user and their organisations) and an explanation in German and English; up to 500 documents or 200 MB. **Delete my account** (`DELETE /me`, confirmed by a typed word): one transaction deletes every organisation where the user is the only member (the database cascades to everything in it), the user and their memberships, and writes `user.deleted` with IDs only. Then the blobs `orgs/<org_id>/` are deleted. **Delete one document** (M5c, ADR-0028, `DELETE /orgs/{org_id}/documents/{document_id}`, on the document's page): the file first, then the rows (cascade), audited with IDs; a failed file deletion deletes nothing (503), because the sweep doesn't look inside live organisations. The sweep removes leftover blob folders of deleted organisations, at most 10 per run. The sign-in account in the External ID tenant is deleted by the owner's script (`signin_deletions`, within 30 days). After deletion, data remains up to 7 days in backups and blob soft delete. Users are told that **they** must keep invoices 8 years (F18): Belegfluss is not their archive |
 | Encryption | TLS in transit (storage minimum TLS 1.2; PostgreSQL `require_secure_transport = on`). At rest with Microsoft-managed keys: storage `keySource = Microsoft.Storage`, PostgreSQL `dataEncryption = SystemManaged` (read back 2026-11-26) |
@@ -494,12 +496,36 @@ flowchart TB
 - **Uptime:** `.github/workflows/uptime.yml` calls web and API every 6 hours from GitHub. Incidents go in
   [docs/incidents/](incidents/).
 
-### 8.3 M8: AKS (Helm)
+### 8.3 M8: AKS (Helm), a rehearsal, torn down again
 
-Same images and the same managed data services. The difference is the runtime: AKS (free control-plane tier) with
-a small node pool, Helm chart per component, KEDA for the worker, Workload Identity instead of Container Apps
-managed identity, NetworkPolicy so that only the worker reaches the validator, rolling or canary updates, HPA for
-api/web. Time-boxed with a cost cap (see [ADR-0007](decisions/0007-container-apps-first-aks-later.md)).
+**As built** ([ADR-0036](decisions/0036-aks-rehearsal-next-to-dev.md), [M8.md](milestones/M8.md)):
+- **The runtime:** a rehearsal next to dev, with dev's images, settings, database, storage, queue and app identity.
+  - The cluster ran in **Sweden Central**: North Europe allowed no VM size for this subscription. The data stayed in
+    North Europe.
+  - **Torn down** after the measurements ([ADR-0037](decisions/0037-aks-torn-down-container-apps-stay.md)); dev and
+    prod stay on Container Apps.
+  - Everything rebuilds from git ([runbook](runbooks/aks.md)).
+
+```mermaid
+flowchart LR
+  user[Browser / k6] -->|"HTTPS (Let's Encrypt)"| gw[Envoy Gateway<br/>reserved IP]
+  gw -->|"/api (weights: stable / canary)"| api[api ×2..4<br/>HPA, PDB]
+  gw -->|"/"| web[web ×2..4<br/>HPA, PDB]
+  worker[worker 0..3<br/>KEDA ScaledObject] -->|NetworkPolicy: only the worker| val[validator<br/>ClusterIP]
+  keda[KEDA add-on<br/>own identity, read-only] -.->|queue length| q[(Queue, North Europe)]
+  api -->|workload identity| data[(PostgreSQL, Blob, Queue,<br/>OpenAI, App Insights)]
+  worker -->|workload identity| data
+  q --> worker
+```
+
+- **Cluster** (`infra/aks`): free tier, one `Standard_D4as_v6` node (autoscaler up to 2), Azure CNI overlay with
+  Cilium, Entra-only access, the KEDA add-on.
+- **Platform** (`scripts/aks/platform.sh`): Envoy Gateway (Gateway API), cert-manager, and a namespace with Pod
+  Security `restricted`.
+- **App** (`deploy/helm/belegfluss`): one chart, with NetworkPolicies (default deny; the gateway may reach web and
+  api; only the worker may reach the validator).
+- **Pipeline** (`aks.yml`): OIDC as dev's deploy identity; the values come from dev's Container Apps; the Impressum
+  from GitHub secrets.
 
 ## 9. Repository layout (monorepo)
 

@@ -40,3 +40,4 @@ Format and rules: [ADR-0001](0001-record-architecture-decisions.md).
 | [0034](0034-comparison-on-kaggle-no-azure-gpu-quota.md) | The M7 comparison runs on Kaggle: the subscription has no serverless GPU quota (supersedes decision 5 of 0033 for M7) | Accepted |
 | [0035](0035-open-model-not-in-prod.md) | The fine-tuned open model stays out of production: it ties `gpt-5.4-mini` on new layouts, its mistakes aren't caught, and it is slower and dearer | Accepted |
 | [0036](0036-aks-rehearsal-next-to-dev.md) | AKS as a time-boxed rehearsal next to dev (20 h, €6): Envoy Gateway, cert-manager on the owner's domain, KEDA with its own read-only identity, helm only in CI | Accepted |
+| [0037](0037-aks-torn-down-container-apps-stay.md) | AKS is torn down after the rehearsal (about €160 a month idle against €0); dev and prod stay on Container Apps; the chart, Terraform and workflows rebuild it in about 12 minutes | Accepted |

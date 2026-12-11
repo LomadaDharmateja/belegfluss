@@ -20,10 +20,14 @@
 > and served it with vLLM. It beats the API on layouts it trained on and ties on new ones, but it is 4.5× slower,
 > costs more, and its mistakes slip past the checks, so the product keeps `gpt-5.4-mini`
 > ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)).
+> M8 (2026-12-11) ran Belegfluss on AKS next to dev: one Helm chart with 50 tests, Terraform, workload identity
+> and KEDA. It measured 0 failed of 9,602 requests during a rolling release, an exact 90/10 canary, a second node
+> added under load, and the worker going from 0 to 3 copies in 13 s. Then it was torn down: about €160 a month idle
+> against €0 on Container Apps ([ADR-0037](docs/decisions/0037-aks-torn-down-container-apps-stay.md)).
 > See [PLAN.md](PLAN.md) and the milestones [M1](docs/milestones/M1.md), [M2a](docs/milestones/M2a.md),
 > [M2b](docs/milestones/M2b.md), [M3](docs/milestones/M3.md), [M4a](docs/milestones/M4a.md), [M4b](docs/milestones/M4b.md),
 > [M5a](docs/milestones/M5a.md), [M5b](docs/milestones/M5b.md), [M6a](docs/milestones/M6a.md), [M6b](docs/milestones/M6b.md),
-> [M7](docs/milestones/M7.md).
+> [M7](docs/milestones/M7.md), [M8](docs/milestones/M8.md).
 
 ## The problem
 
@@ -108,6 +112,8 @@ Measured on a labelled set, not on real users yet (usage comes with the pilot, M
 | Fine-tuned open model (Qwen3-VL-2B + LoRA, vLLM on one T4), same test set | **85.0 %** (95 % CI 77.8–90.2 %), 13.2 s median. Its layouts were all in training | [M7 comparison](eval/reports/m7-comparison.md) |
 | New layouts the model never saw (47 documents) | fine-tuned **89.4 %**, `gpt-5.4-mini` **89.4 %**; the checks flagged 0 of the fine-tuned model's 5 mistakes and 4 of the API's 5 | [M7 comparison](eval/reports/m7-comparison.md) |
 | Regression gate | a deliberate parsing bug dropped accuracy to 3.1 % and the PR was blocked | [PR #10](https://github.com/LomadaDharmateja/belegfluss/pull/10) |
+| Rolling release on AKS (M8), every api and web copy replaced under 40 requests a second | **0 failed of 9,602** requests; release 69 s | [M8](docs/milestones/M8.md#results-evidence), [k6 summary](docs/milestones/m8/rollout-k6-summary.json) |
+| Autoscaling on AKS (M8), load up to 300 requests a second | web 2 → 6 copies, a second node Ready about 70 s after a pod no longer fit, both removed afterwards; 0 failed of 154,198 | [M8](docs/milestones/M8.md#results-evidence), [scaling log](docs/milestones/m8/hpa-scaling.log) |
 
 The set is cleaner than real mail, so treat these numbers as an upper bound until consented pilot invoices exist.
 Test results and screenshots per milestone: [M1](docs/milestones/M1.md#test-results-evidence),
