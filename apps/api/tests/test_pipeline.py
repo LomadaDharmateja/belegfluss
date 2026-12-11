@@ -22,7 +22,7 @@ from belegfluss.queue import DocumentQueue
 from belegfluss.settings import Settings
 from belegfluss.validation import ValidatorClient
 from belegfluss.worker import Worker
-from tests.conftest import SignedInUser
+from tests.conftest import SignedInUser, system_sessions
 from tests.pdfs import text_pdf, zugferd_pdf
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -32,7 +32,7 @@ CII = (FIXTURES / "invoice_cii.xml").read_bytes()
 def make_worker(client: TestClient, settings: Settings, validator_url: str) -> Worker:
     state = client.app.state  # type: ignore[attr-defined]
     services = Services(
-        session_factory=state.session_factory,
+        session_factory=system_sessions(state),
         blob_store=state.blob_store,
         validator=ValidatorClient(validator_url, timeout_seconds=10),
         validator_config=settings.validator_config,

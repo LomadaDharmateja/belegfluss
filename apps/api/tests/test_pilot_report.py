@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from belegfluss.legal import TERMS_VERSION
 from belegfluss.models import Document, User
@@ -31,9 +32,16 @@ Rows = dict[tuple[str, str], tuple[int, int | None]]
 def run_report(client: TestClient, exclude: list[str] | None = None) -> Rows:
     literal = "'" + ",".join(exclude or []) + "'"  # what psql makes of :'exclude_oids'
     sql = REPORT.read_text(encoding="utf-8").replace(":'exclude_oids'", literal)
-    with session_of(client) as session, session.begin():
+    # A plain session with no row-level security scope, like the owner's psql session: the report
+    # must set its own scope (ADR-0038), or every count would be 0.
+    engine = client.app.state.engine  # type: ignore[attr-defined]
+    with Session(engine) as session, session.begin():
         session.execute(text("SET TRANSACTION READ ONLY"))  # as in the script's session
-        rows = session.connection().exec_driver_sql(sql).all()
+        # Statement by statement, as psql runs the file; the last one is the report.
+        *setup, report = [part for part in sql.split(";\n") if part.strip()]
+        for statement in setup:
+            session.connection().exec_driver_sql(statement)
+        rows = session.connection().exec_driver_sql(report).all()
     return {(section, item): (value, of_total) for section, item, value, of_total in rows}
 
 

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from belegfluss import audit
 from belegfluss.auth import Principal, current_principal
-from belegfluss.db import get_session
+from belegfluss.db import get_session, scope_to_orgs
 from belegfluss.errors import AppError
 from belegfluss.legal import TERMS_VERSION
 from belegfluss.models import Membership, Organization, Role, User
@@ -43,6 +43,7 @@ def get_or_create_user(session: Session, principal: Principal) -> User:
     org = Organization(name=PERSONAL_ORG_NAME)
     session.add_all([user, org])
     session.flush()
+    scope_to_orgs(session, [org.id])  # the new organisation's first rows (row-level security)
     session.add(Membership(org_id=org.id, user_id=user.id, role=Role.OWNER))
     audit.record(session, "user.created", org_id=None, actor_user_id=user.id, target_id=user.id)
     audit.record(session, "org.created", org_id=org.id, actor_user_id=user.id, target_id=org.id)
@@ -62,7 +63,13 @@ def current_user(
     principal: Annotated[Principal, Depends(current_principal)],
     session: Annotated[Session, Depends(get_session)],
 ) -> User:
-    return get_or_create_user(session, principal)
+    """The signed-in user. From here on the request's session sees exactly the organisations the
+    user is a member of (row-level security, ADR-0038): a query that forgets its org filter finds
+    nothing of anyone else's."""
+    user = get_or_create_user(session, principal)
+    member_of = session.scalars(select(Membership.org_id).where(Membership.user_id == user.id))
+    scope_to_orgs(session, member_of)
+    return user
 
 
 def user_who_accepted_terms(user: Annotated[User, Depends(current_user)]) -> User:

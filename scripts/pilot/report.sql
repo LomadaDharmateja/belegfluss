@@ -9,6 +9,10 @@
 -- Run by scripts/azure/pilot-report.ps1 in a read-only session.
 --
 -- Columns: section, item, value, of_total (only for "x of n" rows).
+--
+-- Row-level security (ADR-0038): the report counts across every organisation, so it says so. Without
+-- this every count would be 0. The session stays read-only.
+SET app.scope = 'system';
 
 WITH
 samples (sha256) AS (

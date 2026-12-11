@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from belegfluss.models import AuditEvent
-from tests.conftest import bearer, make_token
+from tests.conftest import bearer, make_token, system_sessions
 
 
 def test_first_sign_in_creates_user_and_personal_org(client: TestClient, signing_key: Any) -> None:
@@ -35,7 +35,7 @@ def test_different_users_get_different_orgs(client: TestClient, signing_key: Any
 
 def test_first_sign_in_is_audited(client: TestClient, signing_key: Any) -> None:
     body = client.get("/me", headers=bearer(make_token(signing_key, oid=str(uuid.uuid4())))).json()
-    with client.app.state.session_factory() as session:  # type: ignore[attr-defined]
+    with system_sessions(client.app.state)() as session:
         actions = set(
             session.scalars(
                 select(AuditEvent.action).where(

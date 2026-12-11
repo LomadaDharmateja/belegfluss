@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, File, Form, Header, Request, Response, U
 from sqlalchemy.orm import Session
 
 from belegfluss import inbound, intake
-from belegfluss.db import get_session
+from belegfluss.db import get_system_session
 from belegfluss.errors import AppError, error_responses
 from belegfluss.schemas import InboundResult
 from belegfluss.settings import Settings
@@ -54,7 +54,7 @@ router = APIRouter(
 def receive_attachment(
     request: Request,
     response: Response,
-    session: Annotated[Session, Depends(get_session)],
+    session: Annotated[Session, Depends(get_system_session)],
     recipient: Annotated[str, Form(max_length=320)],
     timestamp: Annotated[str, Form(max_length=20)],
     token: Annotated[str, Form(max_length=256)],

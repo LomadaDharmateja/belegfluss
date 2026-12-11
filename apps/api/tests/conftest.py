@@ -15,12 +15,14 @@ from alembic.config import Config
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, make_url, text
+from sqlalchemy.orm import Session, sessionmaker
 from testcontainers.community.azurite import AzuriteContainer
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
 from belegfluss.auth import TokenVerifier
+from belegfluss.db import SCOPE_KEY, SYSTEM
 from belegfluss.legal import TERMS_VERSION
 from belegfluss.main import create_app
 from belegfluss.settings import Settings
@@ -89,7 +91,7 @@ def postgres_url() -> Iterator[str]:
 
 
 APP_ROLE = "belegfluss_app"
-APP_PASSWORD = "app-password-of-the-test-container"  # noqa: S105 (a throwaway test container)
+APP_PASSWORD = "app-password-of-the-test-container"
 
 
 @pytest.fixture(scope="session")
@@ -101,9 +103,7 @@ def migrated_db(postgres_url: str) -> str:
     admin = create_engine(postgres_url)
     with admin.begin() as connection:
         connection.execute(
-            text(
-                f"CREATE ROLE {APP_ROLE} LOGIN PASSWORD '{APP_PASSWORD}' NOSUPERUSER NOBYPASSRLS"
-            )
+            text(f"CREATE ROLE {APP_ROLE} LOGIN PASSWORD '{APP_PASSWORD}' NOSUPERUSER NOBYPASSRLS")
         )
         connection.execute(text(f"GRANT USAGE, CREATE ON SCHEMA public TO {APP_ROLE}"))
     admin.dispose()
@@ -191,6 +191,14 @@ def client(settings: Settings, signing_key: Any) -> Iterator[TestClient]:
             )
         )
     app.state.engine.dispose()
+
+
+def system_sessions(state: Any) -> sessionmaker[Session]:
+    """Sessions with the system scope, on the app's engine (`app.state`): for tests that inspect or
+    prepare rows directly, and for the worker and jobs they run, which serve every organisation in
+    production too (row-level security, ADR-0038). The API's own sessions see only the signed-in
+    user's organisations."""
+    return sessionmaker(state.engine, expire_on_commit=False, info={SCOPE_KEY: (SYSTEM, "")})
 
 
 @dataclass(frozen=True)

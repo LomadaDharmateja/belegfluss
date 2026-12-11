@@ -32,7 +32,7 @@ from belegfluss.models import (
     InboundEmail,
 )
 from belegfluss.settings import Settings
-from tests.conftest import REPO_ROOT, SignedInUser
+from tests.conftest import REPO_ROOT, SignedInUser, system_sessions
 from tests.test_account import CONFIRM as CONFIRM_DELETE
 
 AUTOMATION_KEY = "test-automation-key-" + "x" * 24
@@ -57,7 +57,7 @@ def settings(settings: Settings) -> Settings:
 
 
 def _session(client: TestClient) -> Session:
-    session: Session = client.app.state.session_factory()  # type: ignore[attr-defined]
+    session: Session = system_sessions(client.app.state)()
     return session
 
 

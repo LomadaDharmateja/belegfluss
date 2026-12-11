@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from belegfluss import audit, export, notify
-from belegfluss.db import get_session
+from belegfluss.db import get_system_session
 from belegfluss.errors import AppError, error_responses
 from belegfluss.models import EmailRecipient, ExportLink, Organization
 from belegfluss.routes.email import revoke_links
@@ -28,7 +28,9 @@ def _invalid_email_link() -> AppError:
 
 
 @router.post("/email/confirm", status_code=204, responses=error_responses(404))
-def confirm_address(body: TokenIn, session: Annotated[Session, Depends(get_session)]) -> Response:
+def confirm_address(
+    body: TokenIn, session: Annotated[Session, Depends(get_system_session)]
+) -> Response:
     """The confirmation link of the double opt-in. Valid for 7 days, once."""
     now = datetime.now(UTC)
     recipient = session.scalar(
@@ -49,7 +51,9 @@ def confirm_address(body: TokenIn, session: Annotated[Session, Depends(get_sessi
 
 
 @router.post("/email/stop", status_code=204, responses=error_responses(404))
-def stop_emails(body: TokenIn, session: Annotated[Session, Depends(get_session)]) -> Response:
+def stop_emails(
+    body: TokenIn, session: Annotated[Session, Depends(get_system_session)]
+) -> Response:
     """The stop link in a note or a monthly link: no more emails of that kind to this address
     (the notes and the accountant are separate). For the accountant, open download links end too."""
     recipient = session.scalar(
@@ -79,7 +83,7 @@ def _valid_link(session: Session, token: str) -> ExportLink:
 
 @router.post("/exports/info", response_model=ExportLinkInfoOut, responses=error_responses(404))
 def link_info(
-    body: TokenIn, session: Annotated[Session, Depends(get_session)]
+    body: TokenIn, session: Annotated[Session, Depends(get_system_session)]
 ) -> ExportLinkInfoOut:
     """What the download page shows before the download: whose documents, which month, how many."""
     link = _valid_link(session, body.token)
@@ -104,7 +108,7 @@ def link_info(
     },
 )
 def download(
-    body: TokenIn, request: Request, session: Annotated[Session, Depends(get_session)]
+    body: TokenIn, request: Request, session: Annotated[Session, Depends(get_system_session)]
 ) -> Response:
     """The month's approved documents as they are now, built like the export in Settings."""
     link = _valid_link(session, body.token)

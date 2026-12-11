@@ -3,7 +3,7 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 
 from belegfluss.db import make_engine
 from belegfluss.models import Base
@@ -42,6 +42,12 @@ def _engine() -> Engine:
 def run_migrations_online() -> None:
     engine = _engine()
     with engine.connect() as connection:
+        # Migrations serve every organisation: a data migration must see all rows under row-level
+        # security (ADR-0038). Session-wide, on this connection only.
+        connection.execute(text("SELECT set_config('app.scope', 'system', false)"))
+        # SQLAlchemy began a transaction for that statement: end it, or Alembic would join it and
+        # never commit its own (the whole migration would roll back when the connection closes).
+        connection.commit()
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
