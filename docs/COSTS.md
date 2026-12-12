@@ -39,7 +39,10 @@ regions, and Cost Management lists it as unsupported (reasons in
     plus its storage for that time: about €0.01.
   - **Five load test runs** against dev's Container Apps, about 27,000 requests each, mostly within the free
     monthly grant.
-- **Cost Management:** to be read again on 2026-12-12, because Azure reports with a lag.
+- **Cost Management on 2026-12-12** (actual cost):
+  - `rg-belegfluss-dev`: €0.0029 on 2026-12-11, the day of the drill and the load tests
+  - `rg-belegfluss-prod`: €0.0012 that day
+  - **So M9 cost under €0.01.**
 - **No new running resources:** the drill's server and its role are deleted. Private networking was not bought
   ([ADR-0039](decisions/0039-network-exposure-accepted-until-paying-users.md)).
 
@@ -63,13 +66,24 @@ regions, and Cost Management lists it as unsupported (reasons in
 | Public IPs | the outbound one 11 h, the reserved gateway one about 25 h, × €0.0046 | 0.17 |
 | **Total** | | **about 1.40** |
 
-- **Cost Management on 2026-12-11 at 09:00 UTC** (actual cost, month to date):
-  - the node group €0.30, `rg-belegfluss-aks` €0.08
-  - Azure's lag means this morning isn't fully in yet; the figure is checked again the next day
+- **Cost Management on 2026-12-12** (actual cost, with both days complete):
+
+  | Resource group | 2026-12-10 | 2026-12-11 | € |
+  |---|---:|---:|---:|
+  | The node group (`mc_rg-belegfluss-aks_…`) | 0.28 | 0.53 | 0.81 |
+  | `rg-belegfluss-aks` (the IP and KEDA's identity) | 0.07 | 0.05 | 0.12 |
+  | **M8 actual** | | | **0.93** |
+
+  - **The actual is lower than the €1.40 calculated.** The calculation charged list prices for every hour a cluster
+    existed, including the stopped hours, so it was deliberately on the high side. I didn't break the bill down by
+    meter: the cost API answered "too many requests". The resource-group totals above are what Azure charged.
+  - An earlier reading (2026-12-11, 09:00 UTC) showed €0.38, because Azure reports with a lag.
 - **After M8:** €0. `terraform destroy` removed the cluster, the IP and KEDA's identity
   ([ADR-0037](decisions/0037-aks-torn-down-container-apps-stay.md)).
-- **The project so far is about €4.7** of the €12–15 careful-path budget: about €3.3 before M8, plus about
-  €1.40 for M8.
+- **The project so far is €4.26** of the €12–15 careful-path budget (Cost Management, 2026-11-01 to 2026-12-12):
+  - AI tokens (`rg-belegfluss-ai-dev`): €3.28
+  - M8's AKS: €0.93
+  - dev, prod and Terraform state together: €0.04
 - **What keeping AKS would cost:** about €160 a month for one idle node (€0.2228 × 730 h).
 
 ## M7: fine-tuning and the comparison (2026-12-07 to 2026-12-10)
