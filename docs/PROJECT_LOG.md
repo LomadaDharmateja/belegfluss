@@ -1719,3 +1719,16 @@ then does the smoke test start. Checked read-only against prod first.
 
 **Learned:** a smoke test that checks the new version's behaviour must wait for the new version to serve. "The
 command returned" isn't "the traffic moved".
+
+## 2026-12-12 — The actual costs of M8 and M9
+
+**The prod release of the deploy fix (`85c3a71`)** was approved by the owner on 2026-12-11 and passed. The new wait
+step reported "apps updated and serving their new revisions" before the smoke test.
+
+**Cost Management on 2026-12-12** (actual cost, both days complete):
+1. **M8:** €0.93 (the node group €0.81, `rg-belegfluss-aks` €0.12). My calculation from hours and list prices
+   said about €1.40, so it was on the high side, as intended.
+2. **M9:** under €0.01 (dev €0.0029 and prod €0.0012 on 2026-12-11).
+3. **The whole project:** €4.26 since 2026-11-01, of the €12–15 careful-path budget. €3.28 of that is AI tokens.
+
+**Updated:** COSTS.md, the M8 claim 20 (now confirmed) and PLAN.
