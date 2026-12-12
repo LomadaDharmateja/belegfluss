@@ -23,9 +23,11 @@ provider "azurerm" {
 
 locals {
   tags = { project = "belegfluss", managed_by = "terraform", environment = var.environment }
-  # Public addresses follow from the environment's default domain (known after it exists).
-  web_url = "https://web.${azurerm_container_app_environment.main.default_domain}"
-  api_url = "https://api.${azurerm_container_app_environment.main.default_domain}"
+  # Public addresses follow from the environment's default domain (known after it exists). The web can
+  # also have its own address (var.web_domain, M10b); the default one keeps working.
+  default_web_url = "https://web.${azurerm_container_app_environment.main.default_domain}"
+  web_url         = var.web_domain != "" ? "https://${var.web_domain}" : local.default_web_url
+  api_url         = "https://api.${azurerm_container_app_environment.main.default_domain}"
 }
 
 data "azurerm_resource_group" "environment" {

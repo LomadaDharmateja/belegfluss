@@ -66,23 +66,16 @@ A simulated email is a post signed exactly like Mailgun's. It goes through n8n, 
 
 ## 3. The real mail domain (owner, about 15 minutes, prod)
 
-1. **Buy the domain** (owner decision at the end of M6a; about €4.71 in the first year at INWX).
-2. **Mailgun:**
-   1. Create an account on the **Free** plan, in the **EU region**.
-   2. Add the receiving domain, e.g. `in.<domain>`.
-   3. Copy the DNS records Mailgun shows (MX, plus TXT for verification) into the registrar's DNS settings.
-   4. Wait until Mailgun shows the domain as verified.
-3. **Route (the free plan has one):**
-   - **Expression:** `match_recipient(".*@in.<domain>")`
-   - **Actions:** `forward("https://automation.<prod-domain>/webhook/inbound-email")` and `stop()`
-   - **No `store()`:** Belegfluss doesn't let Mailgun keep messages (privacy policy, section 9).
-4. **The signing key:** `scripts/azure/automation-secrets.ps1 -Environment prod -NameSuffix <sfx> -SetMailgunKey`.
-   Paste Mailgun's "HTTP webhook signing key" when asked.
-5. **Turn it on:** `gh variable set INBOUND_MAIL_DOMAIN --env prod --body in.<domain>`, then deploy.
-6. **Real test:**
-   1. Settings → Email inbox → Turn on.
-   2. From your own mailbox, forward an email with the sample XRechnung attached.
-   3. It appears processed. Forwarding it again creates no duplicate.
+**Superseded by [launch-domain.md](launch-domain.md) (M10b).** The product is now Invoklar
+([ADR-0040](../decisions/0040-renamed-to-invoklar-before-launch.md)), and the receiving domain is `in.invoklar.de`.
+That runbook does Mailgun, DNS, the signing key, the switch and the real test in one sequence, together with the
+web address and the sender domain.
+
+The pieces are unchanged:
+- Mailgun Free in the EU region
+- one route `match_recipient(".*@in.<domain>")` with `forward(...)` and `stop()`, and no `store()`
+- `-SetMailgunKey`
+- then `INBOUND_MAIL_DOMAIN` and `AUTOMATION_ENABLED` for prod
 
 ## 4. Running it
 

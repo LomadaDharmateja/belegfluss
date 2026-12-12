@@ -55,6 +55,34 @@ variable "inbound_mail_domain" {
   default     = ""
 }
 
+variable "web_domain" {
+  description = <<-EOT
+    The web's own address, e.g. app.invoklar.de (M10b, ADR-0040). Bind it first with a free managed
+    certificate (scripts/azure/web-domain.ps1), then set the GitHub variable WEB_DOMAIN: email links use
+    it, and the API accepts calls from it and from the default address. Empty = the default address.
+  EOT
+  type        = string
+  default     = ""
+}
+
+variable "mail_domain" {
+  description = <<-EOT
+    Sender domain for emails out, e.g. mail.invoklar.de (M10b). Setting it (GitHub variable MAIL_DOMAIN)
+    creates the domain in the Email service; output mail_domain_records lists the DNS records to add.
+  EOT
+  type        = string
+  default     = ""
+}
+
+variable "mail_domain_verified" {
+  description = <<-EOT
+    Set to true (GitHub variable MAIL_DOMAIN_VERIFIED) once Azure shows the mail domain as verified
+    (scripts/azure/mail-domain.ps1): Azure connects only verified domains, and the apps then send from it.
+  EOT
+  type        = bool
+  default     = false
+}
+
 variable "log_daily_quota_gb" {
   description = "Daily log cap. Two environments at 0.08 GB stay below the free 5 GB a month."
   type        = number

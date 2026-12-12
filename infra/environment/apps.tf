@@ -82,7 +82,7 @@ resource "azurerm_container_app" "api" {
           BELEGFLUSS_AUTH_ISSUER         = var.auth_issuer
           BELEGFLUSS_AUTH_JWKS_URL       = var.auth_jwks_url
           BELEGFLUSS_AUTH_AUDIENCE       = var.auth_audience
-          BELEGFLUSS_CORS_ORIGINS        = jsonencode([local.web_url])
+          BELEGFLUSS_CORS_ORIGINS        = jsonencode(distinct([local.web_url, local.default_web_url]))
           BELEGFLUSS_INBOUND_MAIL_DOMAIN = var.automation_enabled ? var.inbound_mail_domain : ""
           FORWARDED_ALLOW_IPS            = "*"              # only the Container Apps proxy can reach the container
           OTEL_SERVICE_NAME              = "belegfluss-api" # health checks aren't traced (telemetry.py)
