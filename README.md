@@ -1,6 +1,10 @@
-# Belegfluss
+# Invoklar (formerly Belegfluss)
 
 **A bilingual (German / English) e-invoice inbox for freelancers and small businesses in Germany.**
+
+> **Renamed on 2026-12-12:** another company uses "Belegfluss" for a product in the same field, so the product is
+> now called Invoklar ([ADR-0040](docs/decisions/0040-renamed-to-invoklar-before-launch.md)). The repository, the
+> code and the Azure resources keep the codename `belegfluss`; the history below uses the old name.
 
 > **Status: live for a free pilot: [Belegfluss](https://web.proudsmoke-e66602ef.northeurope.azurecontainerapps.io)
 > (German and English; sign in with a one-time code by email).** M5b (2026-12-04) added what real users need:

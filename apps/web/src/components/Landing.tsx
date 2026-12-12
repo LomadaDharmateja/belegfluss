@@ -1,9 +1,16 @@
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
+import { wakeApi } from "@/api/wake";
 
-/** Public start page. `signIn` is the sign-in button, or null if sign-in isn't configured. */
-export function Landing({ signIn }: { signIn: ReactNode | null }) {
+/**
+ * Public start page. `signIn` is the sign-in button, or null if sign-in isn't configured. With
+ * `apiBaseUrl` it wakes the API once, so it is up by the time the visitor has signed in (M10).
+ */
+export function Landing({ signIn, apiBaseUrl }: { signIn: ReactNode | null; apiBaseUrl?: string }) {
   const t = useTranslations("landing");
+  useEffect(() => {
+    if (apiBaseUrl) wakeApi(apiBaseUrl);
+  }, [apiBaseUrl]);
   return (
     <section className="mx-auto max-w-2xl py-12">
       <h1 className="text-3xl font-semibold tracking-tight text-slate-900">{t("title")}</h1>

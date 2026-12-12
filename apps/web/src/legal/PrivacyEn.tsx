@@ -6,9 +6,9 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
   return (
     <>
       <h2>1. Who is responsible?</h2>
-      <p>The controller for processing your data on this website and in Belegfluss is:</p>
+      <p>The controller for processing your data on this website and in Invoklar is:</p>
       <Provider impressum={impressum} emailLabel="Email" missing="(not entered yet)" />
-      <p>Belegfluss is a free pilot run by a private person. No data protection officer is appointed.</p>
+      <p>Invoklar is a free pilot run by a private person. No data protection officer is appointed.</p>
 
       <h2>2. In short</h2>
       <ul>
@@ -52,7 +52,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         You sign in with a one-time code sent by email, without a password. Microsoft keeps sign-in logs
         for 7 days.
       </p>
-      <p>Belegfluss itself stores only this about your account:</p>
+      <p>Invoklar itself stores only this about your account:</p>
       <ul>
         <li>random IDs and the ID from the sign-in, but not your email address</li>
         <li>the date you signed up</li>
@@ -100,8 +100,8 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
       </p>
       <h3>Documents by email</h3>
       <p>
-        Only if you turn on the email inbox in the settings do you get your own Belegfluss address. Mailgun
-        receives emails to this address for us (section 9) and passes them on to Belegfluss:
+        Only if you turn on the email inbox in the settings do you get your own Invoklar address. Mailgun
+        receives emails to this address for us (section 9) and passes them on to Invoklar:
       </p>
       <ul>
         <li>We take over only the attachments as documents (PDF, XML, images), as with an upload.</li>
@@ -113,7 +113,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         <li>We store your address only as a hash. You can replace it or turn it off at any time.</li>
       </ul>
 
-      <h3>Emails from Belegfluss</h3>
+      <h3>Emails from Invoklar</h3>
       <p>Only if you enter an address in the settings:</p>
       <ul>
         <li>
@@ -158,7 +158,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
       <h2>7. Optional: use for improvement</h2>
       <p>
         <strong>Only if you agree,</strong> we use your documents, the data read from them and your
-        corrections to measure how accurately Belegfluss reads and to improve the reading: as test cases,
+        corrections to measure how accurately Invoklar reads and to improve the reading: as test cases,
         for better instructions to the model, and to train our own reading model.
       </p>
       <ul>
@@ -199,7 +199,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
           <ul>
             <li>
               Microsoft Azure: hosting, database, file storage, Azure OpenAI, and Azure Communication Services
-              for emails from Belegfluss
+              for emails from Invoklar
             </li>
             <li>Microsoft Entra External ID: sign-in</li>
           </ul>
@@ -207,7 +207,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
         </li>
         <li>
           <strong>Mailgun</strong> (a brand of the Sinch group) as processor, only if you turn on the email
-          inbox: receiving the emails to your Belegfluss address. EU region, data centre in Belgium. We use
+          inbox: receiving the emails to your Invoklar address. EU region, data centre in Belgium. We use
           only forwarding, not Mailgun’s storage. Mailgun keeps delivery logs for 1 day.
         </li>
         <li>
@@ -246,7 +246,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
           against replayed deliveries, 2 days; delivery logs at Mailgun, 1 day.
         </li>
         <li>
-          Addresses for emails from Belegfluss: until you turn them off, use the stop link or delete your
+          Addresses for emails from Invoklar: until you turn them off, use the stop link or delete your
           account; addresses never confirmed, 30 days. Links to your accountant: valid for 14 days.
         </li>
         <li>Only a deletion record with a random ID remains.</li>
@@ -275,7 +275,7 @@ export function PrivacyEn({ impressum }: { impressum: Impressum }) {
 
       <h2>12. Do you have to provide data?</h2>
       <p>
-        To use Belegfluss you need an account with an email address. Without it, you can’t use Belegfluss.
+        To use Invoklar you need an account with an email address. Without it, you can’t use Invoklar.
         The consent in section 7 is voluntary.
       </p>
 

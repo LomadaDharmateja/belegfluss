@@ -13,7 +13,7 @@ test("the footer links the legal pages, and the Impressum shows the provider", a
   await expect(page.getByRole("link", { name: "kontakt@example.org" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Feedback" })).toHaveAttribute(
     "href",
-    "mailto:kontakt@example.org?subject=Belegfluss%20Feedback",
+    "mailto:kontakt@example.org?subject=Invoklar%20Feedback",
   );
   await context.close();
 });

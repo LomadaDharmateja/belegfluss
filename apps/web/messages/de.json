@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Belegfluss",
+    "name": "Invoklar",
     "tagline": "Dein Posteingang für E-Rechnungen",
     "loading": "Wird geladen …"
   },
@@ -80,7 +80,7 @@
   "detail": {
     "back": "Zurück zum Posteingang",
     "loadError": "Dieses Dokument konnte nicht geladen werden.",
-    "processing": "Belegfluss liest und prüft dieses Dokument …",
+    "processing": "Invoklar liest und prüft dieses Dokument …",
     "notRead": "Aus diesem Dokument konnten keine Rechnungsdaten automatisch gelesen werden.",
     "sourceValues": {
       "xml": "E-Rechnung (XML)",
@@ -154,16 +154,17 @@
     "officialText": "Offizieller Regeltext",
     "fields": "Felder: {terms}",
     "openOther": "Anderes Dokument öffnen",
+    "aiHelp": "So funktioniert das Lesen mit KI, und wo es Fehler macht",
     "codes": {
       "BF-XML-UNREADABLE": "Die XML-Datei kann nicht gelesen werden. Sie ist vielleicht beschädigt oder unvollständig.",
       "BF-XML-DOCTYPE": "Die XML-Datei enthält eine Dokumenttyp-Deklaration (DOCTYPE). E-Rechnungen brauchen keine, deshalb wurde sie aus Sicherheitsgründen nicht verarbeitet.",
-      "BF-XML-ENCODING": "Belegfluss liest nur XML in UTF-8, der üblichen Kodierung für E-Rechnungen.",
+      "BF-XML-ENCODING": "Invoklar liest nur XML in UTF-8, der üblichen Kodierung für E-Rechnungen.",
       "BF-NOT-AN-INVOICE": "Diese Datei ist XML, aber keine Rechnung in einem bekannten Format (XRechnung oder EN 16931, als UBL oder CII).",
       "BF-PDF-UNREADABLE": "Die PDF-Datei kann nicht gelesen werden. Sie ist vielleicht beschädigt.",
       "BF-PDF-ENCRYPTED": "Die PDF ist passwortgeschützt, deshalb kann ihr Inhalt nicht gelesen werden.",
       "BF-UNSTRUCTURED": "Dieses Dokument enthält keine maschinenlesbaren Rechnungsdaten (eine einfache PDF oder ein Foto), und das Auslesen per KI ist hier nicht eingeschaltet. Du kannst es trotzdem freigeben, dann geht das Original an deine Steuerberatung.",
       "BF-VALIDATOR-NOT-PROCESSABLE": "Der offizielle Validator konnte diese Rechnung nicht verarbeiten, deshalb wurde sie nicht gegen die offiziellen Regeln geprüft.",
-      "BF-VALIDATOR-NO-SCENARIO": "Der offizielle Validator hat für diese Art von Rechnung keine Regeln (zum Beispiel ein ZUGFeRD-Profil oder ein anderer Standard), deshalb wurde sie nicht gegen die offiziellen Regeln geprüft. Belegfluss hat die Beträge selbst geprüft.",
+      "BF-VALIDATOR-NO-SCENARIO": "Der offizielle Validator hat für diese Art von Rechnung keine Regeln (zum Beispiel ein ZUGFeRD-Profil oder ein anderer Standard), deshalb wurde sie nicht gegen die offiziellen Regeln geprüft. Invoklar hat die Beträge selbst geprüft.",
       "BF-NOT-AN-E-INVOICE": "Laut Bundesfinanzministerium sind die ZUGFeRD-Profile MINIMUM und BASIC WL keine E-Rechnungen. Bitte den Lieferanten um eine Rechnung in einem vollständigen Profil.",
       "BF-SMALL-AMOUNT": "Kleinbetragsrechnung (Gesamtbetrag bis 250 €): Es sind weniger Angaben nötig (§ 33 UStDV), und sie muss keine E-Rechnung sein.",
       "BF-FOREIGN-CURRENCY": "Die Rechnung ist in {currency}, nicht in Euro.",
@@ -277,7 +278,7 @@
       "missing_token": "Bitte melde dich erneut an.",
       "invalid_token": "Deine Sitzung ist ungültig. Bitte melde dich erneut an.",
       "token_expired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
-      "insufficient_scope": "Deinem Konto fehlt der Zugriff auf Belegfluss.",
+      "insufficient_scope": "Deinem Konto fehlt der Zugriff auf Invoklar.",
       "not_configured": "Die Anmeldung ist auf dem Server nicht eingerichtet."
     },
     "org": {
@@ -322,6 +323,7 @@
     "impressum": "Impressum",
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
+    "help": "So funktioniert das Lesen mit KI",
     "feedback": "Feedback",
     "pilot": "Kostenloser Pilot"
   },
@@ -330,20 +332,47 @@
     "impressumBasis": "Angaben gemäß § 5 DDG:",
     "email": "E-Mail",
     "notConfigured": "Die Angaben zum Anbieter sind in dieser Umgebung noch nicht eingetragen.",
-    "aboutTitle": "Über Belegfluss",
-    "about": "Belegfluss ist ein kostenloser Pilot einer Privatperson. Es bietet keine Steuer- oder Rechtsberatung.",
+    "aboutTitle": "Über Invoklar",
+    "about": "Invoklar ist ein kostenloser Pilot einer Privatperson. Es bietet keine Steuer- oder Rechtsberatung.",
     "privacyTitle": "Datenschutzerklärung",
     "termsTitle": "Nutzungsbedingungen",
     "dated": "Stand: {date}",
     "translationNote": ""
   },
+  "help": {
+    "title": "So funktioniert das Lesen mit KI",
+    "intro": "Invoklar liest E-Rechnungen exakt, einfache PDFs und Fotos dagegen mit KI. KI macht Fehler. Hier steht, wie es funktioniert, wie oft es falsch ist und was du prüfen solltest.",
+    "howTitle": "Was deine Dokumente liest",
+    "howXml": "E-Rechnungen (XRechnung, ZUGFeRD): Die Werte kommen direkt aus dem XML der Rechnung, ohne KI. Der offizielle KoSIT-Validator prüft sie, wo er Regeln für das Format hat.",
+    "howAi": "Einfache PDFs und Fotos: Ein KI-Modell (gpt-5.4-mini von Azure OpenAI, verarbeitet in der EU) liest die Felder, etwa Lieferant, Rechnungsnummer, Daten, Beträge und IBAN.",
+    "howChecks": "Danach prüft Code, was die KI gelesen hat: ob Netto, Umsatzsteuer und Brutto zusammenpassen, ob die Werte im Text des Dokuments vorkommen und ob die Rechnung doppelt ist.",
+    "howYou": "Du entscheidest: Nichts, was die KI gelesen hat, wird exportiert, bevor du es verglichen und freigegeben hast. Die KI gibt nie selbst etwas frei.",
+    "failsTitle": "Wo es Fehler macht",
+    "failsMeasured": "Bei 127 Testdokumenten waren in 71,7 % alle Felder richtig. Ungefähr jedes vierte Dokument hat also mindestens ein falsches Feld.",
+    "failsFields": "Die schwächsten Felder: die USt-IdNr. des Lieferanten (83,5 % richtig), die IBAN (89,0 %) und das Fälligkeitsdatum (93,7 %). Die meisten anderen Felder waren in 95 bis 99 % der Dokumente richtig.",
+    "failsPhotos": "Fotos und Scans sind viel schwieriger: Von 13 fotografierten oder gescannten offiziellen Testrechnungen wurde keine ganz richtig gelesen.",
+    "failsChecks": "Die Prüfungen finden nur einen Teil der Fehler: Sie haben 16,7 % der Dokumente mit einem falschen Feld markiert. Keine Warnung heißt nicht, dass alles stimmt.",
+    "mistakesTitle": "Typische Fehler",
+    "mistakeIban": "Eine IBAN mit einer falschen oder fehlenden Ziffer.",
+    "mistakeDueDate": "Ein Fälligkeitsdatum, das die KI aus den Zahlungsbedingungen („30 Tage netto“) ausgerechnet hat, oder eines, das gar nicht auf der Rechnung steht.",
+    "mistakeVatId": "Eine fehlende USt-IdNr., oder die Steuernummer für die USt-IdNr. gehalten.",
+    "mistakeLines": "Falsch gezählte Positionen bei langen Rechnungen.",
+    "doTitle": "Was du tun solltest",
+    "doCompare": "Vergleiche jedes Feld mit dem Dokument, bevor du es freigibst. Korrigiere, was falsch ist: Exportiert wird deine Korrektur.",
+    "doIban": "Prüfe die IBAN immer mit der Rechnung, bevor du bezahlst.",
+    "doPhoto": "Lade die PDF hoch, wenn du sie hast. Für Fotos: scharf, gerade, die ganze Seite, bei gutem Licht.",
+    "doAsk": "Bitte um eine E-Rechnung: Sie wird exakt gelesen, ohne KI.",
+    "dataTitle": "Deine Dokumente und die KI",
+    "data": "Die KI liest nur; sie lernt nicht aus deinen Dokumenten. Laut Microsoft werden Ein- und Ausgaben nicht zum Trainieren von Modellen verwendet. Details stehen in der <privacy>Datenschutzerklärung</privacy>.",
+    "source": "Gemessen am 25. November 2026 an 127 Testdokumenten (offizielle Testrechnungen, erfundene Layouts, Fotos und Scans) mit dem Modell, das Invoklar verwendet. Die Testdokumente sind sauberer als echte Post, die Zahlen sind also der günstigste Fall."
+  },
   "termsGate": {
-    "title": "Willkommen beim Belegfluss-Pilot",
+    "title": "Willkommen beim Invoklar-Pilot",
     "intro": "Bevor du loslegst: Bitte lies die Nutzungsbedingungen und die Datenschutzerklärung. Für die Daten deiner Geschäftspartner in deinen Belegen gilt der Auftragsverarbeitungsvertrag in den Nutzungsbedingungen.",
     "termsLink": "Nutzungsbedingungen mit Auftragsverarbeitungsvertrag",
     "privacyLink": "Datenschutzerklärung",
     "accept": "Ich akzeptiere die Nutzungsbedingungen einschließlich des Auftragsverarbeitungsvertrags und habe die Datenschutzerklärung gelesen.",
-    "research": "Freiwillig: Belegfluss darf meine Belege und Korrekturen nutzen, um die Lesegenauigkeit zu messen und zu verbessern (Datenschutzerklärung, Abschnitt 7). Widerruf jederzeit in den Einstellungen.",
+    "research": "Freiwillig: Invoklar darf meine Belege und Korrekturen nutzen, um die Lesegenauigkeit zu messen und zu verbessern (Datenschutzerklärung, Abschnitt 7). Widerruf jederzeit in den Einstellungen.",
     "yourData": "Deine Daten kannst du jederzeit unter Einstellungen herunterladen oder löschen.",
     "continue": "Zustimmen und weiter",
     "decline": "Nicht zustimmen und abmelden"
@@ -351,14 +380,14 @@
   "yourData": {
     "title": "Deine Daten",
     "downloadTitle": "Alle Daten herunterladen",
-    "downloadHint": "Eine ZIP-Datei mit allen Originalen und allem, was Belegfluss über dich speichert (data.json), mit Erklärung.",
+    "downloadHint": "Eine ZIP-Datei mit allen Originalen und allem, was Invoklar über dich speichert (data.json), mit Erklärung.",
     "download": "Herunterladen",
     "downloading": "Wird erstellt …",
     "researchTitle": "Nutzung zur Verbesserung",
-    "research": "Belegfluss darf meine Belege und Korrekturen nutzen, um die Lesegenauigkeit zu messen und zu verbessern (Datenschutzerklärung, Abschnitt 7). Freiwillig, jederzeit widerrufbar.",
+    "research": "Invoklar darf meine Belege und Korrekturen nutzen, um die Lesegenauigkeit zu messen und zu verbessern (Datenschutzerklärung, Abschnitt 7). Freiwillig, jederzeit widerrufbar.",
     "deleteTitle": "Konto löschen",
     "deleteHint": "Löscht dein Konto mit allen Belegen, gelesenen Daten und Korrekturen, sofort und endgültig. Lade deine Daten vorher herunter.",
-    "retentionHint": "Denk an deine Aufbewahrungspflicht: Rechnungen sind in der Regel 8 Jahre aufzubewahren (§ 14b UStG, § 147 AO). Belegfluss ist kein Archiv.",
+    "retentionHint": "Denk an deine Aufbewahrungspflicht: Rechnungen sind in der Regel 8 Jahre aufzubewahren (§ 14b UStG, § 147 AO). Invoklar ist kein Archiv.",
     "deleteWord": "LÖSCHEN",
     "deleteConfirm": "Zur Bestätigung „{word}“ eingeben:",
     "delete": "Konto endgültig löschen",
@@ -366,7 +395,7 @@
   },
   "emailInbox": {
     "title": "E-Mail-Postfach",
-    "intro": "Leite Rechnungen, die du per E-Mail bekommst, an deine eigene Belegfluss-Adresse weiter. Anhänge als PDF, XML oder Bild landen in deinem Posteingang und werden geprüft. Der Text der E-Mail wird nicht gespeichert.",
+    "intro": "Leite Rechnungen, die du per E-Mail bekommst, an deine eigene Invoklar-Adresse weiter. Anhänge als PDF, XML oder Bild landen in deinem Posteingang und werden geprüft. Der Text der E-Mail wird nicht gespeichert.",
     "off": "Das E-Mail-Postfach ist aus.",
     "turnOn": "E-Mail-Postfach einschalten",
     "onSince": "An seit {date}.",
@@ -390,7 +419,7 @@
     "recentRejected": "{count, plural, one {# keine Rechnung} other {# keine Rechnungen}}"
   },
   "emailOut": {
-    "title": "E-Mails von Belegfluss",
+    "title": "E-Mails von Invoklar",
     "notes": {
       "title": "Hinweise für Sie",
       "hint": "Höchstens einmal am Tag, ab 7 Uhr: wenn neue Belege Ihre Prüfung brauchen. Nur Anzahlen und ein Link, keine Rechnungsdaten."
@@ -424,7 +453,7 @@
     "stop": {
       "title": "E-Mails abbestellen",
       "working": "Wird abbestellt …",
-      "done": "Erledigt: Sie erhalten diese E-Mails von Belegfluss nicht mehr.",
+      "done": "Erledigt: Sie erhalten diese E-Mails von Invoklar nicht mehr.",
       "invalid": "Dieser Link ist nicht mehr gültig. Vielleicht sind die E-Mails schon abbestellt.",
       "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie den Link später noch einmal."
     },
@@ -441,7 +470,7 @@
   },
   "retention": {
     "title": "Wie lange Dokumente aufbewahrt werden",
-    "hint": "Belegfluss ist nicht dein Archiv: Rechnungen musst du in der Regel 8 Jahre selbst aufbewahren. Hier kannst du Dokumente einige Zeit nach dem Hochladen automatisch löschen lassen.",
+    "hint": "Invoklar ist nicht dein Archiv: Rechnungen musst du in der Regel 8 Jahre selbst aufbewahren. Hier kannst du Dokumente einige Zeit nach dem Hochladen automatisch löschen lassen.",
     "label": "Dokumente automatisch löschen",
     "off": "Nie (aufbewahren, bis ich sie lösche)",
     "months": "{count} Monate nach dem Hochladen",
@@ -457,7 +486,7 @@
     "actor": {
       "you": "von dir",
       "member": "von einem anderen Mitglied",
-      "system": "von Belegfluss"
+      "system": "von Invoklar"
     },
     "actions": {
       "org": {

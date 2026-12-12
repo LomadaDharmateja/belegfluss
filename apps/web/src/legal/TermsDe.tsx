@@ -10,16 +10,16 @@ export function TermsDe() {
       <h2>1. Anbieter und Geltung</h2>
       <p>
         Anbieter ist die im <Link href="/impressum">Impressum</Link> genannte Person. Diese Bedingungen
-        gelten für die Nutzung von Belegfluss während des Pilotbetriebs.
+        gelten für die Nutzung von Invoklar während des Pilotbetriebs.
       </p>
       <p>
-        Belegfluss richtet sich an Selbstständige, Freiberufler und kleine Unternehmen, also an
+        Invoklar richtet sich an Selbstständige, Freiberufler und kleine Unternehmen, also an
         Unternehmer im Sinne von § 14 BGB, für ihre geschäftlichen Belege.
       </p>
 
       <h2>2. Leistung</h2>
       <ul>
-        <li>Belegfluss sammelt eingehende Rechnungen, liest sie aus, prüft sie und bereitet sie zur Weitergabe vor.</li>
+        <li>Invoklar sammelt eingehende Rechnungen, liest sie aus, prüft sie und bereitet sie zur Weitergabe vor.</li>
         <li>Der Pilot ist kostenlos.</li>
         <li>Funktionen können sich ändern. Eine bestimmte Verfügbarkeit sagen wir nicht zu.</li>
         <li>
@@ -37,7 +37,7 @@ export function TermsDe() {
         <li>Für Ihre Buchführung und Ihre Steuererklärungen bleiben Sie verantwortlich.</li>
         <li>
           Ebenso für die Aufbewahrung Ihrer Rechnungen, in der Regel 8 Jahre (§ 14b UStG, § 147 AO).
-          Belegfluss ist kein Archiv: Bewahren Sie die Originale selbst auf.
+          Invoklar ist kein Archiv: Bewahren Sie die Originale selbst auf.
         </li>
       </ul>
 
@@ -84,7 +84,7 @@ export function TermsDe() {
 
       <h2>9. Änderungen dieser Bedingungen</h2>
       <p>
-        Neue Fassungen zeigen wir Ihnen in der App. Sie nutzen Belegfluss danach erst weiter, wenn Sie
+        Neue Fassungen zeigen wir Ihnen in der App. Sie nutzen Invoklar danach erst weiter, wenn Sie
         zugestimmt haben. Ohne Zustimmung können Sie Ihre Daten weiterhin herunterladen und Ihr Konto
         löschen.
       </p>
@@ -96,7 +96,7 @@ export function TermsDe() {
       <p>
         Zwischen Ihnen als Verantwortlichem und dem Anbieter als Auftragsverarbeiter. Er wird mit Ihrer
         Zustimmung zu diesen Bedingungen elektronisch geschlossen (Art. 28 Abs. 9 DSGVO) und gilt,
-        solange Sie Belegfluss nutzen.
+        solange Sie Invoklar nutzen.
       </p>
 
       <h3>1. Gegenstand, Art und Zweck</h3>
@@ -124,7 +124,7 @@ export function TermsDe() {
           Der Auftragsverarbeiter verarbeitet die Daten nur auf Ihre dokumentierte Weisung, es sei denn,
           ein Gesetz verpflichtet ihn dazu.
         </li>
-        <li>Die Nutzung der Funktionen von Belegfluss gilt als Weisung; weitere Weisungen per E-Mail.</li>
+        <li>Die Nutzung der Funktionen von Invoklar gilt als Weisung; weitere Weisungen per E-Mail.</li>
         <li>Hält er eine Weisung für rechtswidrig, sagt er Ihnen das unverzüglich.</li>
         <li>
           Für eigene Zwecke nutzt er die Daten nur, wenn Sie in die Nutzung zur Verbesserung eingewilligt
@@ -149,7 +149,7 @@ export function TermsDe() {
         </li>
         <li>
           Nur wenn Sie das E-Mail-Postfach einschalten, zusätzlich Mailgun (Sinch-Konzern) für den Empfang
-          der E-Mails an Ihre Belegfluss-Adresse. Standort: EU (Belgien).
+          der E-Mails an Ihre Invoklar-Adresse. Standort: EU (Belgien).
         </li>
         <li>
           Über geplante Änderungen informiert der Auftragsverarbeiter vorab. Sie können widersprechen und

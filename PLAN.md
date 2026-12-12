@@ -18,7 +18,7 @@
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ✅ done (2026-12-10, [PR #43](https://github.com/LomadaDharmateja/belegfluss/pull/43) and the part 2 PR, [M7.md](docs/milestones/M7.md)): Qwen3-VL-2B + LoRA on Kaggle, public on Hugging Face; 85.0 % vs 71.7 % on known layouts, 89.4 % each on new ones, 4.5× slower; **not in prod** ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)). Compared on Kaggle: no Azure GPU quota ([ADR-0034](docs/decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)) |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ✅ done (2026-12-11, PRs [#45](https://github.com/LomadaDharmateja/belegfluss/pull/45)–[#51](https://github.com/LomadaDharmateja/belegfluss/pull/51) and the final PR, [M8.md](docs/milestones/M8.md)): a rehearsal next to dev in Sweden Central (North Europe allowed no VM size); 0 failed of 9,602 requests in a rolling release, a 90/10 canary, HPA plus a second node under load, KEDA 0 → 3 in 13 s, a rebuild in about 12 minutes; about €0.93 of the €6 cap (actual); **torn down** ([ADR-0037](docs/decisions/0037-aks-torn-down-container-apps-stay.md)) |
 | M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ✅ done (2026-12-11), split: **M9a** security ✅ ([PR #53](https://github.com/LomadaDharmateja/belegfluss/pull/53), [M9a.md](docs/milestones/M9a.md)): row-level security failing closed ([ADR-0038](docs/decisions/0038-row-level-security-fail-closed.md)), every route tested from the schema, ZAP weekly, [ASVS 5.0 L1](docs/security/asvs-l1.md) 43 pass / 5 fixed / 3 accepted / 19 n/a, networking risks accepted ([ADR-0039](docs/decisions/0039-network-exposure-accepted-until-paying-users.md)) · **M9b** ✅ ([PR #58](https://github.com/LomadaDharmateja/belegfluss/pull/58), [M9b.md](docs/milestones/M9b.md)): retention per organisation (off by default), activity view, [EU AI Act assessment](docs/legal/eu-ai-act.md), restore drill (database in 8.1 min, counts equal), load test (API meets its target; web only when warm, readiness check added) |
-| M10 | Launch & write-up | Final docs, demo video, final claims audit, public write-up | ⏳ |
+| M10 | Launch & write-up | Split (2026-12-12): **M10a** rename to Invoklar, AI help page, dependencies · **M10b** the domain `invoklar.de`, email in and out on prod · **M10c** GIFs, README, write-up, final claims audit | 🟡 in progress ([ADR-0040](docs/decisions/0040-renamed-to-invoklar-before-launch.md): renamed, because another company uses "Belegfluss" in the same field) |
 
 **Order confirmed (2026-11-23):** Azure deployment (M4) comes only after the full workflow is built and evaluated
 (M1–M3). See [§4](#4-proposed-changes-to-the-roadmap) for the review outcome of proposals P1–P3.
@@ -350,19 +350,37 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
   - **For M10:** the AI-literacy help text, and the open Dependabot PRs (#54 to #57).
 
 ### M10 — Launch & write-up
-- **Tasks:** final README with screenshots and results linked to evidence; demo video; final claims audit; public
-  write-up of the journey (including plan changes).
-- **Before the public posts:**
-  - the DPMA name check (risk L7)
-  - **binding the mail domain** (M6a, about 15 minutes, [runbook §3](docs/runbooks/inbound-email.md)):
-    1. Mailgun EU, DNS, the route, and `-SetMailgunKey`
-    2. `AUTOMATION_ENABLED` and `INBOUND_MAIL_DOMAIN` for prod
-    3. a real forward from the owner's mailbox
-    4. Mailgun's timeout and size limit read from its logs
-  - **M6b's sending from the custom domain** ([runbook §3](docs/runbooks/email-out.md)): add the domain to the Email
-    service (TXT, SPF, DKIM), switch the association and the sender address in Terraform, then `EMAIL_OUT_ENABLED`
-    for prod, and the check with the owner's addresses
-- **Acceptance criteria:** every number in the public material points to evidence in the repo.
+- **Tasks:** final README with screenshots and results linked to evidence; demo; final claims audit; public write-up
+  of the journey (including plan changes).
+- **Re-planned 2026-12-12** (owner's decisions, [ADR-0040](docs/decisions/0040-renamed-to-invoklar-before-launch.md)):
+  - **The name check found a conflict:** another company prepares a product called "Belegfluss" for tax firms.
+    There's no registered mark, but the field is the same. **Renamed to Invoklar** before anyone outside sees it.
+  - **Full launch:** the domain `invoklar.de`, invoices by email and emails out on prod, then posts that also
+    recruit pilot users.
+  - **Cold start stays:** prod scales to zero (€0). A first visit after a quiet period took 30.5 s. The web now
+    wakes the API when it starts, so the two cold starts overlap.
+  - **Demo:** GIFs in the README; the owner records a narrated video from a script.
+- **Split:**
+  - **M10a** (rename, help page, dependencies):
+    - the rename, tested so the old name can't creep back
+    - the AI-literacy page `/hilfe` (EU AI Act Art. 4)
+    - the API wake-up
+    - Dependabot #54–#57
+  - **M10b** (the domain, about 30–45 minutes of the owner's clicks):
+    1. the owner buys `invoklar.de`
+    2. `app.invoklar.de` with a free managed certificate, and the sign-in redirect
+    3. Mailgun EU on `in.invoklar.de` ([runbook §3](docs/runbooks/inbound-email.md)), `AUTOMATION_ENABLED` for prod
+    4. Azure Communication Services on `mail.invoklar.de` ([runbook §3](docs/runbooks/email-out.md)),
+       `EMAIL_OUT_ENABLED` for prod
+    5. real checks with the owner's addresses
+  - **M10c** (launch material):
+    - GIFs from prod, the README rewritten
+    - `docs/launch/write-up.md`, the demo script
+    - post drafts and CV bullets, kept out of git
+    - the final claims audit in M10.md, the branch clean-up
+- **Acceptance criteria:**
+  - every number in the public material points to evidence in the repo
+  - the pilot (M5c) continues after M10 with the weekly report: its acceptance needs 3 organisations for 4 weeks
 
 ## 3. Risks
 
@@ -387,7 +405,7 @@ Likelihood/impact: L = low, M = medium, H = high.
 | L4 | Licences: FeRD samples, EUPL examples, n8n Sustainable Use License | M | M | ADR-0008; n8n ADR in M6 | M2, M6 |
 | L5 | Rules change (new BMF letters every October so far; reporting system planned, F21–F22) | H | M | Research doc dated; re-check BMF FAQ before M5 and after each October | ongoing |
 | L6 | EU AI Act obligations | L | M | Written assessment in M9; transparency labels for AI-extracted fields from M2 | M2, M9 |
-| L7 | The name: `belegfluss.de`, `.eu` and `.app` are registered by someone else (no site loads, checked 2026-12-07) | M | M | Check the DPMA trademark register before the public posts; rename if needed (ADR-0029) | M10 |
+| L7 | The name: `belegfluss.de`, `.eu` and `.app` are registered by someone else (no site loads, checked 2026-12-07) | M | M | Check the DPMA trademark register before the public posts; rename if needed (ADR-0029). **Closed (2026-12-12):** no mark, but another company uses the name for a product in the same field; renamed to Invoklar, checked for domains, marks and web use ([ADR-0040](docs/decisions/0040-renamed-to-invoklar-before-launch.md)) | ✅ closed |
 | **C1** | Azure costs creep (always-on DB, registry, log ingestion, AKS nodes, GPUs) | M | M | Budget alerts from first deploy; scale-to-zero; estimates in COSTS.md shared before creating; free tiers first | M4+ |
 | C2 | LLM costs in CI evals | M | L | Recorded responses replayed on PRs (free); live eval on demand only, cost cap per run (M3: about $3.41 in total) | M3 ✅ |
 | C3 | GPU cost for M7 | H | M | Short rented sessions or spot capacity; estimate shared first; small model | M7 |

@@ -6,4 +6,4 @@ again; until then, only their own data routes (/me: export, delete, accept) work
 texts carry the same date (apps/web/src/legal/version.ts, checked by a test there).
 """
 
-TERMS_VERSION = "2026-12-07"
+TERMS_VERSION = "2026-12-12"

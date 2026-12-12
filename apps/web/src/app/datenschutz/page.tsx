@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("legal");
-  return { title: `${t("privacyTitle")} · Belegfluss` };
+  return { title: `${t("privacyTitle")} · Invoklar` };
 }
 
 export default async function PrivacyPage() {

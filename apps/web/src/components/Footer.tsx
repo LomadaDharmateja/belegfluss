@@ -1,7 +1,10 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-/** On every page, signed in or not: the legal pages must be one click away (§ 5 DDG). */
+/**
+ * On every page, signed in or not: the legal pages must be one click away (§ 5 DDG), and so does
+ * the help on AI reading (EU AI Act Art. 4).
+ */
 export function Footer({ feedbackEmail }: { feedbackEmail: string }) {
   const t = useTranslations("footer");
   const link = "text-slate-600 hover:text-slate-900 hover:underline";
@@ -20,8 +23,11 @@ export function Footer({ feedbackEmail }: { feedbackEmail: string }) {
         <Link href="/nutzungsbedingungen" className={link}>
           {t("terms")}
         </Link>
+        <Link href="/hilfe" className={link}>
+          {t("help")}
+        </Link>
         {feedbackEmail && (
-          <a href={`mailto:${feedbackEmail}?subject=Belegfluss%20Feedback`} className={link}>
+          <a href={`mailto:${feedbackEmail}?subject=Invoklar%20Feedback`} className={link}>
             {t("feedback")}
           </a>
         )}

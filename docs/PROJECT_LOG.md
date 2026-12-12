@@ -1732,3 +1732,53 @@ step reported "apps updated and serving their new revisions" before the smoke te
 3. **The whole project:** €4.26 since 2026-11-01, of the €12–15 careful-path budget. €3.28 of that is AI tokens.
 
 **Updated:** COSTS.md, the M8 claim 20 (now confirmed) and PLAN.
+
+## 2026-12-12 — M10 planned; the name check forced a rename to Invoklar (M10a)
+
+**Session start:**
+- M8 and M9 are on prod.
+- **Costs read:** M8 €0.93, the project €4.26 (PR #62).
+
+**The name check (risk L7) found a conflict:**
+1. **belegfluss.com** shows "Belegfluss, ein Produkt der Cheveo GmbH": a product for tax firms (missing receipts,
+   client questions), in early access.
+2. **The domains:** `.de`, `.eu`, `.app` and `.cloud` all have nameservers.
+3. **DPMAregister** (German, EU, international) has no mark "Belegfluss", none matching `?beleg?fluss?`, and none by
+   Cheveo.
+4. **But a name used in business can be protected without registration,** and the field is the same.
+5. **Lesson:** "the domains don't load a site" (2026-12-07) wasn't a name check. Only the `.com` showed the product.
+
+**Owner's decisions (M10 plan):**
+1. **Rename to Invoklar** (invoice + klar).
+   - **Checked:** no DNS for `.de`, `.com` or `.eu`; no exact mark in DPMAregister; no product in a web search.
+   - **The control query** "lexoffice" returned 3 marks, so the query works.
+2. **Full launch** on `invoklar.de`.
+3. **Prod stays at zero.** A first visit took 30.5 s for the web and 31 s for the API.
+4. **Demo:** GIFs, plus a script the owner narrates.
+
+**M10a, built so far:**
+1. **ADR-0040.**
+   - **Renamed:** what users and readers see (texts, legal pages, emails, the export README, page titles, the sample
+     notice).
+   - **Kept as `belegfluss`:** the repo name, because the OIDC subject depends on it; the code; Azure.
+   - **Legal versions** are now 2026-12-12, so accounts accept the terms once more.
+   - **Tests first:** `brand.test.ts` and `test_brand.py` keep the old name out of every user-visible text.
+2. **`/hilfe`** (EU AI Act Art. 4): how AI reading works and where it fails, with the M3 numbers.
+   - **Linked from:** the footer and the notice on every AI-read document.
+   - **One correction while writing it:** "the official validator checks e-invoices" became "where it has rules for
+     the format", because some ZUGFeRD profiles have no scenario.
+3. **API wake-up:**
+   - **When the web server starts** (Next.js `instrumentation.ts`), it sends a fire-and-forget `GET /health` to the
+     API, so the two cold starts overlap. `register()` must finish before the server takes requests, so it doesn't
+     wait.
+   - **Checked:** with the standalone build and a local listener, `/health` arrived one second after the start.
+   - **The signed-out start page** does the same in the browser.
+4. **Cold start, split from prod's system log** (its timestamps are batched, so these are approximate):
+   - **web:** about 8–10 s to schedule and pull the image, about 4–6 s to create and start
+   - **api:** the pull took 12–14 s
+   - **So:** image pulls are the largest part. Smaller images would be the free lever; not done now.
+
+**Tests:**
+- **web:** 111 unit tests and 10 e2e tests (help, legal, landing)
+- **API:** the brand, email and account tests (47); ruff, format and mypy clean
+- `next build` passes with `/hilfe`
