@@ -14,8 +14,13 @@ describe("Footer", () => {
     );
     expect(screen.getByRole("link", { name: "Feedback" })).toHaveAttribute(
       "href",
-      "mailto:kontakt@example.org?subject=Belegfluss%20Feedback",
+      "mailto:kontakt@example.org?subject=Invoklar%20Feedback",
     );
+  });
+
+  it("links the help page on AI reading (EU AI Act Art. 4)", () => {
+    renderWithIntl(<Footer feedbackEmail="" />, "en");
+    expect(screen.getByRole("link", { name: "How AI reading works" })).toHaveAttribute("href", "/hilfe");
   });
 
   it("has no feedback link while no address is configured", () => {

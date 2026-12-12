@@ -8,7 +8,7 @@ import { Landing } from "@/components/Landing";
 import { SignInButton } from "@/components/SignInButton";
 
 export function HomeClient() {
-  const { configured } = useAuthConfig();
+  const { configured, apiBaseUrl } = useAuthConfig();
   const ready = useAuthReady();
   const t = useTranslations();
 
@@ -20,7 +20,7 @@ export function HomeClient() {
         <Inbox />
       </AuthenticatedTemplate>
       <UnauthenticatedTemplate>
-        <Landing signIn={<SignInButton label={t("landing.signIn")} />} />
+        <Landing signIn={<SignInButton label={t("landing.signIn")} />} apiBaseUrl={apiBaseUrl} />
       </UnauthenticatedTemplate>
     </>
   );

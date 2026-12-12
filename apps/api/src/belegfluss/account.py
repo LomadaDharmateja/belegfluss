@@ -1,6 +1,6 @@
 """A user's own data (GDPR Art. 15, 17 and 20; M5b, ADR-0027).
 
-- Export: a ZIP with every original, unchanged, plus data.json with everything Belegfluss stores
+- Export: a ZIP with every original, unchanged, plus data.json with everything Invoklar stores
   about the user and their organisations, and a short explanation in German and English.
 - Deletion: organisations where the user is the only member are deleted completely (the database
   cascades to documents, invoices, findings, reviews and the organisation's audit log). The caller
@@ -44,12 +44,12 @@ from belegfluss.tenancy import memberships_of
 FORMAT = "belegfluss-account-export"
 FORMAT_VERSION = 1
 
-README_DE = """Ihre Daten aus Belegfluss
+README_DE = """Ihre Daten aus Invoklar
 =========================
 Erstellt: {exported_at} (UTC)
 
 originals/   Ihre hochgeladenen Dateien, unverändert.
-data.json    Alles, was Belegfluss über Sie speichert, maschinenlesbar (JSON):
+data.json    Alles, was Invoklar über Sie speichert, maschinenlesbar (JSON):
              - user: Ihr Konto (Kennungen aus der Anmeldung; Zustimmungen mit Datum
                und Textversion)
              - organizations: Ihre Organisationen mit allen Belegen. Je Beleg: Angaben
@@ -59,25 +59,25 @@ data.json    Alles, was Belegfluss über Sie speichert, maschinenlesbar (JSON):
                und das E-Mail-Postfach (email_inbox: ob es an ist und je empfangener
                E-Mail Zeitpunkt und Anzahl der Anhänge; die Adresse ist nur als
                Prüfwert gespeichert und daher nicht enthalten); dazu die Adressen für
-               E-Mails von Belegfluss (emails_from_belegfluss: Ihre Hinweise und die
+               E-Mails von Invoklar (emails_from_belegfluss: Ihre Hinweise und die
                Adresse Ihres Steuerberaters) und die monatlichen Links an ihn, ohne
                die Links selbst
              - audit_events: das Protokoll Ihrer eigenen Kontoaktionen
 
-Die E-Mail-Adresse Ihrer Anmeldung und Ihren Anzeigenamen speichert nicht Belegfluss
+Die E-Mail-Adresse Ihrer Anmeldung und Ihren Anzeigenamen speichert nicht Invoklar
 selbst, sondern der Anmeldedienst (Microsoft Entra External ID). Auf Anfrage erhalten
 Sie auch diese.
 
 Bitte denken Sie an Ihre Aufbewahrungspflicht: Rechnungen sind in der Regel 8 Jahre
-aufzubewahren (§ 14b UStG, § 147 AO). Belegfluss ist kein Archiv.
+aufzubewahren (§ 14b UStG, § 147 AO). Invoklar ist kein Archiv.
 """
 
-README_EN = """Your data from Belegfluss
+README_EN = """Your data from Invoklar
 =========================
 Created: {exported_at} (UTC)
 
 originals/   The files you uploaded, unchanged.
-data.json    Everything Belegfluss stores about you, machine-readable (JSON):
+data.json    Everything Invoklar stores about you, machine-readable (JSON):
              - user: your account (IDs from the sign-in; consents with date and text
                version)
              - organizations: your organisations with all documents. For each
@@ -87,17 +87,17 @@ data.json    Everything Belegfluss stores about you, machine-readable (JSON):
                activity log (audit_events) and email inbox (email_inbox: whether it
                is on, and for each received email the time and the attachment
                counts; the address is stored only as a hash, so it isn't included);
-               plus the addresses for emails from Belegfluss (emails_from_belegfluss:
+               plus the addresses for emails from Invoklar (emails_from_belegfluss:
                your notes and your accountant's address) and the monthly links sent
                to the accountant, without the links themselves
              - audit_events: the log of your own account actions
 
-The email address you sign in with and your display name are not stored by Belegfluss
+The email address you sign in with and your display name are not stored by Invoklar
 itself but by the sign-in service (Microsoft Entra External ID). We send them on
 request.
 
 Please remember your retention duty: invoices usually have to be kept for 8 years
-(§ 14b UStG, § 147 AO). Belegfluss is not an archive.
+(§ 14b UStG, § 147 AO). Invoklar is not an archive.
 """
 
 

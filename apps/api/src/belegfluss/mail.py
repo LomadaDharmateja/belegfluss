@@ -1,4 +1,4 @@
-"""Sending email, and the text of every email Belegfluss sends (M6b, ADR-0032).
+"""Sending email, and the text of every email Invoklar sends (M6b, ADR-0032).
 
 Three kinds: the confirmation of an address (double opt-in), a member's daily note, and the
 accountant's monthly download link. Plain text plus simple HTML, in German or English. Every link
@@ -135,15 +135,15 @@ def confirmation(kind: Kind, language: Language, to: str, link: str, organizatio
     organization = _one_line(organization)
     if language == "de":
         purpose = (
-            "Sie möchten Hinweise von Belegfluss an diese Adresse erhalten: höchstens einmal am"
+            "Sie möchten Hinweise von Invoklar an diese Adresse erhalten: höchstens einmal am"
             " Tag, wenn neue Belege Ihre Prüfung brauchen."
             if kind == "notes"
-            else f"„{organization}“ möchte Ihnen über Belegfluss jeden Monat einen Link zu den"
+            else f"„{organization}“ möchte Ihnen über Invoklar jeden Monat einen Link zu den"
             " freigegebenen Belegen des Vormonats an diese Adresse schicken."
         )
         return _email(
             to,
-            "Belegfluss: E-Mail-Adresse bestätigen",
+            "Invoklar: E-Mail-Adresse bestätigen",
             [
                 purpose,
                 "Bitte bestätigen Sie die Adresse. Der Link gilt 7 Tage.",
@@ -154,15 +154,15 @@ def confirmation(kind: Kind, language: Language, to: str, link: str, organizatio
             "",
         )
     purpose = (
-        "You'd like notes from Belegfluss at this address: at most once a day, when new documents"
+        "You'd like notes from Invoklar at this address: at most once a day, when new documents"
         " need your check."
         if kind == "notes"
-        else f'"{organization}" would like to send you, through Belegfluss, a monthly link to the'
+        else f'"{organization}" would like to send you, through Invoklar, a monthly link to the'
         " approved documents of the previous month at this address."
     )
     return _email(
         to,
-        "Belegfluss: confirm your email address",
+        "Invoklar: confirm your email address",
         [
             purpose,
             "Please confirm the address. The link is valid for 7 days.",
@@ -187,9 +187,9 @@ def note(language: Language, to: str, new: int, total: int, app_link: str, stop_
         )
         return _email(
             to,
-            f"Belegfluss: {headline}",
+            f"Invoklar: {headline}",
             [f"{headline}.", waiting],
-            ("Zu Belegfluss", app_link),
+            ("Zu Invoklar", app_link),
             f"Sie erhalten diesen Hinweis höchstens einmal am Tag. Abbestellen: {stop_link}",
         )
     headline = (
@@ -202,9 +202,9 @@ def note(language: Language, to: str, new: int, total: int, app_link: str, stop_
     )
     return _email(
         to,
-        f"Belegfluss: {headline}",
+        f"Invoklar: {headline}",
         [f"{headline}.", waiting],
-        ("Open Belegfluss", app_link),
+        ("Open Invoklar", app_link),
         f"You get this note at most once a day. Unsubscribe: {stop_link}",
     )
 
@@ -225,7 +225,7 @@ def export_link(
         count = "1 Beleg" if documents == 1 else f"{documents} Belege"
         return _email(
             to,
-            f"Belegfluss: Belege {month} von {organization}",
+            f"Invoklar: Belege {month} von {organization}",
             [
                 f"„{organization}“ stellt Ihnen die freigegebenen Belege für {month} bereit:"
                 f" {count}, als Originale mit einer Übersicht (summary.csv).",
@@ -238,7 +238,7 @@ def export_link(
     count = "1 document" if documents == 1 else f"{documents} documents"
     return _email(
         to,
-        f"Belegfluss: {organization}'s documents for {month}",
+        f"Invoklar: {organization}'s documents for {month}",
         [
             f'"{organization}" shares its approved documents for {month} with you: {count}, as'
             " originals with a summary (summary.csv).",

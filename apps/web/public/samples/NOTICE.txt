@@ -1,4 +1,4 @@
-Sample invoices for "Try with sample invoices" (Belegfluss, ADR-0028)
+Sample invoices for "Try with sample invoices" (Invoklar, ADR-0028)
 
 xrechnung.xml
   Unchanged copy of instances/standard/01.21a-INVOICE_ubl.xml from the KoSIT XRechnung test suite,
@@ -7,5 +7,5 @@ xrechnung.xml
   (LICENSE-Apache-2.0.txt in this folder).
 
 rechnung.pdf
-  A synthetic invoice made for Belegfluss's evaluation set (synthetic-002): fictional companies,
+  A synthetic invoice made for Invoklar's evaluation set (synthetic-002): fictional companies,
   people and numbers. MIT licence, like the rest of the repository.

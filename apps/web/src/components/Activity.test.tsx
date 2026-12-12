@@ -22,7 +22,7 @@ describe("Activity", () => {
     const onMore = vi.fn().mockResolvedValue(OLDER);
     renderWithIntl(<Activity first={FIRST} onMore={onMore} />, "en");
     expect(screen.getByText("Document deleted after the retention period")).toBeInTheDocument();
-    expect(screen.getByText("by Belegfluss")).toBeInTheDocument();
+    expect(screen.getByText("by Invoklar")).toBeInTheDocument();
     expect(screen.getByText("Retention setting changed")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Show older" }));

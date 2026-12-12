@@ -88,8 +88,14 @@ literacy" for the people who operate and use their AI systems.
   - **The evaluation gate blocks changes that make it worse** (ADR-0018).
 - **Deployer side:**
   - **In the product:** the labels and notices in section 5, and the review step.
-  - **To add before M10:** a short help text "How AI reading works and where it fails", with the measured accuracy,
-    typical mistakes (IBANs, due dates worked out from payment terms) and "always compare".
+  - **The help page `/hilfe`** (added in M10a, German and English): "How AI reading works and where it fails". It's
+    linked from every page's footer and from the notice on every document read by AI. It gives:
+    - **The measured accuracy:** 71.7 % of test documents fully right; the weakest fields (seller VAT ID 83.5 %,
+      IBAN 89.0 %, due date 93.7 %); 0 of 13 photographed or scanned official invoices fully right; the checks
+      flagged 16.7 % of wrong documents.
+    - **The typical mistakes:** IBAN digits, due dates worked out from payment terms, a tax number taken for the
+      VAT ID, line items.
+    - **"Always compare",** and where the documents go.
 
 ## 7. Dates (Art. 113)
 
@@ -117,5 +123,5 @@ A new assessment is needed **before** any of these:
 | AI system | Yes: the AI reading of plain PDFs and photos |
 | Belegfluss's role | Provider of the AI system; customers are deployers |
 | Risk class | Not prohibited, not high-risk, no Art. 50 duty |
-| Duties now | AI literacy (Art. 4): documented, plus a help text to add before M10 |
+| Duties now | AI literacy (Art. 4): documented, and the help page `/hilfe` (M10a) |
 | Already in place beyond the law | AI output labelled, unsupported values flagged, a person approves everything |

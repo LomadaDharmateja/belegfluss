@@ -12,7 +12,7 @@ const SEVERITY_STYLES: Record<FindingOut["severity"], string> = {
 const AMOUNT_PARAMS = new Set(["expected", "actual", "amount"]);
 
 /**
- * One line per finding. Belegfluss codes and curated official rules have a plain-language text
+ * One line per finding. Our own codes (BF-*) and curated official rules have a plain-language text
  * (messages: findings.codes.*); other official rules fall back to the validator's rule text.
  * Everything is rendered as text, never as HTML.
  */
@@ -48,6 +48,11 @@ export function FindingsList({ findings }: { findings: FindingOut[] }) {
             {otherDocument && (
               <Link href={`/documents/${otherDocument}`} className="mt-1 inline-block underline">
                 {t("openOther")}
+              </Link>
+            )}
+            {finding.code === "BF-AI-READ" && (
+              <Link href="/hilfe" className="mt-1 inline-block underline">
+                {t("aiHelp")}
               </Link>
             )}
             {explained && finding.message && (

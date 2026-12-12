@@ -8,7 +8,7 @@ import { TermsEn } from "@/legal/TermsEn";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("legal");
-  return { title: `${t("termsTitle")} · Belegfluss` };
+  return { title: `${t("termsTitle")} · Invoklar` };
 }
 
 export default async function TermsPage() {

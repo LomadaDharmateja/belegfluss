@@ -6,10 +6,10 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
   return (
     <>
       <h2>1. Wer ist verantwortlich?</h2>
-      <p>Verantwortlich für die Verarbeitung Ihrer Daten auf dieser Website und in Belegfluss ist:</p>
+      <p>Verantwortlich für die Verarbeitung Ihrer Daten auf dieser Website und in Invoklar ist:</p>
       <Provider impressum={impressum} emailLabel="E-Mail" missing="(noch nicht eingetragen)" />
       <p>
-        Belegfluss ist ein kostenloser Pilot einer Privatperson. Ein Datenschutzbeauftragter ist nicht
+        Invoklar ist ein kostenloser Pilot einer Privatperson. Ein Datenschutzbeauftragter ist nicht
         benannt.
       </p>
 
@@ -63,7 +63,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         Anzeigename gespeichert. Sie melden sich mit einem Einmalcode per E-Mail an, ohne Passwort.
         Microsoft bewahrt die Anmeldeprotokolle 7 Tage auf.
       </p>
-      <p>In Belegfluss selbst speichern wir zu Ihrem Konto nur:</p>
+      <p>In Invoklar selbst speichern wir zu Ihrem Konto nur:</p>
       <ul>
         <li>zufällige Kennungen und die Kennung aus der Anmeldung, nicht aber Ihre E-Mail-Adresse</li>
         <li>das Datum der Registrierung</li>
@@ -116,8 +116,8 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
       <h3>Belege per E-Mail</h3>
       <p>
         Nur wenn Sie in den Einstellungen das E-Mail-Postfach einschalten, erhalten Sie eine eigene
-        Belegfluss-Adresse. E-Mails an diese Adresse nimmt Mailgun für uns entgegen (Abschnitt 9) und leitet
-        sie an Belegfluss weiter:
+        Invoklar-Adresse. E-Mails an diese Adresse nimmt Mailgun für uns entgegen (Abschnitt 9) und leitet
+        sie an Invoklar weiter:
       </p>
       <ul>
         <li>Wir übernehmen nur die Anhänge als Belege (PDF, XML, Bilder), wie bei einem Upload.</li>
@@ -129,7 +129,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         <li>Ihre Adresse speichern wir nur als Prüfwert. Sie können sie jederzeit ersetzen oder abschalten.</li>
       </ul>
 
-      <h3>E-Mails von Belegfluss</h3>
+      <h3>E-Mails von Invoklar</h3>
       <p>Nur wenn Sie in den Einstellungen eine Adresse eintragen:</p>
       <ul>
         <li>
@@ -178,7 +178,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
       <h2>7. Freiwillig: Nutzung zur Verbesserung</h2>
       <p>
         <strong>Nur wenn Sie zustimmen,</strong> nutzen wir Ihre Belege, die daraus gelesenen Daten und
-        Ihre Korrekturen, um zu messen, wie genau Belegfluss liest, und um das Auslesen zu verbessern:
+        Ihre Korrekturen, um zu messen, wie genau Invoklar liest, und um das Auslesen zu verbessern:
         als Testfälle, für bessere Anweisungen an das Modell und zum Training eines eigenen Lesemodells.
       </p>
       <ul>
@@ -220,7 +220,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
           <ul>
             <li>
               Microsoft Azure: Hosting, Datenbank, Dateispeicher, Azure OpenAI und Azure Communication Services
-              für E-Mails von Belegfluss
+              für E-Mails von Invoklar
             </li>
             <li>Microsoft Entra External ID: Anmeldung</li>
           </ul>
@@ -229,7 +229,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
         </li>
         <li>
           <strong>Mailgun</strong> (eine Marke des Sinch-Konzerns) als Auftragsverarbeiter, nur wenn Sie das
-          E-Mail-Postfach einschalten: Empfang der E-Mails an Ihre Belegfluss-Adresse. Region EU,
+          E-Mail-Postfach einschalten: Empfang der E-Mails an Ihre Invoklar-Adresse. Region EU,
           Rechenzentrum in Belgien. Wir nutzen nur die Weiterleitung, nicht die Speicherfunktion von Mailgun.
           Mailgun bewahrt Zustellprotokolle 1 Tag auf.
         </li>
@@ -269,7 +269,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
           Wiedereinspielen von Zustellungen 2 Tage; Zustellprotokolle bei Mailgun 1 Tag.
         </li>
         <li>
-          Adressen für E-Mails von Belegfluss: bis Sie sie ausschalten, den Abbestell-Link nutzen oder Ihr
+          Adressen für E-Mails von Invoklar: bis Sie sie ausschalten, den Abbestell-Link nutzen oder Ihr
           Konto löschen; nie bestätigte Adressen 30 Tage. Links an Ihren Steuerberater: 14 Tage gültig.
         </li>
         <li>Es bleibt nur ein Löschvermerk mit einer zufälligen Kennung.</li>
@@ -298,7 +298,7 @@ export function PrivacyDe({ impressum }: { impressum: Impressum }) {
 
       <h2>12. Müssen Sie Daten angeben?</h2>
       <p>
-        Für die Nutzung brauchen Sie ein Konto mit E-Mail-Adresse. Ohne können Sie Belegfluss nicht
+        Für die Nutzung brauchen Sie ein Konto mit E-Mail-Adresse. Ohne können Sie Invoklar nicht
         nutzen. Die Einwilligung nach Abschnitt 7 ist freiwillig.
       </p>
 

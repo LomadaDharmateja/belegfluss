@@ -89,4 +89,17 @@ describe("FindingsList", () => {
     expect(document.querySelector("img")).toBeNull();
     expect(screen.getByText(/<img src=x onerror=alert\(1\)>/)).toBeInTheDocument();
   });
+
+  it("links the notice on AI reading to the help page", () => {
+    renderWithIntl(<FindingsList findings={[finding({ code: "BF-AI-READ" })]} />, "en");
+    expect(screen.getByRole("link", { name: "How AI reading works and where it fails" })).toHaveAttribute(
+      "href",
+      "/hilfe",
+    );
+  });
+
+  it("links no help page from other findings", () => {
+    renderWithIntl(<FindingsList findings={[finding({ code: "BF-SMALL-AMOUNT" })]} />, "en");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
 });

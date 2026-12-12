@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("legal");
-  return { title: `${t("impressumTitle")} · Belegfluss` };
+  return { title: `${t("impressumTitle")} · Invoklar` };
 }
 
 export default async function ImpressumPage() {

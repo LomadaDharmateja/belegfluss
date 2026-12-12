@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Belegfluss",
+    "name": "Invoklar",
     "tagline": "Your e-invoice inbox",
     "loading": "Loading…"
   },
@@ -80,7 +80,7 @@
   "detail": {
     "back": "Back to inbox",
     "loadError": "This document could not be loaded.",
-    "processing": "Belegfluss is reading and checking this document…",
+    "processing": "Invoklar is reading and checking this document…",
     "notRead": "No invoice data could be read automatically from this document.",
     "sourceValues": {
       "xml": "E-invoice (XML)",
@@ -154,16 +154,17 @@
     "officialText": "Official rule text",
     "fields": "Fields: {terms}",
     "openOther": "Open the other document",
+    "aiHelp": "How AI reading works and where it fails",
     "codes": {
       "BF-XML-UNREADABLE": "The XML file can't be read. It may be damaged or incomplete.",
       "BF-XML-DOCTYPE": "The XML file contains a document type declaration (DOCTYPE). E-invoices never need one, so it was not processed, for safety.",
-      "BF-XML-ENCODING": "Belegfluss only reads XML in UTF-8, the usual encoding for e-invoices.",
-      "BF-NOT-AN-INVOICE": "This file is XML, but not an invoice in a format Belegfluss knows (XRechnung or EN 16931, as UBL or CII).",
+      "BF-XML-ENCODING": "Invoklar only reads XML in UTF-8, the usual encoding for e-invoices.",
+      "BF-NOT-AN-INVOICE": "This file is XML, but not an invoice in a format Invoklar knows (XRechnung or EN 16931, as UBL or CII).",
       "BF-PDF-UNREADABLE": "The PDF file can't be read. It may be damaged.",
       "BF-PDF-ENCRYPTED": "The PDF is password-protected, so its contents can't be read.",
       "BF-UNSTRUCTURED": "This document has no machine-readable invoice data (a plain PDF or a photo), and AI reading is not switched on here. You can still approve it, so the original goes to your accountant.",
       "BF-VALIDATOR-NOT-PROCESSABLE": "The official validator could not process this invoice, so it was not checked against the official rules.",
-      "BF-VALIDATOR-NO-SCENARIO": "The official validator has no rules for this kind of invoice (for example a ZUGFeRD profile or another standard), so it was not checked against the official rules. Belegfluss checked the amounts itself.",
+      "BF-VALIDATOR-NO-SCENARIO": "The official validator has no rules for this kind of invoice (for example a ZUGFeRD profile or another standard), so it was not checked against the official rules. Invoklar checked the amounts itself.",
       "BF-NOT-AN-E-INVOICE": "According to the Federal Ministry of Finance, the ZUGFeRD profiles MINIMUM and BASIC WL are not e-invoices. Ask the supplier for an invoice in a full profile.",
       "BF-SMALL-AMOUNT": "Small-amount invoice (total up to €250): fewer details are required (§ 33 UStDV), and it doesn't have to be an e-invoice.",
       "BF-FOREIGN-CURRENCY": "The invoice is in {currency}, not in euros.",
@@ -277,7 +278,7 @@
       "missing_token": "Please sign in again.",
       "invalid_token": "Your session is not valid. Please sign in again.",
       "token_expired": "Your session has expired. Please sign in again.",
-      "insufficient_scope": "Your account is missing access to Belegfluss.",
+      "insufficient_scope": "Your account is missing access to Invoklar.",
       "not_configured": "Sign-in is not configured on the server."
     },
     "org": {
@@ -322,6 +323,7 @@
     "impressum": "Impressum",
     "privacy": "Privacy",
     "terms": "Terms",
+    "help": "How AI reading works",
     "feedback": "Feedback",
     "pilot": "Free pilot"
   },
@@ -330,20 +332,47 @@
     "impressumBasis": "Information according to § 5 DDG (German Digital Services Act):",
     "email": "Email",
     "notConfigured": "The provider's details are not entered in this environment yet.",
-    "aboutTitle": "About Belegfluss",
-    "about": "Belegfluss is a free pilot run by a private person. It does not give tax or legal advice.",
+    "aboutTitle": "About Invoklar",
+    "about": "Invoklar is a free pilot run by a private person. It does not give tax or legal advice.",
     "privacyTitle": "Privacy policy",
     "termsTitle": "Terms of use",
     "dated": "As of {date}",
     "translationNote": "This English text is a translation for your convenience. The German version is binding."
   },
+  "help": {
+    "title": "How AI reading works",
+    "intro": "Invoklar reads e-invoices exactly, and plain PDFs and photos with AI. AI makes mistakes. This page says how it works, how often it is wrong, and what you should check.",
+    "howTitle": "What reads your documents",
+    "howXml": "E-invoices (XRechnung, ZUGFeRD): the values come straight from the invoice's XML, without AI. The official KoSIT validator checks them wherever it has rules for the format.",
+    "howAi": "Plain PDFs and photos: an AI model (gpt-5.4-mini from Azure OpenAI, processed in the EU) reads the fields, such as supplier, invoice number, dates, amounts and IBAN.",
+    "howChecks": "Code then checks what the AI read: whether net, VAT and total add up, whether the values appear in the document's text, and whether the invoice is a duplicate.",
+    "howYou": "You decide: nothing read by AI is exported until you have compared it and approved it. The AI never approves anything itself.",
+    "failsTitle": "Where it fails",
+    "failsMeasured": "On 127 test documents, 71.7 % had every field right. So about one document in four has at least one wrong field.",
+    "failsFields": "The weakest fields: the supplier's VAT ID (83.5 % right), the IBAN (89.0 %) and the due date (93.7 %). Most other fields were right in 95 to 99 % of documents.",
+    "failsPhotos": "Photos and scans are much harder: of 13 photographed or scanned official test invoices, none was read completely right.",
+    "failsChecks": "The checks catch only some mistakes: they flagged 16.7 % of the documents that had a wrong field. No warning doesn't mean everything is right.",
+    "mistakesTitle": "Typical mistakes",
+    "mistakeIban": "An IBAN with a wrong or missing digit.",
+    "mistakeDueDate": "A due date the AI worked out from payment terms (\"30 days net\"), or one that isn't on the invoice at all.",
+    "mistakeVatId": "A missing VAT ID, or the tax number (Steuernummer) taken for the VAT ID.",
+    "mistakeLines": "Line items miscounted on long invoices.",
+    "doTitle": "What you should do",
+    "doCompare": "Compare every field with the document before you approve it. Correct whatever is wrong: your correction is what gets exported.",
+    "doIban": "Always check the IBAN against the invoice before you pay.",
+    "doPhoto": "Upload the PDF if you have it. For photos: sharp, straight, the whole page, in good light.",
+    "doAsk": "Ask for an e-invoice: it is read exactly, without AI.",
+    "dataTitle": "Your documents and the AI",
+    "data": "The AI only reads; it doesn't learn from your documents. According to Microsoft, inputs and outputs are not used to train models. Details are in the <privacy>privacy policy</privacy>.",
+    "source": "Measured on 25 November 2026 on 127 test documents (official test invoices, invented layouts, photos and scans) with the model Invoklar uses. The test documents are cleaner than real mail, so treat these numbers as the best case."
+  },
   "termsGate": {
-    "title": "Welcome to the Belegfluss pilot",
+    "title": "Welcome to the Invoklar pilot",
     "intro": "Before you start: please read the terms of use and the privacy policy. For your business partners' data in your documents, the data processing agreement in the terms applies.",
     "termsLink": "Terms of use with the data processing agreement",
     "privacyLink": "Privacy policy",
     "accept": "I accept the terms of use including the data processing agreement and have read the privacy policy.",
-    "research": "Optional: Belegfluss may use my documents and corrections to measure and improve reading accuracy (privacy policy, section 7). I can withdraw this at any time in Settings.",
+    "research": "Optional: Invoklar may use my documents and corrections to measure and improve reading accuracy (privacy policy, section 7). I can withdraw this at any time in Settings.",
     "yourData": "You can download or delete your data at any time in Settings.",
     "continue": "Accept and continue",
     "decline": "Don't accept and sign out"
@@ -351,14 +380,14 @@
   "yourData": {
     "title": "Your data",
     "downloadTitle": "Download all data",
-    "downloadHint": "A ZIP file with all originals and everything Belegfluss stores about you (data.json), with an explanation.",
+    "downloadHint": "A ZIP file with all originals and everything Invoklar stores about you (data.json), with an explanation.",
     "download": "Download",
     "downloading": "Preparing …",
     "researchTitle": "Use for improvement",
-    "research": "Belegfluss may use my documents and corrections to measure and improve reading accuracy (privacy policy, section 7). Voluntary; withdraw at any time.",
+    "research": "Invoklar may use my documents and corrections to measure and improve reading accuracy (privacy policy, section 7). Voluntary; withdraw at any time.",
     "deleteTitle": "Delete account",
     "deleteHint": "Deletes your account with all documents, read data and corrections, at once and for good. Download your data first.",
-    "retentionHint": "Remember your retention duty: invoices usually have to be kept for 8 years (§ 14b UStG, § 147 AO). Belegfluss is not an archive.",
+    "retentionHint": "Remember your retention duty: invoices usually have to be kept for 8 years (§ 14b UStG, § 147 AO). Invoklar is not an archive.",
     "deleteWord": "DELETE",
     "deleteConfirm": "Type \"{word}\" to confirm:",
     "delete": "Delete account for good",
@@ -366,7 +395,7 @@
   },
   "emailInbox": {
     "title": "Email inbox",
-    "intro": "Forward invoices you receive by email to your own Belegfluss address. PDF, XML and image attachments are added to your inbox and checked. The text of the email is not stored.",
+    "intro": "Forward invoices you receive by email to your own Invoklar address. PDF, XML and image attachments are added to your inbox and checked. The text of the email is not stored.",
     "off": "The email inbox is off.",
     "turnOn": "Turn on email inbox",
     "onSince": "On since {date}.",
@@ -390,7 +419,7 @@
     "recentRejected": "{count, plural, one {# not an invoice} other {# not invoices}}"
   },
   "emailOut": {
-    "title": "Emails from Belegfluss",
+    "title": "Emails from Invoklar",
     "notes": {
       "title": "Notes for you",
       "hint": "At most once a day, from 7 am: when new documents need your check. Only counts and a link, no invoice details."
@@ -424,7 +453,7 @@
     "stop": {
       "title": "Stop emails",
       "working": "Stopping…",
-      "done": "Done: you'll get no more of these emails from Belegfluss.",
+      "done": "Done: you'll get no more of these emails from Invoklar.",
       "invalid": "This link is no longer valid. The emails may have been stopped already.",
       "error": "Something went wrong. Please try the link again later."
     },
@@ -441,7 +470,7 @@
   },
   "retention": {
     "title": "How long documents are kept",
-    "hint": "Belegfluss isn't your archive: invoices usually have to be kept for 8 years, by you. Here you can have Belegfluss delete documents automatically some time after their upload.",
+    "hint": "Invoklar isn't your archive: invoices usually have to be kept for 8 years, by you. Here you can have Invoklar delete documents automatically some time after their upload.",
     "label": "Delete documents automatically",
     "off": "Never (keep until I delete them)",
     "months": "{count} months after upload",
@@ -457,7 +486,7 @@
     "actor": {
       "you": "by you",
       "member": "by another member",
-      "system": "by Belegfluss"
+      "system": "by Invoklar"
     },
     "actions": {
       "org": {

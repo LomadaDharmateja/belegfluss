@@ -47,11 +47,11 @@ describe("LinkAction", () => {
   it("says that these emails stop, not every email to the address", async () => {
     // Found on dev (2026-12-07): with the same address for the notes and the accountant, the notes'
     // stop link ended only the notes, as it should, but the page said "this address gets no more
-    // emails from Belegfluss".
+    // emails from Invoklar".
     window.history.replaceState(null, "", `/email/stop#${TOKEN}`);
     const perform = vi.fn().mockResolvedValue({ ok: true });
     renderWithIntl(<LinkAction action="stop" perform={perform} />);
-    expect(await screen.findByText("Done: you'll get no more of these emails from Belegfluss.")).toBeInTheDocument();
+    expect(await screen.findByText("Done: you'll get no more of these emails from Invoklar.")).toBeInTheDocument();
   });
 
   it("says when a link is no longer valid", async () => {

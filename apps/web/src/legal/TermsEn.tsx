@@ -7,16 +7,16 @@ export function TermsEn() {
       <h2>1. Provider and scope</h2>
       <p>
         The provider is the person named in the <Link href="/impressum">Impressum</Link>. These terms
-        apply to the use of Belegfluss during the pilot.
+        apply to the use of Invoklar during the pilot.
       </p>
       <p>
-        Belegfluss is meant for self-employed people, freelancers and small businesses, that is,
+        Invoklar is meant for self-employed people, freelancers and small businesses, that is,
         entrepreneurs within the meaning of § 14 BGB, for their business documents.
       </p>
 
       <h2>2. Service</h2>
       <ul>
-        <li>Belegfluss collects incoming invoices, reads them, checks them and prepares them to be passed on.</li>
+        <li>Invoklar collects incoming invoices, reads them, checks them and prepares them to be passed on.</li>
         <li>The pilot is free of charge.</li>
         <li>Features may change. We don’t promise any particular availability.</li>
         <li>We may end the pilot with four weeks’ notice. Until then, you can download all your data.</li>
@@ -30,7 +30,7 @@ export function TermsEn() {
         </li>
         <li>You remain responsible for your bookkeeping and your tax returns.</li>
         <li>
-          The same goes for keeping your invoices, usually for 8 years (§ 14b UStG, § 147 AO). Belegfluss
+          The same goes for keeping your invoices, usually for 8 years (§ 14b UStG, § 147 AO). Invoklar
           is not an archive: keep the originals yourself.
         </li>
       </ul>
@@ -68,11 +68,11 @@ export function TermsEn() {
       </ul>
 
       <h2>8. Ending the use</h2>
-      <p>You can stop using Belegfluss at any time by deleting your account.</p>
+      <p>You can stop using Invoklar at any time by deleting your account.</p>
 
       <h2>9. Changes to these terms</h2>
       <p>
-        We show new versions in the app. You can continue to use Belegfluss only after accepting them.
+        We show new versions in the app. You can continue to use Invoklar only after accepting them.
         Without accepting, you can still download your data and delete your account.
       </p>
 
@@ -82,7 +82,7 @@ export function TermsEn() {
       <h2 id="avv">Annex: Data processing agreement (Art. 28 GDPR)</h2>
       <p>
         Between you as controller and the provider as processor. It is concluded electronically when you
-        accept these terms (Art. 28 (9) GDPR) and applies for as long as you use Belegfluss.
+        accept these terms (Art. 28 (9) GDPR) and applies for as long as you use Invoklar.
       </p>
 
       <h3>1. Subject, nature and purpose</h3>
@@ -106,7 +106,7 @@ export function TermsEn() {
       <h3>3. Instructions</h3>
       <ul>
         <li>The processor processes the data only on your documented instructions, unless a law requires it to.</li>
-        <li>Using the features of Belegfluss counts as an instruction; further instructions by email.</li>
+        <li>Using the features of Invoklar counts as an instruction; further instructions by email.</li>
         <li>If the processor considers an instruction unlawful, it tells you without delay.</li>
         <li>
           It uses the data for its own purposes only if you consented to use for improvement (privacy
@@ -131,7 +131,7 @@ export function TermsEn() {
         </li>
         <li>
           Only if you turn on the email inbox, also Mailgun (Sinch group) for receiving the emails to your
-          Belegfluss address. Location: EU (Belgium).
+          Invoklar address. Location: EU (Belgium).
         </li>
         <li>The processor informs you of planned changes in advance. You can object and delete your account.</li>
       </ul>
