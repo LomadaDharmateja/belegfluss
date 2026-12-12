@@ -75,6 +75,9 @@ jobs:
       TF_VAR_automation_enabled: ${{ vars.AUTOMATION_ENABLED == 'true' }}
       TF_VAR_inbound_mail_domain: ${{ vars.INBOUND_MAIL_DOMAIN }}
       TF_VAR_email_out_enabled: ${{ vars.EMAIL_OUT_ENABLED == 'true' }}
+      TF_VAR_web_domain: ${{ vars.WEB_DOMAIN }}
+      TF_VAR_mail_domain: ${{ vars.MAIL_DOMAIN }}
+      TF_VAR_mail_domain_verified: ${{ vars.MAIL_DOMAIN_VERIFIED == 'true' }}
       # The fine-tuned model on a serverless GPU (ADR-0033): on only after open-model-key.ps1 ran.
       TF_VAR_gpu_enabled: ${{ vars.GPU_ENABLED == 'true' }}
       TF_VAR_open_model: ${{ vars.OPEN_MODEL }}

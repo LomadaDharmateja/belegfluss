@@ -50,21 +50,18 @@ accountant → /download#<token> → POST /public/exports/download → ZIP (buil
 
 ## 3. The custom domain (M10, with the domain for email in)
 
-1. **Azure portal → Email Communication Service → Provision domains → Add a custom domain.** For example
-   `mail.<domain>`, kept separate from Mailgun's `in.<domain>`.
-2. **Add the records the portal shows** at the registrar:
-   - a TXT record (ownership)
-   - SPF (TXT)
-   - DKIM and DKIM2 (CNAME)
+**Superseded by [launch-domain.md](launch-domain.md) (M10b).** Terraform now manages the own sender domain
+(`infra/environment/email.tf`), in two steps:
+1. **The GitHub variable `MAIL_DOMAIN`** (`mail.invoklar.de`) creates the domain and the sender `noreply`, displayed
+   as "Invoklar".
+2. **Verify it:** add the DNS records (ownership TXT, SPF, DKIM, DKIM2), then
+   `scripts/azure/mail-domain.ps1 … -Verify` shows the result.
+3. **The variable `MAIL_DOMAIN_VERIFIED`** then connects the domain and switches the sender address. Azure connects
+   only verified domains.
 
-   Then verify. DNS changes take effect in 15–30 minutes.
-3. **Connect the verified domain** to the Communication Service, and set the sender address.
-   - **Terraform today knows only the managed domain.** Add the custom domain as an
-     `azurerm_email_communication_service_domain` with `domain_management = "CustomerManaged"`, then switch the
-     association and `BELEGFLUSS_EMAIL_SENDER_ADDRESS` to it, in a PR.
-4. **Prod:** `gh variable set EMAIL_OUT_ENABLED --env prod --body true`, then release, then check (§2) with your own
-   addresses.
-5. **More than 100 an hour** needs a quota request (up to 72 h). Not expected for the pilot.
+The managed domain stays connected as a fallback.
+
+**More than 100 emails an hour** needs a quota request (up to 72 h). That isn't expected for the pilot.
 
 ## 4. Running it
 

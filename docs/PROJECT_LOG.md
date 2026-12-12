@@ -1782,3 +1782,45 @@ step reported "apps updated and serving their new revisions" before the smoke te
 - **web:** 111 unit tests and 10 e2e tests (help, legal, landing)
 - **API:** the brand, email and account tests (47); ruff, format and mypy clean
 - `next build` passes with `/hilfe`
+
+## 2026-12-12 — M10a on dev, the dependencies merged, M10b prepared
+
+**M10a (PR #63)** is on dev:
+- the start page says Invoklar, and nothing on it says Belegfluss
+- `/hilfe` loads with the measured numbers
+- the smoke test passed
+
+**Dependabot:**
+- **merged:** #54 (alpine 3.25), #55 (14 web updates), #56 (9 Python updates) and #57 (eslint 10)
+- **#56** needed the regenerated API contract: FastAPI 0.165.2 marks uploads as `format: binary`
+- **#57** conflicted with #55's lockfile; after a rebase, its CI (including lint under eslint 10) passed
+- **#8** closed as superseded (temurin 25 since M9a)
+
+**M10b prepared, before the domain exists** (every new setting is empty by default, so nothing changes yet):
+1. **Terraform:**
+   - **`web_domain`:** the email links use the own address, and the API allows both it and the default address.
+   - **`mail_domain`:** creates the Email service domain and its sender `noreply`, displayed as "Invoklar"; an
+     output lists the DNS records.
+   - **`mail_domain_verified`:** connects the domain and switches the sender. Azure connects only verified domains.
+   - `terraform validate` passes.
+2. **`scripts/azure/web-domain.ps1`:** prints the CNAME and `asuid` TXT. With `-Bind`, it checks DNS, then
+   `az containerapp hostname add` and `bind --validation-method CNAME` (the free managed certificate; Microsoft
+   documents the CLI and portal paths, not Terraform).
+   - **Tried read-only on dev:** the records print; `-Bind` stops at the DNS check; dev has no custom hostname.
+3. **`scripts/azure/mail-domain.ps1`:** prints the four records; `-Verify` starts Azure's checks (REST
+   `initiateVerification`, api-version 2025-09-01) and waits.
+4. **`docs/runbooks/launch-domain.md`:** the owner's steps in order, with two prod releases. It supersedes §3 of
+   the inbound-email and email-out runbooks.
+
+**Facts checked for it:**
+- **Container Apps managed certificates** (Microsoft Learn): free and renewed by Azure; a CNAME straight to the app
+  plus a TXT `asuid.<host>`; validation method CNAME; with a CAA record, it must allow digicert.com.
+- **`entra-signin.ps1` replaces the redirect list,** so the runbook names both addresses.
+- **Mailgun's pricing page** (2026-12-12): Free has 1 inbound route, 100 emails a day, 1 custom domain, and 1 day of
+  logs. EU and card requirements aren't stated there.
+
+**Gotchas:**
+- PowerShell 5.1 turns the `containerapp` extension's warning into an error when stderr is redirected, so the new
+  scripts pass `--only-show-errors`.
+- The cleanup line of the local `instrumentation.ts` test used a broad `taskkill` on node.exe. Its filter matched
+  nothing; avoid that pattern.

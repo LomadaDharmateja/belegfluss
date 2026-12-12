@@ -24,3 +24,8 @@ output "open_model_url" {
   description = "vLLM's OpenAI-compatible server (needs the API key); empty while gpu_enabled is false."
   value       = var.gpu_enabled ? "https://${azurerm_container_app.open_model[0].ingress[0].fqdn}" : ""
 }
+
+output "mail_domain_records" {
+  description = "DNS records for the own mail domain (M10b): add them at the registrar, then verify."
+  value       = var.mail_domain != "" ? azurerm_email_communication_service_domain.custom[0].verification_records : null
+}
