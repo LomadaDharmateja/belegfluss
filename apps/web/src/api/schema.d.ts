@@ -476,6 +476,7 @@ export interface components {
         Body_upload_document_orgs__org_id__documents_post: {
             /**
              * File
+             * Format: binary
              * @description PDF, XML, PNG or JPEG
              */
             file: string;
