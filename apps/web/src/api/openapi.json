@@ -150,6 +150,7 @@
             "anyOf": [
               {
                 "contentMediaType": "application/octet-stream",
+                "format": "binary",
                 "type": "string"
               },
               {
@@ -200,6 +201,7 @@
           "file": {
             "contentMediaType": "application/octet-stream",
             "description": "PDF, XML, PNG or JPEG",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
