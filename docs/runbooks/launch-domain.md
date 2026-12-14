@@ -134,6 +134,8 @@ type **Custom**:
    limit).
 
 ## 10. DMARC, report-only (after the checks) 👤
+**Done on 2026-12-15:** INWX's nameserver, 1.1.1.1 and 8.8.8.8 return the value below.
+
 One TXT record in the `invoklar.de` zone:
 
 | Type | Host | Value |

@@ -1934,3 +1934,23 @@ fine. Yes to a DMARC record, and start M10c.
 - **Chrome's "ask where to save" setting** holds each GIF download until someone picks a folder; the extension
   can't answer that dialog.
 - **`/en` is a 404:** the app keeps the language in a cookie, not in the path.
+
+## 2026-12-15 — DMARC added; the GIFs recorded again
+
+**DMARC:** the owner signed in to INWX, and I added `_dmarc` TXT `v=DMARC1; p=none` (TTL 3600) to the
+`invoklar.de` zone. INWX's nameserver, 1.1.1.1 and 8.8.8.8 returned it within a minute. Report-only, no `rua`
+([runbook §10](runbooks/launch-domain.md)).
+
+**The GIFs, second take:** the first take's three downloads waited in Chrome's "Save as" dialogs, which were closed.
+This time each frame was saved as a screenshot and the GIFs were built locally with Pillow (an orange ring marks
+each click), so no download was needed. New test files, so nothing counted as a duplicate:
+1. **Wrong total:** the official sample with number 18385 and 263.00 instead of 233.00. Received → Being checked
+   → "Please check, 1 error" took between 58 and 83 seconds (still "Being checked" at 58 s, done at the next look),
+   because the validator started from zero (prod had gone idle).
+   KoSIT 1.6.3 rejected it with BR-CO-15.
+2. **AI reading:** synthetic-001, a German letter invoice (fictional companies). Read within about 10 seconds:
+   Jopich GmbH & Co. KG, RE-2026-4881, 09.01.2026, due 23.01.2026, 324.03 + 61.57 = 385.60, VAT ID and IBAN as
+   printed. Approved.
+3. **German:** both documents in German and `/hilfe`. The language cookie was set for the tab and removed after.
+- **Sizes:** 370, 430 and 380 KB (1176 × 575, 128 colours).
+- **The first take's documents** (18384 and synthetic-003) stay in the owner's test inbox.

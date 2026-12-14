@@ -484,6 +484,7 @@ flowchart TB
   - `mail.invoklar.de`: a customer-managed ACS email domain (SPF, DKIM, DKIM2 verified), sender
     `noreply@mail.invoklar.de` shown as "Invoklar"
   - `in.invoklar.de`: MX records to Mailgun's EU region, one route that forwards to n8n and stores nothing
+  - `_dmarc`: a report-only DMARC policy (`v=DMARC1; p=none`) for the whole domain (2026-12-15)
   - dev keeps the Azure-managed sender and default addresses
 - **Releases:** `.github/workflows/deploy.yml` (ADR-0022).
 - **Cold starts:** measured in [M4a.md](milestones/M4a.md).
