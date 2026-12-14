@@ -163,6 +163,7 @@ def mailgun_post(
     *,
     message_id: str = "<invoice-7@supplier.example>",
     inline: dict[str, str] | None = None,
+    html: str | None = None,
     spam: bool = False,
     signing_key: str = SIGNING_KEY,
     token: str | None = None,
@@ -190,6 +191,8 @@ def mailgun_post(
     }
     if inline:
         data["content-id-map"] = json.dumps(inline)
+    if html is not None:
+        data["body-html"] = html
     files = [
         (f"attachment-{n}", (name, content, media_type))
         for n, (name, content, media_type) in enumerate(attachments, start=1)
@@ -256,12 +259,32 @@ def test_invoices_are_kept_and_the_rest_is_left_out(
         ],
         message_id="<mixed@supplier.example>",
         inline={"<image001.png@01DA>": "attachment-2"},
+        html='<p>Anbei die Rechnung.</p><img src="cid:image001.png@01DA" alt="Logo">',
     )
     assert response.status_code == 200, response.text
     assert [d.original_filename for d in _documents(api, org_id)] == ["rechnung.pdf"]
     with system_sessions(api.state)() as session:
         (email,) = _emails(session, org_id)
         assert (email.accepted, email.duplicates, email.rejected) == (1, 0, 1)
+
+
+def test_an_attachment_with_a_content_id_the_email_does_not_show_is_kept(
+    n8n: str, api: Any, address: tuple[str, uuid.UUID]
+) -> None:
+    # Regression (prod, 2026-12-14): Gmail gives every attachment a Content-ID, so Mailgun lists it
+    # in content-id-map although the email never shows it (no "cid:" in the HTML). The workflow
+    # took the map alone as "shown inside the email" and dropped the forwarded XRechnung.
+    recipient, org_id = address
+    response = mailgun_post(
+        n8n,
+        recipient,
+        [("xrechnung.xml", XRECHNUNG, "application/xml")],
+        message_id="<gmail-style@mail.example>",
+        inline={"<f_mj5k2x1q0>": "attachment-1"},
+        html='<div dir="ltr">Anbei die Rechnung.</div>',
+    )
+    assert response.status_code == 200, response.text
+    assert [d.original_filename for d in _documents(api, org_id)] == ["xrechnung.xml"]
 
 
 @pytest.mark.parametrize(
