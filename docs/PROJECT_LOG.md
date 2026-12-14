@@ -1873,6 +1873,15 @@ step reported "apps updated and serving their new revisions" before the smoke te
   3. The workflow now counts an attachment as inline only if the HTML refers to it (`cid:<id>`). The API's
      small-image rule stays as the second net.
   4. CI then passed: all 10 workflow tests. Merged as d0e1623.
+- **Checked again on prod after its release** (the owner approved; smoke passed; n8n on a new revision):
+  - **A new email with the same file:** "1 new invoice". It was read within about a minute: Mustermann GmbH,
+    18383, €233.00, Checked.
+  - **The same file once more:** "no new invoice, 1 already there". There is no second document.
+- **A second, smaller bug seen there:** the activity list showed `document.uploaded` and
+  `document.received_by_email` as raw keys. Both had no label since they were added (M1 and M6a).
+  - **The fix:** a test that renders every action the API records for an organisation, in both languages (it
+    failed on exactly those two), then the labels.
+  - **It ships with M10c** (553b45c).
 - **Privacy, checked:** Mailgun's log offers no copy of a forwarded email ("Quick view", "MIME" and "Resend" are
   greyed out). That matches Mailgun's docs (forward stores nothing) and our privacy policy.
 

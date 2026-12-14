@@ -18,7 +18,7 @@
 | M7 | Fine-tuning & serving | LoRA fine-tune of a small open model, vLLM serving, comparison vs Azure OpenAI | ✅ done (2026-12-10, [PR #43](https://github.com/LomadaDharmateja/belegfluss/pull/43) and the part 2 PR, [M7.md](docs/milestones/M7.md)): Qwen3-VL-2B + LoRA on Kaggle, public on Hugging Face; 85.0 % vs 71.7 % on known layouts, 89.4 % each on new ones, 4.5× slower; **not in prod** ([ADR-0035](docs/decisions/0035-open-model-not-in-prod.md)). Compared on Kaggle: no Azure GPU quota ([ADR-0034](docs/decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)) |
 | M8 | Kubernetes | AKS + Helm, KEDA, rollout strategy, autoscaling, keep-or-tear-down decision | ✅ done (2026-12-11, PRs [#45](https://github.com/LomadaDharmateja/belegfluss/pull/45)–[#51](https://github.com/LomadaDharmateja/belegfluss/pull/51) and the final PR, [M8.md](docs/milestones/M8.md)): a rehearsal next to dev in Sweden Central (North Europe allowed no VM size); 0 failed of 9,602 requests in a rolling release, a 90/10 canary, HPA plus a second node under load, KEDA 0 → 3 in 13 s, a rebuild in about 12 minutes; about €0.93 of the €6 cap (actual); **torn down** ([ADR-0037](docs/decisions/0037-aks-torn-down-container-apps-stay.md)) |
 | M9 | Hardening | Security review, GDPR features complete, EU AI Act assessment, load test, restore test | ✅ done (2026-12-11), split: **M9a** security ✅ ([PR #53](https://github.com/LomadaDharmateja/belegfluss/pull/53), [M9a.md](docs/milestones/M9a.md)): row-level security failing closed ([ADR-0038](docs/decisions/0038-row-level-security-fail-closed.md)), every route tested from the schema, ZAP weekly, [ASVS 5.0 L1](docs/security/asvs-l1.md) 43 pass / 5 fixed / 3 accepted / 19 n/a, networking risks accepted ([ADR-0039](docs/decisions/0039-network-exposure-accepted-until-paying-users.md)) · **M9b** ✅ ([PR #58](https://github.com/LomadaDharmateja/belegfluss/pull/58), [M9b.md](docs/milestones/M9b.md)): retention per organisation (off by default), activity view, [EU AI Act assessment](docs/legal/eu-ai-act.md), restore drill (database in 8.1 min, counts equal), load test (API meets its target; web only when warm, readiness check added) |
-| M10 | Launch & write-up | Split (2026-12-12): **M10a** rename to Invoklar, AI help page, dependencies · **M10b** the domain `invoklar.de`, email in and out on prod · **M10c** GIFs, README, write-up, final claims audit | 🟡 in progress ([ADR-0040](docs/decisions/0040-renamed-to-invoklar-before-launch.md): renamed, because another company uses "Belegfluss" in the same field). **M10a ✅** on prod; **M10b** live on prod since 2026-12-14 (`app.invoklar.de`, emails in and out), last check after [PR #68](https://github.com/LomadaDharmateja/belegfluss/pull/68) |
+| M10 | Launch & write-up | Split (2026-12-12): **M10a** rename to Invoklar, AI help page, dependencies · **M10b** the domain `invoklar.de`, email in and out on prod · **M10c** GIFs, README, write-up, final claims audit | 🟡 in progress ([ADR-0040](docs/decisions/0040-renamed-to-invoklar-before-launch.md): renamed, because another company uses "Belegfluss" in the same field). **M10a ✅** on prod; **M10b ✅** live on prod since 2026-12-14 (`app.invoklar.de`, emails in and out, checked with real emails; fix [PR #68](https://github.com/LomadaDharmateja/belegfluss/pull/68)); **M10c** next |
 
 **Order confirmed (2026-11-23):** Azure deployment (M4) comes only after the full workflow is built and evaluated
 (M1–M3). See [§4](#4-proposed-changes-to-the-roadmap) for the review outcome of proposals P1–P3.
@@ -373,10 +373,10 @@ Split on 2026-12-07 into **M6a, email in** and **M6b, email out**.
     4. Azure Communication Services on `mail.invoklar.de` ([runbook §3](docs/runbooks/email-out.md)),
        `EMAIL_OUT_ENABLED` for prod
     5. real checks with the owner's addresses
-    - **Status 2026-12-14:** steps 1–4 are live on prod. In step 5, the web address, the sign-in and emails out
-      passed (they land in the inbox). The first real forward found a bug: Gmail attachments were dropped. It is
-      fixed in [PR #68](https://github.com/LomadaDharmateja/belegfluss/pull/68), and the forward check is
-      repeated after its release.
+    - **✅ Done 2026-12-14, all five steps live on prod.** The web address, the sign-in and emails out passed:
+      emails land in the inbox. The first real forward found a bug, Gmail attachments being dropped; it was fixed in
+      [PR #68](https://github.com/LomadaDharmateja/belegfluss/pull/68). After its release, a forwarded XRechnung
+      arrived and was checked, and the same file again counted as "already there".
   - **M10c** (launch material):
     - GIFs from prod, the README rewritten
     - `docs/launch/write-up.md`, the demo script
