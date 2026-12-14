@@ -35,10 +35,12 @@ function Get-MailDomain {
 $types = @("Domain", "SPF", "DKIM", "DKIM2")
 $domainResource = Get-MailDomain
 Write-Host ""
-Write-Host "DNS records for $Domain (add them at the registrar; names are inside the zone):" -ForegroundColor Cyan
+Write-Host "DNS records for $Domain (full names; at the registrar, drop the zone's own name from the end):" -ForegroundColor Cyan
 foreach ($type in $types) {
     $record = $domainResource.properties.verificationRecords.$type
-    Write-Host ("  {0,-6}  Type {1,-5}  Host {2}  Value {3}" -f $type, $record.type, $record.name, $record.value)
+    # Azure gives Domain and SPF with the full name, but DKIM relative to $Domain (selector1-…._domainkey).
+    $name = if ($record.name -eq $Domain -or $record.name.EndsWith(".$Domain")) { $record.name } else { "$($record.name).$Domain" }
+    Write-Host ("  {0,-6}  Type {1,-5}  Name {2}  Value {3}" -f $type, $record.type, $name, $record.value)
 }
 Write-Host ""
 if (-not $Verify) {

@@ -21,7 +21,10 @@ Commands run from the repository root in PowerShell, after `az login`. Placehold
 - **Separate subdomains:** each service gets its own, so their records never collide (ADR-0040).
 
 ## 1. Buy the domain 👤
-1. Buy `invoklar.de` at INWX (about €5 in the first year; the price shows before paying).
+1. Buy `invoklar.de` at INWX: €5.97 in the first year (€5.02 plus 19 % VAT), then €4.65 a year (INWX, 2026-12-14).
+   - **Payment:** INWX pays from an account balance. Top it up under Payment with PayPal or card first; a bank
+     transfer takes 2–3 working days ([INWX help](https://kb.inwx.com/en-us/4-billing/81-when-will-my-payment-be-added-to-the-customer-account)).
+   - **Skip:** the trustee service and the SSL add-on (Azure issues the certificate for free).
 2. Keep INWX's own nameservers. Every record below goes into INWX → Domains → `invoklar.de` → DNS.
 3. **Optional:** forward the bare `invoklar.de` to `https://app.invoklar.de` in INWX's web forwarding.
 
@@ -53,7 +56,11 @@ scripts/azure/mail-domain.ps1 -Environment prod -NameSuffix <sfx> -Domain mail.i
 Add all four exactly as shown. The SPF record goes on `mail`, not on the bare domain.
 
 **3. Invoices by email (Mailgun):**
-1. Create a Mailgun account on the **Free** plan in the **EU** region. Mailgun's pricing page (checked 2026-12-12)
+1. Create a Mailgun account on the **Free** plan.
+   - **Untick "Add a credit card to remove the limit!"** on the signup form. Ticked (the default on 2026-12-14),
+     it starts a 30-day trial of a paid plan ($35 a month afterwards). Unticked, the form says free accounts
+     without a card are limited to 100 messages a day.
+   - Choose the **EU** region when adding the domain. Mailgun's pricing page (checked 2026-12-12)
    lists it with 1 inbound route, 100 emails a day, 1 custom domain and 1 day of log retention.
 2. Add the domain `in.invoklar.de`.
 3. Add the records Mailgun shows: two MX records for `in`, plus its TXT records.
@@ -73,9 +80,11 @@ az login --tenant <tenant-id> --allow-no-subscriptions
 scripts/azure/entra-signin.ps1 -TenantId <tenant-id> -RedirectUris https://<prod web>,https://app.invoklar.de
 ```
 
-**3. 👤 Display names:** in the Entra admin center of the External ID tenant, rename the tenant and the app
-registrations' display names to Invoklar (Overview → Properties; App registrations → Branding). The sign-in address
-`…ciamlogin.com` keeps its subdomain (ADR-0040).
+**3. 👤 The tenant's name:** in the Entra admin center of the External ID tenant, Overview → Properties → Name:
+Invoklar. Microsoft's sign-in page shows this name ("Sign in to access …"); Graph showed no custom branding.
+- **Keep the app registrations' names** (`belegfluss-web`, `belegfluss-api`). Users don't see them, and
+  `entra-signin.ps1` finds them by name, so renaming them would make it create duplicates.
+- The sign-in address `…ciamlogin.com` keeps its subdomain (ADR-0040).
 
 ## 5. Verify the email domain
 ```powershell
@@ -105,7 +114,8 @@ gh workflow run deploy --ref main
 n8n exists now, so its address is known: `az containerapp show -n automation -g rg-belegfluss-prod --query
 properties.configuration.ingress.fqdn -o tsv`.
 
-Mailgun → Receiving → Create route:
+Mailgun → Send → Receiving → **Routes** tab → the arrow next to "Create forwarding rule" → **Create route**. Expression
+type **Custom**:
 - **Expression:** `match_recipient(".*@in.invoklar.de")`
 - **Actions:** `forward("https://<automation host>/webhook/inbound-email")` and `stop()`
 - **No `store()`** (privacy policy, section 9)
