@@ -1824,3 +1824,133 @@ step reported "apps updated and serving their new revisions" before the smoke te
   scripts pass `--only-show-errors`.
 - The cleanup line of the local `instrumentation.ts` test used a broad `taskkill` on node.exe. Its filter matched
   nothing; avoid that pattern.
+
+## 2026-12-14 — M10b: invoklar.de live on prod; the first real email found a bug
+
+**The domain:**
+- **Bought:** `invoklar.de` at INWX for €5.97 for the first year, then €4.65 a year. Paid from the account balance.
+  The registrar's nameservers host the zone.
+- **Before the order:** INWX showed it as available, and the owner saw the price and approved it.
+
+**The web address `app.invoklar.de`:**
+- `web-domain.ps1` printed the CNAME and the `asuid` TXT. Both resolved publicly, then `-Bind` added the hostname
+  with a free managed certificate (issuer GeoTrust, valid to 2027-06-14, renewed by Azure).
+- **Checked:** `curl` gave HTTP 200 in 0.5 s, the TLS certificate verified, and its CN is `app.invoklar.de`.
+- **Sign-in:** `entra-signin.ps1` with both addresses. The sign-in page then opened with the new redirect address.
+  - **The tenant was renamed** to Invoklar, because its name is what the sign-in page shows. Graph confirmed the
+    new name.
+
+**Emails out (`mail.invoklar.de`):**
+- The four records were added; `mail-domain.ps1 -Verify` showed Domain, SPF, DKIM and DKIM2 all Verified.
+- **Checked on prod:**
+  - **From:** the confirmation came from "Invoklar" `<noreply@mail.invoklar.de>`.
+  - **Inbox or spam:** it landed in the Gmail inbox, not spam.
+  - **Authentication:** SPF and DKIM passed, signed for `mail.invoklar.de`.
+  - **The change from before:** M6b's Azure-managed domain always landed in spam.
+  - **DMARC shows "none":** the domain has no DMARC record yet.
+
+**Invoices by email (`in.invoklar.de`):**
+- **Mailgun:** a Free account without a card, and the domain in the EU region. Mailgun's check showed both MX
+  records, SPF and DKIM verified.
+- **The rest:** the owner set the webhook signing key at a hidden prompt. The prod variables were set, and the
+  release (b7c96bd) was approved; its smoke test passed against `https://app.invoklar.de`.
+- **The route:** `match_recipient(".*@in.invoklar.de")` → `forward(<n8n>/webhook/inbound-email)` and `stop()`, with no
+  `store()`.
+- **The first real email:** a sample XRechnung was forwarded from Gmail to the owner's address.
+  - **Mailgun:** accepted it and posted it to n8n in 1.4 s; the email was 15,303 bytes. n8n answered 200.
+  - **The API:** answered 200 `recorded` in 38 ms.
+  - **Settings:** showed "no new invoice". **The file never arrived.**
+- **Why:**
+  - Gmail gives every attachment a `Content-ID`; the raw message showed `Content-Disposition: attachment`, a
+    `Content-ID`, and no `cid:` in the HTML.
+  - Mailgun lists every Content-ID in `content-id-map`. The workflow took the map alone as "shown inside the
+    email" and dropped the invoice as if it were a logo.
+  - **Why the tests missed it:** the simulated posts sent the map without an HTML body.
+- **The fix (PR #68, test first):**
+  1. The regression test: a Gmail-style attachment must arrive. CI failed on exactly that test with
+     `assert [] == ['xrechnung.xml']`; the other 9 passed.
+  2. The logo test now sends the HTML that shows the logo, as Mailgun does.
+  3. The workflow now counts an attachment as inline only if the HTML refers to it (`cid:<id>`). The API's
+     small-image rule stays as the second net.
+  4. CI then passed: all 10 workflow tests. Merged as d0e1623.
+- **Checked again on prod after its release** (the owner approved; smoke passed; n8n on a new revision):
+  - **A new email with the same file:** "1 new invoice". It was read within about a minute: Mustermann GmbH,
+    18383, €233.00, Checked.
+  - **The same file once more:** "no new invoice, 1 already there". There is no second document.
+- **A second, smaller bug seen there:** the activity list showed `document.uploaded` and
+  `document.received_by_email` as raw keys. Both had no label since they were added (M1 and M6a).
+  - **The fix:** a test that renders every action the API records for an organisation, in both languages (it
+    failed on exactly those two), then the labels.
+  - **It ships with M10c** (553b45c).
+- **Privacy, checked:** Mailgun's log offers no copy of a forwarded email ("Quick view", "MIME" and "Resend" are
+  greyed out). That matches Mailgun's docs (forward stores nothing) and our privacy policy.
+
+**Gotchas:**
+- **Mailgun's signup ticks "Add a credit card to remove the limit!" by default.** Ticked, it starts a 30-day
+  trial of a paid plan. Unticked, the free plan allows 100 emails a day.
+- **Routes in Mailgun's new UI** are under Receiving → the Routes tab → the arrow next to "Create forwarding rule".
+- **Azure gives the email domain's DKIM names relative to that domain.** In the `invoklar.de` zone they need
+  `.mail` appended, so `mail-domain.ps1` now prints full names.
+- **INWX's MX row has a separate priority box** between the type and the value.
+- **INWX sessions expire** after a short idle time, and the owner signs in again.
+- **`az monitor log-analytics query` wants to install an extension.** `az rest` against
+  `api.loganalytics.io/v1/workspaces/<id>/query` needs none.
+
+## 2026-12-14 (night) — M10c: the launch material, and M10 done
+
+**The owner's answers:** the Azure "payment past due" and Mailgun "account canceled" emails were checked and are
+fine. Yes to a DMARC record, and start M10c.
+
+**GIFs, recorded on prod with test data only** (Chrome GIF recorder, window about 1280 × 800):
+1. **A wrong total explained:** the official sample XRechnung with `PayableAmount` and `TaxInclusiveAmount` changed
+   from 233.00 to 253.00 (number 18384). It went Received → Being checked → "Please check, 1 error" in about a
+   minute (the validator started from zero). KoSIT 1.6.3 rejected it with BR-CO-15, explained in plain English.
+2. **AI reading:** a synthetic PDF from the evaluation set (synthetic-003, fictional companies) was read within
+   about 10 seconds (the worker was already running). Every field matched the PDF (supplier, VAT ID, number,
+   dates, IBAN, 5,360.49 + 1,018.49 = 6,378.98), with one hint (no delivery date). Then approved.
+3. **German:** the same two documents in German, and `/hilfe` with the measured numbers. The language cookie was
+   set for this tab only and removed afterwards.
+- **Not recorded:** Settings (it shows the secret inbox address) and the activity list (its label fix ships with
+  this PR). The export GIF would download a ZIP, so it waits for the owner's yes.
+
+**The material:**
+- **README** rewritten around the live link: what it does, the GIFs, results with evidence (new rows for email in
+  and out, the cold start and the cost), a small architecture diagram, the milestone table. The old prod host is
+  gone from the README and the pilot guide.
+- **The write-up** is final: the live link, the cost with the domain (about €10.2), and the Gmail bug as plan change 8.
+- **The demo script** (`docs/launch/demo-script.md`), English and German, with a shot list and what to hide.
+- **`launch-private/`** (git-ignored): LinkedIn drafts in English and German with the pilot invitation, and seven
+  CV bullets, each with its evidence.
+- **M10.md:** Like I'm 10, Technical, For interviews, and the claims audit: 28 claims, 3 with a caveat (one Gmail
+  inbox for deliverability, one cold-start measurement, Azure costs since 2026-12-12 not read yet).
+  - **Removed in the audit:** the "second request" cold-start times (not written down anywhere) and "€4–6 a month
+    for a warm copy" (that estimate was for n8n).
+- **ARCHITECTURE:** the title, the status, the diagram and a "Added in M10b" section with the three subdomains.
+- **The runbook** has a DMARC step (§10).
+- **Branches:** the three merged Dependabot branches (#65–#67) deleted; #8's branch stays (closed, not merged).
+
+**Gotchas:**
+- **INWX signs out after a while,** so adding a record needs the owner's login first.
+- **Chrome's "ask where to save" setting** holds each GIF download until someone picks a folder; the extension
+  can't answer that dialog.
+- **`/en` is a 404:** the app keeps the language in a cookie, not in the path.
+
+## 2026-12-15 — DMARC added; the GIFs recorded again
+
+**DMARC:** the owner signed in to INWX, and I added `_dmarc` TXT `v=DMARC1; p=none` (TTL 3600) to the
+`invoklar.de` zone. INWX's nameserver, 1.1.1.1 and 8.8.8.8 returned it within a minute. Report-only, no `rua`
+([runbook §10](runbooks/launch-domain.md)).
+
+**The GIFs, second take:** the first take's three downloads waited in Chrome's "Save as" dialogs, which were closed.
+This time each frame was saved as a screenshot and the GIFs were built locally with Pillow (an orange ring marks
+each click), so no download was needed. New test files, so nothing counted as a duplicate:
+1. **Wrong total:** the official sample with number 18385 and 263.00 instead of 233.00. Received → Being checked
+   → "Please check, 1 error" took between 58 and 83 seconds (still "Being checked" at 58 s, done at the next look),
+   because the validator started from zero (prod had gone idle).
+   KoSIT 1.6.3 rejected it with BR-CO-15.
+2. **AI reading:** synthetic-001, a German letter invoice (fictional companies). Read within about 10 seconds:
+   Jopich GmbH & Co. KG, RE-2026-4881, 09.01.2026, due 23.01.2026, 324.03 + 61.57 = 385.60, VAT ID and IBAN as
+   printed. Approved.
+3. **German:** both documents in German and `/hilfe`. The language cookie was set for the tab and removed after.
+- **Sizes:** 370, 430 and 380 KB (1176 × 575, 128 colours).
+- **The first take's documents** (18384 and synthetic-003) stay in the owner's test inbox.

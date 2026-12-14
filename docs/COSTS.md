@@ -29,6 +29,23 @@ regions, and Cost Management lists it as unsupported (reasons in
   - M7: fine-tuning and the comparison on free GPUs (Kaggle); Azure about €0.19 (below).
   - M8: AKS for about 4 cluster-hours over two sessions, then deleted (below).
   - M9: load test and DAST from GitHub; the restore drill on the free tier (below).
+  - M10: one domain at the registrar; everything else free (below).
+
+## M10: the domain and the launch (2026-12-14)
+
+- **The estimate (M10 plan):** about €5, the domain only.
+- **Paid:**
+  - **`invoklar.de` at INWX: €5.97 for the first year** (€5.02 + €0.95 VAT), €4.65 a year after that (INWX's price
+    page and order, 2026-12-14).
+  - Paid from the INWX account balance, which the owner topped up; not an Azure cost.
+  - The M6a estimate (€4.71) was for a different registrar price list. INWX's own price was higher.
+- **Free:**
+  - the managed certificate for `app.invoklar.de` (Container Apps)
+  - Mailgun Free, without a card: 100 emails a day and 1 route
+  - the Email service domain `mail.invoklar.de`; sending costs about €0.0002 per email (M6b estimate, below)
+  - n8n on prod scales to zero, like dev's
+- **The project so far is about €10.2** of the €12–15 careful-path budget: €4.26 of Azure (Cost Management, to
+  2026-12-12) plus the domain. Azure since 2026-12-12 is still to be read (Azure reports with a lag).
 
 ## M9: hardening (2026-12-11)
 

@@ -493,6 +493,8 @@
         "created": "Organisation angelegt"
       },
       "document": {
+        "uploaded": "Dokument hochgeladen",
+        "received_by_email": "Dokument per E-Mail erhalten",
         "processed": "Dokument gelesen",
         "failed": "Dokument konnte nicht gelesen werden",
         "reopened": "Dokument erneut zur Prüfung geöffnet",

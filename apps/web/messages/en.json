@@ -493,6 +493,8 @@
         "created": "Organisation created"
       },
       "document": {
+        "uploaded": "Document uploaded",
+        "received_by_email": "Document received by email",
         "processed": "Document read",
         "failed": "Document couldn't be read",
         "reopened": "Document reopened for review",

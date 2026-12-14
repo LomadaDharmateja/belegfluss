@@ -1,12 +1,13 @@
-# Belegfluss — Architecture
+# Invoklar (formerly Belegfluss) — Architecture
 
 > **Status:** agreed design from M0 (2026-11-23). It covers all milestones M1–M10. Decisions are recorded as ADRs in
 > [`docs/decisions/`](decisions/): 0001–0009 accepted on 2026-11-23, 0010–0013 on 2026-11-24. Facts about e-invoicing come from
 > [research/einvoicing.md](research/einvoicing.md) (fact IDs like F15).
 > This document is kept current. When a milestone changes the design, it is updated together with a superseding ADR.
-> **Built so far:** M1 (sign-in, organisations, upload, DE/EN, Compose, CI, [M1.md](milestones/M1.md)) and M2a (reading,
-> official validation, worker, business checks, [M2a.md](milestones/M2a.md)). Sections marked "as built" describe the
-> running code; the rest is design.
+> **Built:** M1–M10 ([PLAN.md](../PLAN.md)); live on prod at `https://app.invoklar.de` since 2026-12-14 (M10b). The
+> product was renamed from Belegfluss to Invoklar before the launch; code, packages and Azure resources keep the
+> codename ([ADR-0040](decisions/0040-renamed-to-invoklar-before-launch.md)). Sections marked "as built" describe
+> the running code; the rest is design.
 
 ## 1. Goals and constraints
 
@@ -101,7 +102,7 @@ flowchart TB
 | Secrets | The few secrets that Managed Identity can't replace: the automation key and Mailgun's signing key | — | M6a | Key Vault (RBAC), read through Container Apps secret references with managed identity | not moved in M8 (n8n stayed on Container Apps) |
 | Telemetry | Traces, metrics, logs (no invoice content) | OpenTelemetry | M4/M5 | Application Insights / Azure Monitor | same |
 | Automation | Email ingestion (M6a) | n8n 3.x, headless, workflows baked into the image from git ([ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md)) | M6a | Container Apps, external ingress (webhook), min 0 / max 1, own identity | not moved in M8 |
-| Email out | Confirmation emails (double opt-in), a daily "needs your check" note, the accountant's monthly download link. Sent by the API and the sweep job, not n8n ([ADR-0032](decisions/0032-email-out-azure-communication-services.md)) | `azure-communication-email`, the app's managed identity, a custom role that can only send | M6b | Azure Communication Services Email, Azure-managed domain until M10 | same |
+| Email out | Confirmation emails (double opt-in), a daily "needs your check" note, the accountant's monthly download link. Sent by the API and the sweep job, not n8n ([ADR-0032](decisions/0032-email-out-azure-communication-services.md)) | `azure-communication-email`, the app's managed identity, a custom role that can only send | M6b | Azure Communication Services Email; prod sends from `mail.invoklar.de` since M10b | same |
 | Self-hosted model | Fine-tuned Qwen3-VL-2B for extraction, an experiment: not in the product ([ADR-0035](decisions/0035-open-model-not-in-prod.md)) | vLLM 0.34 (OpenAI-compatible API), public weights on Hugging Face | M7 | Container Apps serverless T4 in Sweden Central (`gpu.tf`, dev only, off: no GPU quota, [ADR-0034](decisions/0034-comparison-on-kaggle-no-azure-gpu-quota.md)); measured on Kaggle's T4 | GPU node pool (optional) |
 
 ## 4. Processing pipeline (one document)
@@ -424,7 +425,7 @@ Central, keys switched off). The default stack and CI make no AI calls ([setup](
 flowchart TB
     subgraph rg["Resource group per environment (dev, prod), North Europe"]
         subgraph cae["Container Apps environment (Consumption profile)"]
-            web["web<br/>external ingress, min 0"]
+            web["web<br/>external ingress, min 0<br/>app.invoklar.de (M10b)"]
             api["api<br/>external ingress, min 0"]
             worker["worker<br/>no ingress, KEDA queue rule, min 0"]
             validator["validator<br/>internal ingress, min 0"]
@@ -432,7 +433,7 @@ flowchart TB
             automation["automation (n8n, M6a)<br/>external ingress, min 0"]
         end
         kv["Key Vault, RBAC (M6a)"]
-        acs["Communication Service + Email service<br/>data location Europe (M6b)"]
+        acs["Communication Service + Email service<br/>data location Europe (M6b)<br/>sender domain mail.invoklar.de (M10b)"]
         st[("Storage account<br/>blob + queue, keys off")]
         logs["Log Analytics<br/>daily cap"]
         appi["Application Insights<br/>key ingestion off (M5a)"]
@@ -476,7 +477,15 @@ flowchart TB
 - **Region:** North Europe, see ADR-0021.
 - **Added in M6:** the `automation` app and a Key Vault (M6a, ADR-0030); the Communication Service with its Email
   service and Azure-managed domain, in data location Europe (M6b, ADR-0032). Sending is switched on per environment
-  by the GitHub variable `EMAIL_OUT_ENABLED` (dev: on; prod: off until M10).
+  by the GitHub variable `EMAIL_OUT_ENABLED` (dev: on; prod: on since M10b).
+- **Added in M10b (prod, [runbook](runbooks/launch-domain.md)):** the domain `invoklar.de`, its DNS at the
+  registrar (INWX), one subdomain per service so their records never collide:
+  - `app.invoklar.de`: a custom hostname on `web` with a free managed certificate
+  - `mail.invoklar.de`: a customer-managed ACS email domain (SPF, DKIM, DKIM2 verified), sender
+    `noreply@mail.invoklar.de` shown as "Invoklar"
+  - `in.invoklar.de`: MX records to Mailgun's EU region, one route that forwards to n8n and stores nothing
+  - `_dmarc`: a report-only DMARC policy (`v=DMARC1; p=none`) for the whole domain (2026-12-15)
+  - dev keeps the Azure-managed sender and default addresses
 - **Releases:** `.github/workflows/deploy.yml` (ADR-0022).
 - **Cold starts:** measured in [M4a.md](milestones/M4a.md).
 
@@ -625,7 +634,7 @@ numbers and Berater/Mandant numbers (F46). DATEV APIs not before real demand.
 | Container registry | Azure Container Registry · GitHub Container Registry | **Decided:** ACR Standard (free for 12 months), pulls with the app identity; Basic or GHCR after the free year | [ADR-0021](decisions/0021-keyless-runtime-shared-free-tier-database.md) |
 | Terraform state | Azure Storage backend · Terraform Cloud | **Decided:** Azure Storage, Entra auth, one container per stack, versioning | [ADR-0020](decisions/0020-terraform-layout-state-and-who-applies.md) |
 | Email ingestion (M6) | mailbox OAuth · shared free mailbox · `.eml` upload · secret forwarding address at an inbound-email provider | **Decided:** a secret, hashed, rotatable address per organisation; Mailgun EU → n8n → API. n8n's licence FAQ allows "behind the scenes" use that users trigger (checked 2026-12-07); ask license@n8n.io before charging | [ADR-0030](decisions/0030-n8n-headless-workflows-from-git-key-vault.md), [ADR-0031](decisions/0031-inbound-email-forwarding-address.md) |
-| Email out (M6b) | n8n sends · Mailgun sends · the API sends with Azure Communication Services; ZIP attachments · an expiring link | **Decided (owner):** the API sends with ACS, keyless; the accountant gets a monthly link (14 days), the ZIP built at download time. The Azure-managed sender until the domain is bound in M10 | [ADR-0032](decisions/0032-email-out-azure-communication-services.md) |
+| Email out (M6b) | n8n sends · Mailgun sends · the API sends with Azure Communication Services; ZIP attachments · an expiring link | **Decided (owner):** the API sends with ACS, keyless; the accountant gets a monthly link (14 days), the ZIP built at download time. The Azure-managed sender until the domain was bound (prod: `mail.invoklar.de` since M10b) | [ADR-0032](decisions/0032-email-out-azure-communication-services.md) |
 | Fine-tuned model (M7) | Qwen3-VL-2B or 4B, Qwen3.5, Gemma; LoRA; served with vLLM | **Decided:** Qwen3-VL-2B + LoRA, trained on Kaggle, public on Hugging Face; ties `gpt-5.4-mini` on new layouts, 4.5× slower, dearer: **not in prod** | [ADR-0033](decisions/0033-fine-tune-on-kaggle-serve-on-serverless-gpu.md), [ADR-0035](decisions/0035-open-model-not-in-prod.md) |
 
 ### 10.10 AI extraction → [ADR-0016](decisions/0016-ai-extraction-azure-openai-verified-by-code.md) (M2b)
