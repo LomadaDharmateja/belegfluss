@@ -1895,3 +1895,42 @@ step reported "apps updated and serving their new revisions" before the smoke te
 - **INWX sessions expire** after a short idle time, and the owner signs in again.
 - **`az monitor log-analytics query` wants to install an extension.** `az rest` against
   `api.loganalytics.io/v1/workspaces/<id>/query` needs none.
+
+## 2026-12-14 (night) — M10c: the launch material, and M10 done
+
+**The owner's answers:** the Azure "payment past due" and Mailgun "account canceled" emails were checked and are
+fine. Yes to a DMARC record, and start M10c.
+
+**GIFs, recorded on prod with test data only** (Chrome GIF recorder, window about 1280 × 800):
+1. **A wrong total explained:** the official sample XRechnung with `PayableAmount` and `TaxInclusiveAmount` changed
+   from 233.00 to 253.00 (number 18384). It went Received → Being checked → "Please check, 1 error" in about a
+   minute (the validator started from zero). KoSIT 1.6.3 rejected it with BR-CO-15, explained in plain English.
+2. **AI reading:** a synthetic PDF from the evaluation set (synthetic-003, fictional companies) was read within
+   about 10 seconds (the worker was already running). Every field matched the PDF (supplier, VAT ID, number,
+   dates, IBAN, 5,360.49 + 1,018.49 = 6,378.98), with one hint (no delivery date). Then approved.
+3. **German:** the same two documents in German, and `/hilfe` with the measured numbers. The language cookie was
+   set for this tab only and removed afterwards.
+- **Not recorded:** Settings (it shows the secret inbox address) and the activity list (its label fix ships with
+  this PR). The export GIF would download a ZIP, so it waits for the owner's yes.
+
+**The material:**
+- **README** rewritten around the live link: what it does, the GIFs, results with evidence (new rows for email in
+  and out, the cold start and the cost), a small architecture diagram, the milestone table. The old prod host is
+  gone from the README and the pilot guide.
+- **The write-up** is final: the live link, the cost with the domain (about €10.2), and the Gmail bug as plan change 8.
+- **The demo script** (`docs/launch/demo-script.md`), English and German, with a shot list and what to hide.
+- **`launch-private/`** (git-ignored): LinkedIn drafts in English and German with the pilot invitation, and seven
+  CV bullets, each with its evidence.
+- **M10.md:** Like I'm 10, Technical, For interviews, and the claims audit: 28 claims, 3 with a caveat (one Gmail
+  inbox for deliverability, one cold-start measurement, Azure costs since 2026-12-12 not read yet).
+  - **Removed in the audit:** the "second request" cold-start times (not written down anywhere) and "€4–6 a month
+    for a warm copy" (that estimate was for n8n).
+- **ARCHITECTURE:** the title, the status, the diagram and a "Added in M10b" section with the three subdomains.
+- **The runbook** has a DMARC step (§10).
+- **Branches:** the three merged Dependabot branches (#65–#67) deleted; #8's branch stays (closed, not merged).
+
+**Gotchas:**
+- **INWX signs out after a while,** so adding a record needs the owner's login first.
+- **Chrome's "ask where to save" setting** holds each GIF download until someone picks a folder; the extension
+  can't answer that dialog.
+- **`/en` is a 404:** the app keeps the language in a cookie, not in the path.

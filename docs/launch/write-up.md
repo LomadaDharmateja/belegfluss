@@ -1,7 +1,8 @@
 # Building Invoklar: an e-invoice inbox, measured end to end
 
-*Draft for the launch (M10). Every number links to its evidence in this repository. Invoklar was called Belegfluss
-until 2026-12-12, so older documents use that name.*
+*Written for the launch on 2026-12-14. **Live: [app.invoklar.de](https://app.invoklar.de)**, a free pilot. Every
+number links to its evidence in this repository. Invoklar was called Belegfluss until 2026-12-12, so older documents
+use that name.*
 
 ## The problem
 
@@ -55,8 +56,8 @@ Invoklar is a bilingual (German and English) inbox for those invoices:
   - an [OWASP ASVS 5.0 Level 1 review](../security/asvs-l1.md) of all 70 items, and weekly ZAP scans
 - **A restore drill:** the database came back to a chosen moment in 8.1 minutes, with every count matching
   ([checks](../milestones/m9/azure-checks.md)).
-- **The whole project on Azure cost €4.26** until 2026-12-12, €3.28 of it AI tokens ([costs](../COSTS.md)).
-  Everything scales to zero.
+- **The whole project cost about €10.2:** Azure €4.26 until 2026-12-12 (€3.28 of it AI tokens) and the domain
+  €5.97 for its first year ([costs](../COSTS.md)). Everything scales to zero.
 
 ## How it runs
 
@@ -98,10 +99,17 @@ Invoklar is a bilingual (German and English) inbox for those invoices:
    same field. There was no registered trademark, but the risk wasn't worth it, so the product became Invoklar
    before anyone outside saw it ([ADR-0040](../decisions/0040-renamed-to-invoklar-before-launch.md)).
 
+8. **The first real email found a bug the tests couldn't.** Every simulated email passed, but the first one
+   forwarded from Gmail on prod arrived as "no new invoice". Gmail gives every attachment a `Content-ID`, and the
+   workflow read that as "a logo shown inside the email". A regression test failed on exactly that case, the fix
+   counts an attachment as inline only if the email's HTML shows it, and the same email then arrived, was read and
+   was checked ([M10](../milestones/M10.md), [PR #68](https://github.com/LomadaDharmateja/belegfluss/pull/68)).
+
 ## What's next
 
-- **The pilot:** free, for freelancers and small businesses in Germany. The measure is whether people come back in
-  week 2 and process real invoices ([ADR-0028](../decisions/0028-pilot-onboarding-and-measurement.md)).
+- **The pilot:** free, for freelancers and small businesses in Germany, at
+  [app.invoklar.de](https://app.invoklar.de). The measure is whether people come back in week 2 and process real
+  invoices ([ADR-0028](../decisions/0028-pilot-onboarding-and-measurement.md)).
 - **Honest limits:**
   - photos and scans are much weaker than PDFs (0 of 13 photographed or scanned official test invoices fully right)
   - the checks catch only some AI mistakes

@@ -133,6 +133,28 @@ type **Custom**:
 4. **Mailgun's logs:** read the delivery's duration and size there (M6a's open point about its timeout and size
    limit).
 
+## 10. DMARC, report-only (after the checks) 👤
+One TXT record in the `invoklar.de` zone:
+
+| Type | Host | Value |
+|---|---|---|
+| TXT | `_dmarc` | `v=DMARC1; p=none` |
+
+**Why:**
+- **It publishes a DMARC policy for the domain.** `p=none` asks receivers to take no specific action, so nothing
+  is blocked or sent to spam because of it ([RFC 7489 §6.3](https://www.rfc-editor.org/rfc/rfc7489#section-6.3),
+  now obsoleted by RFC 9989).
+- **One record covers `mail`.** A receiver that finds no record at `_dmarc.mail.invoklar.de` looks up the
+  organisational domain `invoklar.de` (RFC 7489 §6.6.3). Our emails are DKIM-signed for `mail.invoklar.de` and sent
+  from `noreply@mail.invoklar.de`, so they can pass DMARC.
+- **Google requires DMARC only from senders of 5,000 or more messages a day,** and accepts `p=none`
+  ([Google's sender guidelines](https://support.google.com/a/answer/81126)). For everyone else it's a good signal,
+  not a requirement.
+- **No `rua` (reports):** they would need a mailbox on the domain, or an authorisation record at another one.
+
+**Check:** `nslookup -type=TXT _dmarc.invoklar.de 1.1.1.1` shows the value. The next email from Invoklar shows
+`DMARC: PASS` in Gmail's "Show original".
+
 ## Undo
 - **Turning things off:** `gh variable set <NAME> --env prod --body false` (or `""` for the domains), then release.
 - **What stays:** the managed certificate and the hostname stay bound until removed with
