@@ -17,7 +17,44 @@ const OLDER: ActivityOut = {
   next_before: null,
 };
 
+// Every action the API records with an organisation (audit.record / audit_action in apps/api).
+// Actions without one (terms.accepted, account.exported, user.*) never reach this list.
+const ORG_ACTIONS = [
+  "org.created",
+  "document.uploaded",
+  "document.received_by_email",
+  "document.processed",
+  "document.failed",
+  "document.reopened",
+  "document.deleted",
+  "document.expired",
+  "invoice.corrected",
+  "export.created",
+  "export.link_sent",
+  "export.downloaded_by_link",
+  "email.requested",
+  "email.confirmed",
+  "email.stopped",
+  "email.turned_off",
+  "inbound.address_issued",
+  "inbound.disabled",
+  "retention.changed",
+];
+
 describe("Activity", () => {
+  // Regression (prod, 2026-12-14): "document.uploaded" and "document.received_by_email" showed as raw keys.
+  it.each(["en", "de"] as const)("has a label for every action the API records (%s)", (locale) => {
+    const events = ORG_ACTIONS.map((action, i) => ({
+      action,
+      at: `2026-12-11T10:${String(i).padStart(2, "0")}:00Z`,
+      actor: "system" as const,
+      target_id: null,
+    }));
+    renderWithIntl(<Activity first={{ events, next_before: null }} onMore={vi.fn()} />, locale);
+    const unlabelled = ORG_ACTIONS.filter((action) => screen.queryByText(action) !== null);
+    expect(unlabelled).toEqual([]);
+  });
+
   it("names each action and who did it, and loads older events", async () => {
     const onMore = vi.fn().mockResolvedValue(OLDER);
     renderWithIntl(<Activity first={FIRST} onMore={onMore} />, "en");
