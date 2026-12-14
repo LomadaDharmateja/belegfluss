@@ -1824,3 +1824,65 @@ step reported "apps updated and serving their new revisions" before the smoke te
   scripts pass `--only-show-errors`.
 - The cleanup line of the local `instrumentation.ts` test used a broad `taskkill` on node.exe. Its filter matched
   nothing; avoid that pattern.
+
+## 2026-12-14 — M10b: invoklar.de live on prod; the first real email found a bug
+
+**The domain:**
+- **Bought:** `invoklar.de` at INWX for €5.97 for the first year, then €4.65 a year. Paid from the account balance.
+  The registrar's nameservers host the zone.
+- **Before the order:** INWX showed it as available, and the owner saw the price and approved it.
+
+**The web address `app.invoklar.de`:**
+- `web-domain.ps1` printed the CNAME and the `asuid` TXT. Both resolved publicly, then `-Bind` added the hostname
+  with a free managed certificate (issuer GeoTrust, valid to 2027-06-14, renewed by Azure).
+- **Checked:** `curl` gave HTTP 200 in 0.5 s, the TLS certificate verified, and its CN is `app.invoklar.de`.
+- **Sign-in:** `entra-signin.ps1` with both addresses. The sign-in page then opened with the new redirect address.
+  - **The tenant was renamed** to Invoklar, because its name is what the sign-in page shows. Graph confirmed the
+    new name.
+
+**Emails out (`mail.invoklar.de`):**
+- The four records were added; `mail-domain.ps1 -Verify` showed Domain, SPF, DKIM and DKIM2 all Verified.
+- **Checked on prod:**
+  - **From:** the confirmation came from "Invoklar" `<noreply@mail.invoklar.de>`.
+  - **Inbox or spam:** it landed in the Gmail inbox, not spam.
+  - **Authentication:** SPF and DKIM passed, signed for `mail.invoklar.de`.
+  - **The change from before:** M6b's Azure-managed domain always landed in spam.
+  - **DMARC shows "none":** the domain has no DMARC record yet.
+
+**Invoices by email (`in.invoklar.de`):**
+- **Mailgun:** a Free account without a card, and the domain in the EU region. Mailgun's check showed both MX
+  records, SPF and DKIM verified.
+- **The rest:** the owner set the webhook signing key at a hidden prompt. The prod variables were set, and the
+  release (b7c96bd) was approved; its smoke test passed against `https://app.invoklar.de`.
+- **The route:** `match_recipient(".*@in.invoklar.de")` → `forward(<n8n>/webhook/inbound-email)` and `stop()`, with no
+  `store()`.
+- **The first real email:** a sample XRechnung was forwarded from Gmail to the owner's address.
+  - **Mailgun:** accepted it and posted it to n8n in 1.4 s; the email was 15,303 bytes. n8n answered 200.
+  - **The API:** answered 200 `recorded` in 38 ms.
+  - **Settings:** showed "no new invoice". **The file never arrived.**
+- **Why:**
+  - Gmail gives every attachment a `Content-ID`; the raw message showed `Content-Disposition: attachment`, a
+    `Content-ID`, and no `cid:` in the HTML.
+  - Mailgun lists every Content-ID in `content-id-map`. The workflow took the map alone as "shown inside the
+    email" and dropped the invoice as if it were a logo.
+  - **Why the tests missed it:** the simulated posts sent the map without an HTML body.
+- **The fix (PR #68, test first):**
+  1. The regression test: a Gmail-style attachment must arrive. CI failed on exactly that test with
+     `assert [] == ['xrechnung.xml']`; the other 9 passed.
+  2. The logo test now sends the HTML that shows the logo, as Mailgun does.
+  3. The workflow now counts an attachment as inline only if the HTML refers to it (`cid:<id>`). The API's
+     small-image rule stays as the second net.
+  4. CI then passed: all 10 workflow tests. Merged as d0e1623.
+- **Privacy, checked:** Mailgun's log offers no copy of a forwarded email ("Quick view", "MIME" and "Resend" are
+  greyed out). That matches Mailgun's docs (forward stores nothing) and our privacy policy.
+
+**Gotchas:**
+- **Mailgun's signup ticks "Add a credit card to remove the limit!" by default.** Ticked, it starts a 30-day
+  trial of a paid plan. Unticked, the free plan allows 100 emails a day.
+- **Routes in Mailgun's new UI** are under Receiving → the Routes tab → the arrow next to "Create forwarding rule".
+- **Azure gives the email domain's DKIM names relative to that domain.** In the `invoklar.de` zone they need
+  `.mail` appended, so `mail-domain.ps1` now prints full names.
+- **INWX's MX row has a separate priority box** between the type and the value.
+- **INWX sessions expire** after a short idle time, and the owner signs in again.
+- **`az monitor log-analytics query` wants to install an extension.** `az rest` against
+  `api.loganalytics.io/v1/workspaces/<id>/query` needs none.
