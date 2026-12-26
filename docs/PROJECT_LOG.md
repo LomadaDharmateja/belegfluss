@@ -1954,3 +1954,22 @@ each click), so no download was needed. New test files, so nothing counted as a 
 3. **German:** both documents in German and `/hilfe`. The language cookie was set for the tab and removed after.
 - **Sizes:** 370, 430 and 380 KB (1176 × 575, 128 colours).
 - **The first take's documents** (18384 and synthetic-003) stay in the owner's test inbox.
+
+## 2026-12-26 — After the launch posts: the first pilot week
+
+**The posts:** the English launch post went out on LinkedIn on 2026-12-15 and the German one on 2026-12-17 (scheduled,
+written for customers: freelancers, small businesses, trades, clubs). After 11 days: 436 and 202 impressions,
+15 reactions, 2 comments. Both comments got a reply (the owner approved the text). One came from a small company
+building a browser-based XRechnung check, proposing a swap of broken test files: we said yes if the files are
+synthetic and may be reused in our tests, and that every explanation text is already public (MIT).
+
+**The pilot report** ([2026-12-26](pilot/reports/2026-12-26.md)): 0 accounts, 0 documents, with the owner's account
+left out. The temporary firewall rule was removed (checked).
+
+**Learned:**
+- **Reach isn't recruitment.** About 630 impressions brought no sign-up, and we can't see how many people opened the
+  app: the web app has no page-view telemetry, so the step between "saw the post" and "signed up" is invisible.
+- **The comment that came was a peer, not a customer.** Posts in the owner's network reach engineers and students
+  more than businesses that receive invoices.
+
+**Docs:** M10.md's M10c status now names PR #69 (on prod since 2026-12-15).
